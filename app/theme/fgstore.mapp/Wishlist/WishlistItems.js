@@ -12,6 +12,7 @@ import { GetCountAPI } from "@/app/(core)/utils/API/GetCount/GetCountAPI";
 import Cookies from "js-cookie";
 import { toast } from "react-toastify";
 import { formatter, formatTitleLine } from "@/app/(core)/utils/Glob_Functions/GlobalFunction";
+import { useCurrency } from "@/app/(core)/hooks/useCurrency";
 import { Skeleton } from "@mui/material";
 import { useStore } from "@/app/(core)/contexts/StoreProvider";
 
@@ -19,6 +20,7 @@ const WishlistItems = ({ item, index, selectedValue, itemInCart, updateCount, co
   const [imageSrc, setImageSrc] = useState();
   const [isLoading, setisLoading] = useState(true);
   const { setCartCountNum, setWishCountNum } = useStore();
+  const { format: formatCurrency, symbol: currencySymbol } = useCurrency();
   const visiterId = Cookies.get("visiterId");
   const CDNDesignImageFolThumb = storeInit?.CDNDesignImageFolThumb;
   const fullImagePath = `${CDNDesignImageFolThumb}${item?.designno}~1.jpg`;
@@ -223,7 +225,7 @@ const WishlistItems = ({ item, index, selectedValue, itemInCart, updateCount, co
                     {/* <span className="smr_currencyFont" dangerouslySetInnerHTML={{ __html: decodeEntities(currency) }} /> */}
                     {!isPriceHidden(storeInit) && (
                       <>
-                        <span className="smr_currencyFont">{loginInfo?.CurrencyCode ?? storeInit?.CurrencyCode}</span> <span>{formatter(item?.FinalCost)}</span>
+                        <span className="smr_currencyFont">{currencySymbol ?? loginInfo?.CurrencyCode ?? storeInit?.CurrencyCode}</span> <span>{formatCurrency(item?.FinalCost)}</span>
                       </>
                     )}
                   </Typography>

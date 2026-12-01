@@ -113,7 +113,7 @@ const RightSide = ({
   };
 
   const defaultArticle =
-    rd1?.find((r) => r.ArticleId === defaultArticleId) || rd1?.[0] || null;
+    rd1?.find((r) => String(r.ArticleId) === String(defaultArticleId)) || rd1?.[0] || null;
 
   // IsDesignBaseWeb = 1 -> design-based customization, otherwise article-based (shared module).
   const {
@@ -155,11 +155,13 @@ const RightSide = ({
         Number(r.ArticleId) === Number(displayArticle?.ArticleId) &&
         Number(r.StoneTypeid) === 1,
     ) || null;
-  const defaultDiaQcLabel =
-    displayArticle?.DiaQCLabel ||
-    (defaultDiaStone
-      ? `${defaultDiaStone.Quality?.toUpperCase()}-${defaultDiaStone.Color?.toUpperCase()}`
-      : null);
+  const defaultDiaQcLabel = defaultDiaStone
+    ? [defaultDiaStone.Quality, defaultDiaStone.Color]
+        .map((value) => String(value ?? "").trim().toUpperCase())
+        .filter(Boolean)
+        .join("-") || null
+    : null;
+  const defaultDiaOrigin = String(defaultDiaStone?.MaterialTypeName ?? "").trim();
 
   const selectedDiaLabel =
     selectDiaQc && !String(selectDiaQc).includes("undefined")
@@ -575,7 +577,7 @@ const RightSide = ({
               </Grid>
 
               {/* Diamond QC — article based from rd2 */}
-              {(isLoading || defaultDiaStone || selectDiaQc) && (
+              {(isLoading || diamondQualityLabel) && (
                 <Grid
                   item
                   size={{
@@ -587,17 +589,17 @@ const RightSide = ({
                   </Typography>
 
                   <Typography sx={{ fontSize: "15px", fontWeight: 600 }}>
-                    {isLoading && !activeArticle && !diamondQualityLabel ? (
+                    {isLoading && !defaultDiaStone && !diamondQualityLabel ? (
                       <Skeleton variant="text" width={80} />
                     ) : (
-                      diamondQualityLabel || (selectDiaQc && selectDiaQc !== "undefined,undefined" ? selectDiaQc.replace(",", "-") : "-")
+                      diamondQualityLabel
                     )}
                   </Typography>
                 </Grid>
               )}
 
               {/* Diamond Origin */}
-              {(isLoading || defaultDiaStone || selectDiaQc) && (
+              {(isLoading || defaultDiaOrigin) && (
                 <Grid
                   item
                   size={{
@@ -608,13 +610,10 @@ const RightSide = ({
                     Diamond Origin
                   </Typography>
                   <Typography sx={{ fontSize: "15px", fontWeight: 600 }}>
-                    {isLoading && !activeArticle && !defaultDiaStone ? (
+                    {isLoading && !defaultDiaStone ? (
                       <Skeleton variant="text" width={80} />
-                    ) : defaultDiaStone?.MaterialTypeName &&
-                      defaultDiaStone.MaterialTypeName.trim() !== "" ? (
-                      defaultDiaStone.MaterialTypeName
                     ) : (
-                      "Natural"
+                      defaultDiaOrigin
                     )}
                   </Typography>
                 </Grid>
@@ -1714,7 +1713,7 @@ export default RightSide;
 
 //   // Derive article-specific metal info from rd1 using defaultArticleId
 //   const defaultArticle =
-//     rd1?.find((r) => r.ArticleId === defaultArticleId) || rd1?.[0] || null;
+//     rd1?.find((r) => String(r.ArticleId) === String(defaultArticleId)) || rd1?.[0] || null;
 
 //   // Prioritize active combination details from customizationDetail state
 //   const activeArticle = customizationDetail || defaultArticle;

@@ -54,6 +54,7 @@ const KNOWN_DOMAINS = [
   "nxthoq.web",
   "nxtjulian.web",
   "nxtjulian4.web",
+  "nxtmobileapp.web"
 ];
 
 const CurrentDomain = "procatalog.web";

@@ -31,10 +31,12 @@ export async function GET(req) {
 
     logger.logApiRequest(req, { domain: targetDomain, category: "API_EXCLUSIVE_ALBUMS" });
 
-    const customerId =
-      searchParams.get("customerId") ||
-      searchParams.get("customerid") ||
-      searchParams.get("CustomerId");
+    const isPublicScope = searchParams.get("scope") === "public";
+    const customerId = isPublicScope
+      ? "0"
+      : searchParams.get("customerId") ||
+        searchParams.get("customerid") ||
+        searchParams.get("CustomerId");
 
     const randomNo = searchParams.get("RandomNo") || searchParams.get("randomNo");
 
@@ -64,11 +66,19 @@ export async function GET(req) {
 
     logger.info("API_EXCLUSIVE_ALBUMS", `Reading exclusive albums for customer ${customerId} on domain '${targetDomain}'`);
 
-    const db = getTenantDb(targetDomain);
+    let db = getTenantDb(targetDomain);
+    if (!db) {
+      const hostDomain = String((await getDomainInfo().catch(() => ({})))?.hostname || "").trim().split(":")[0];
+      if (hostDomain && hostDomain.toLowerCase() !== targetDomain.toLowerCase()) {
+        logger.info("API_EXCLUSIVE_ALBUMS", `No tenant DB for '${targetDomain}', retrying with request host '${hostDomain}'`);
+        db = getTenantDb(hostDomain);
+        if (db) targetDomain = hostDomain;
+      }
+    }
     let result = getExclusiveAlbumsWithDesigns(db, options);
 
     // If querying by RandomNo or customerId and no albums found in targetDomain, check fallback domains
-    if ((!result?.Data?.rd || result.Data.rd.length === 0) && (options.RandomNo || albumKey || customerId)) {
+    if (process.env.NODE_ENV !== "production" && (!result?.Data?.rd || result.Data.rd.length === 0) && (options.RandomNo || albumKey || customerId)) {
       const fallbackDomains = ["beluxjewel.web", "demostore", "procatalog.web", "procatalog2.web"].filter(
         (d) => d.toLowerCase() !== targetDomain.toLowerCase()
       );

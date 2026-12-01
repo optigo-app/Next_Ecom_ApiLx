@@ -184,7 +184,7 @@ export default function AlbumSection() {
     const isLargeScreen = useMediaQuery(theme.breakpoints.up("lg"));
     const isMediumScreen = useMediaQuery(theme.breakpoints.up("md"));
     const { islogin, loginUserDetail, storeInit } = useStore();
-    const domain = storeInit?.domain || "procatalog.web";
+    const domain = storeInit?.domain || "";
     const customerId = loginUserDetail?.id || loginUserDetail?.CustomerId || loginUserDetail?.customerid;
     const [activeTab, setActiveTab] = useState("public");
     const [albums, setAlbums] = useState({ public: [], private: [] });
@@ -202,18 +202,19 @@ export default function AlbumSection() {
                 // every album owned by the logged-in customer. AlbumSecurityId
                 // only drives the lock badge per card. One request returns
                 // every album visible to this customer.
-                const custParam = islogin && customerId ? customerId : 0;
-                const response = await fetch(
-                    `/api/sqlite/exclusive-albums?domain=${encodeURIComponent(domain)}&customerId=${encodeURIComponent(custParam)}&designLimit=3`,
-                    { signal: controller.signal }
-                );
-                const payload = response.ok ? await response.json() : null;
-                const rd = Array.isArray(payload?.Data?.rd) ? payload.Data.rd : [];
+                const base = `/api/sqlite/exclusive-albums?${domain ? `domain=${encodeURIComponent(domain)}&` : ""}designLimit=3`;
+                const load = async (query) => {
+                    const response = await fetch(`${base}&${query}`, { signal: controller.signal });
+                    const payload = response.ok ? await response.json() : null;
+                    return Array.isArray(payload?.Data?.rd) ? payload.Data.rd : [];
+                };
+                const [publicRd, privateRd] = await Promise.all([
+                    load("scope=public"),
+                    islogin && customerId ? load(`customerId=${encodeURIComponent(customerId)}`) : [],
+                ]);
                 setAlbums({
-                    public: rd.filter((a) => Number(a?.IsPublish) === 1),
-                    private: rd.filter(
-                        (a) => customerId != null && String(a?.CustomerId) === String(customerId)
-                    ),
+                    public: publicRd.filter((a) => Number(a?.IsPublish) === 1),
+                    private: privateRd.filter((a) => String(a?.CustomerId) === String(customerId)),
                 });
             } catch (fetchError) {
                 if (fetchError?.name !== "AbortError") {

@@ -13,7 +13,7 @@ import ShowCaseBlock from "./components/ShowCaseBlock";
 import OrderBlock from "./CustomOrder/OrderBlock";
 import TokenWrapper from "./TokenWrapper";
 import SocialMedia from "@/app/components/(static)/SocialMedia/SocialMedia";
-import { getWebContentManagement } from "@/app/(core)/hooks/webContentManagement/webContentManagement.server";
+import styles from "./SocialMedia.module.scss";
 import { isStoreInitFlagEnabled } from "@/app/(core)/utils/storeFlags";
 
 export default async function Home({
@@ -22,19 +22,12 @@ export default async function Home({
   initialNewArrivals = [],
   initialTrending = [],
   initialCategories = [],
+  webContentRes = {},
+  showBestSeller = true,
+  showNewArrival = true,
+  showTrending = true,
 }) {
-
-
-
-  const [  webContentRes] =
-      await Promise.all([
-        getWebContentManagement({ domain: storeinit?.domain }),
-      ]);
-
-  const {
-    pageTemplates,
- 
-  } = webContentRes;
+  const { pageTemplates } = webContentRes;
 
   const socialMediaTemplates = (pageTemplates || []).filter(
     (t) => t?.PageKey === "social-media"
@@ -48,21 +41,23 @@ export default async function Home({
             <Searchbar storeinit={storeinit} />
             <ProductTypeBar storeinit={storeinit} />
             <PromotionCarousel />
-            <Categories storeinit={storeinit} initialCategories={initialCategories} />
-            <Collection storeinit={storeinit} initialCategories={initialCategories} />
+            <Categories initialWebContent={webContentRes?.raw} />
+            <Collection storeinit={storeinit} initialWebContent={webContentRes?.raw} />
             {isStoreInitFlagEnabled(storeinit, "customOrder") && <OrderBlock />}
           </Box>
           {/* <AlbumSection /> */}
           {/* <GiftBlock storeinit={storeinit} /> */}
           {/* storeinit?.IsHomeAlbum === 0 && */}
-          <BestSellers storeinit={storeinit} initialData={initialBestSellers} />
+          {showBestSeller && <BestSellers storeinit={storeinit} initialData={initialBestSellers} />}
           {/* storeinit?.IsHomeBestSeller === 0 && */}
           <ShowCaseBlock />
-          <Trendings storeinit={storeinit} initialData={initialTrending} />
+          {showTrending && <Trendings storeinit={storeinit} initialData={initialTrending} />}
           {/* storeinit?.IsHomeTrending === 0 && */}
           {/* <Collection storeinit={storeinit} /> */}
-          <NewArrival storeinit={storeinit} initialData={initialNewArrivals} />
-             <SocialMedia templates={socialMediaTemplates} />
+          {showNewArrival && <NewArrival storeinit={storeinit} initialData={initialNewArrivals} />}
+          <div className={styles.socialMedia}>
+            <SocialMedia templates={socialMediaTemplates} />
+          </div>
           {/* storeinit?.IsHomeNewArrival === 0 && */}
         </Box>
       </TokenWrapper>
