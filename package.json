@@ -7,7 +7,7 @@
     "predev": "node db/initAllDatabases.js --run",
     "dev": "next dev -p 8012 --turbo",
     "build": "next build",
-    "start": "next start -p 8012",
+    "start": "next start -p 5006",
     "lint": "eslint",
     "ng": "next build && next start",
     "dev:watch": "nodemon --watch \"config/theme.config.js\" --watch \"app/(core)/utils/env.js\" --exec \"next dev -p 8012 --turbo\"",

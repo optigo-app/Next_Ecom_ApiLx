@@ -1,17 +1,17 @@
 "use client";
 import React from "react";
 import Headers from "./composable/Headers";
-import { Avatar, Box, Skeleton, Typography } from "@mui/material";
+import { Avatar, Box, Typography } from "@mui/material";
 import { useNextRouterLikeRR } from "@/app/(core)/hooks/useLocationRd";
 import { useWebContentManagement } from "@/app/(core)/hooks/webContentManagement/webContentManagement.client";
 
 const IMAGE_NOT_FOUND = "/image-not-found.jpg";
 
-const Categories = () => {
+const Categories = ({ initialWebContent }) => {
   const navigate = useNextRouterLikeRR().push;
 
  
-  const { categories, loading, isError } = useWebContentManagement();
+  const { categories, isError } = useWebContentManagement({ initialData: initialWebContent });
 
   const handleNavigate = (name) => {
     let finalData = {
@@ -50,9 +50,7 @@ const Categories = () => {
     navigate(url);
   };
 
-  if (isError) return null;
-
-  if (!loading && categories.length === 0) {
+  if (isError || categories.length === 0) {
     return null;
   }
 
@@ -69,72 +67,60 @@ const Categories = () => {
           "&::-webkit-scrollbar": { display: "none" },
         }}
       >
-        {loading
-          ? Array.from(new Array(6)).map((_, index) => (
-              <Box key={index} sx={{ minWidth: "80px", width: "80px" }}>
-                <Skeleton
-                  variant="circular"
-                  width={80}
-                  height={80}
-                  sx={{ mb: 1, bgcolor: "rgba(0,0,0,0.06)" }}
-                />
-                <Skeleton variant="text" width={60} sx={{ mx: "auto" }} />
-              </Box>
-            ))
-          : categories.map((cat, index) => {
-              const name = cat?.name || "";
-              return (
-                <Box
-                  key={cat?.recordId || cat?.masterId || index}
-                  onClick={() => handleNavigate(name)}
-                  sx={{
-                    display: "flex",
-                    flexDirection: "column",
-                    alignItems: "center",
-                    minWidth: "80px",
-                    cursor: "pointer",
-                  }}
-                >
-                  <Avatar
-                    src={cat?.imageUrl || IMAGE_NOT_FOUND}
-                    alt={name}
-                    imgProps={{
-                      onError: (e) => {
-                        e.target.onerror = null;
-                        e.target.src = IMAGE_NOT_FOUND;
-                      },
-                    }}
-                    sx={{
-                      width: 80,
-                      height: 80,
-                      mb: 1,
-                      backgroundColor: "#f5f5f5",
-                      boxShadow: "0 4px 10px rgba(0,0,0,0.08)",
-                      border: "1px solid rgba(0,0,0,0.04)",
-                      "& img": {
-                        objectFit: "contain",
-                        width: "85%",
-                        height: "85%",
-                        mixBlendMode: "multiply",
-                      },
-                    }}
-                  />
-                  <Typography
-                    sx={{
-                      fontSize: "12px",
-                      fontWeight: 500,
-                      whiteSpace: "nowrap",
-                      overflow: "hidden",
-                      textOverflow: "ellipsis",
-                      maxWidth: "85px",
-                      textAlign: "center",
-                    }}
-                  >
-                    {cat?.catLabel || name}
-                  </Typography>
-                </Box>
-              );
-            })}
+        {categories.map((cat, index) => {
+          const name = cat?.name || "";
+          return (
+            <Box
+              key={cat?.recordId || cat?.masterId || index}
+              onClick={() => handleNavigate(name)}
+              sx={{
+                display: "flex",
+                flexDirection: "column",
+                alignItems: "center",
+                minWidth: "80px",
+                cursor: "pointer",
+              }}
+            >
+              <Avatar
+                src={cat?.imageUrl || IMAGE_NOT_FOUND}
+                alt={name}
+                imgProps={{
+                  onError: (e) => {
+                    e.target.onerror = null;
+                    e.target.src = IMAGE_NOT_FOUND;
+                  },
+                }}
+                sx={{
+                  width: 80,
+                  height: 80,
+                  mb: 1,
+                  backgroundColor: "#f5f5f5",
+                  boxShadow: "0 4px 10px rgba(0,0,0,0.08)",
+                  border: "1px solid rgba(0,0,0,0.04)",
+                  "& img": {
+                    objectFit: "contain",
+                    width: "85%",
+                    height: "85%",
+                    mixBlendMode: "multiply",
+                  },
+                }}
+              />
+              <Typography
+                sx={{
+                  fontSize: "12px",
+                  fontWeight: 500,
+                  whiteSpace: "nowrap",
+                  overflow: "hidden",
+                  textOverflow: "ellipsis",
+                  maxWidth: "85px",
+                  textAlign: "center",
+                }}
+              >
+                {cat?.catLabel || name}
+              </Typography>
+            </Box>
+          );
+        })}
       </Box>
     </>
   );

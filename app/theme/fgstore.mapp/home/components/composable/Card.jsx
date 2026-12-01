@@ -2,11 +2,13 @@ import React from 'react'
 import ImageWithFallback from './ImageWithFallback';
 import { Card, Box, Typography, Stack } from '@mui/material';
 import { useStore } from '@/app/(core)/contexts/StoreProvider';
+import { useCurrency } from "@/app/(core)/hooks/useCurrency";
 
 const ProductCard = ({ onClick, product, minWidth, maxWidth, image, title, designno, price }) => {
     const { id } = product;
     const {storeInit ,    loginUserDetail} = useStore();
-    const CurrencyCode = loginUserDetail?.CurrencyCode ?? storeInit?.CurrencyCode;
+    const { symbol: hookSymbol } = useCurrency();
+    const CurrencyCode = hookSymbol ?? loginUserDetail?.CurrencyCode ?? storeInit?.CurrencyCode;
     return (
         <Card
             onClick={onClick}

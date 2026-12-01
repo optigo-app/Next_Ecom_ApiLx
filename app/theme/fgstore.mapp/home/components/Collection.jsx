@@ -1,6 +1,6 @@
 "use client";
 import React, { useMemo } from "react";
-import { Box, Skeleton } from "@mui/material";
+import { Box } from "@mui/material";
 import Headers from "./composable/Headers";
 import { useNextRouterLikeRR } from "@/app/(core)/hooks/useLocationRd";
 import { useWebContentManagement } from "@/app/(core)/hooks/webContentManagement/webContentManagement.client";
@@ -14,10 +14,10 @@ const sortByOrder = (list) =>
 
 /* ---------- component ---------- */
 
-function Collection({ storeinit }) {
+function Collection({ storeinit, initialWebContent }) {
     const { push } = useNextRouterLikeRR();
 
-    const { collections, loading, isError } = useWebContentManagement();
+    const { collections, isError } = useWebContentManagement({ initialData: initialWebContent });
 
     
 
@@ -50,9 +50,7 @@ function Collection({ storeinit }) {
         push(url);
     };
 
-    if (isError) return null;
-
-    if (!loading && CollectionData?.length == 0) {
+    if (isError || CollectionData.length === 0) {
         return null;
     }
 
@@ -71,43 +69,29 @@ function Collection({ storeinit }) {
                     px: 1.5,
                 }}
             >
-                {
-                    loading ? (
-                        Array.from(new Array(8)).map((_, index) => (
-                            <Box key={index} sx={{ minWidth: "320px", width: "100%" }}>
-                                <Skeleton
-                                    variant="rectangular"
-                                   
-                                   
-                                    sx={{ height: { xs: "296px", sm: "420px" },maxWidth: { xs: "292px", sm: "320px" }, minWidth: { xs: "244px", sm: "320px" },borderRadius: 3, bgcolor: "rgba(0,0,0,0.06)" }}
-                                />
-                            </Box>
-                        ))
-                    ) : (
-                        CollectionData?.map((item, index) => (
-                            <Box
-                                key={item?.recordId || item?.masterId || item?.name}
-                                onClick={() => handleNavigate(item?.name)}
-                                sx={{
-                                    minWidth: { xs: "244px", sm: "320px" },
-                                    maxWidth: { xs: "292px", sm: "320px" },
-                                    height: { xs: "296px", sm: "420px" },
-                                    flexShrink: 0,
-                                    scrollSnapAlign: "start",
-                                     
-                                    position: "relative",
-                                    borderRadius: "12px",
-                                    overflow: "hidden",
-                                    boxShadow: "0px 4px 20px rgba(0, 0, 0, 0.08)",
-                                    cursor: "pointer",
-                                    transition: "transform 0.3s ease, box-shadow 0.3s ease",
-                                    backgroundImage: `url(${item?.imageUrl ? encodeURI(item.imageUrl) : "/fallback.jpg"})`,
-                                    backgroundSize: "cover",
-                                    backgroundPosition: "center",
-                                }}
-                            ></Box>
-                        ))
-                    )}
+                {CollectionData.map((item) => (
+                  <Box
+                      key={item?.recordId || item?.masterId || item?.name}
+                      onClick={() => handleNavigate(item?.name)}
+                      sx={{
+                          minWidth: { xs: "244px", sm: "320px" },
+                          maxWidth: { xs: "292px", sm: "320px" },
+                          height: { xs: "296px", sm: "420px" },
+                          flexShrink: 0,
+                          scrollSnapAlign: "start",
+
+                          position: "relative",
+                          borderRadius: "12px",
+                          overflow: "hidden",
+                          boxShadow: "0px 4px 20px rgba(0, 0, 0, 0.08)",
+                          cursor: "pointer",
+                          transition: "transform 0.3s ease, box-shadow 0.3s ease",
+                          backgroundImage: `url(${item?.imageUrl ? encodeURI(item.imageUrl) : "/fallback.jpg"})`,
+                          backgroundSize: "cover",
+                          backgroundPosition: "center",
+                      }}
+                  ></Box>
+                ))}
             </Box>
         </>
     );

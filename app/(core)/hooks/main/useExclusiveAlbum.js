@@ -208,7 +208,7 @@ export function useExclusiveAlbum({
     setError(null);
 
     const abortController = new AbortController();
-    const targetDomain = initialDomain || "beluxjewel.web";
+    const targetDomain = initialDomain;
 
     try {
       const baseApiUrl = `/api/sqlite/exclusive-albums?domain=${targetDomain}`;
@@ -321,7 +321,7 @@ export function useExclusiveAlbum({
         const { custId } = checkUrlParams();
         const customerId = resolveEffectiveCustomerId(resolvedCustomerId || custId);
         if (!customerId) return;
-        const targetDomain = initialDomain || "beluxjewel.web";
+        const targetDomain = initialDomain;
         const res = await fetch(
           `/api/sqlite/exclusive-albums?domain=${encodeURIComponent(targetDomain)}&customerId=${encodeURIComponent(customerId)}&statusOnly=1`
         );
@@ -612,7 +612,7 @@ export function useExclusiveAlbum({
       setLoading(true);
       setError(null);
       try {
-        const targetDomain = initialDomain || "beluxjewel.web";
+        const targetDomain = initialDomain;
         const response = await fetch(
           `/api/sqlite/exclusive-albums?domain=${encodeURIComponent(targetDomain)}&customerId=${encodeURIComponent(customerId)}`
         );

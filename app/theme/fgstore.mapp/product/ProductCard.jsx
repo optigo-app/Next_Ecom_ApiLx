@@ -1,6 +1,8 @@
 "use client";
 import React, { useEffect, useState } from 'react';
 import { findMetalColor, formatter, formatTitleLine, findMetalType } from "@/app/(core)/utils/Glob_Functions/GlobalFunction";
+import { useCurrency } from "@/app/(core)/hooks/useCurrency";
+import { isItemInMap } from "@/app/(core)/utils/API/GetCount/GetCountAPI";
 import {
     Card, CardContent, Checkbox, Typography, Box, Button
 } from "@mui/material";
@@ -44,15 +46,16 @@ const ProductCard = ({
         }
     }, [productData, metalColorCombo]);
 
-    const isWishlistChecked = wishArr[productData?.autocode] ?? (productData?.IsInWish === 1);
-    const isCartChecked = cartArr[productData?.autocode] ?? (productData?.IsInCart === 1);
+    const isWishlistChecked = isItemInMap(wishArr, productData, productData?.IsInWish === 1);
+    const isCartChecked = isItemInMap(cartArr, productData, productData?.IsInCart === 1);
 
-    const currencySymbol = loginUserDetail?.CurrencyCode ?? storeInit?.CurrencyCode ?? "INR";
-    const formattedPrice = formatter(productData?.UnitCostWithMarkUp);
+    const { format: formatCurrency, symbol: hookSymbol } = useCurrency();
+    const currencySymbol = hookSymbol ?? loginUserDetail?.CurrencyCode ?? storeInit?.CurrencyCode ?? "INR";
+    const formattedPrice = formatCurrency(productData?.UnitCostWithMarkUp);
     
     // MRP display (calculated 15% higher for strikethrough if applicable)
     const mrpValue = productData?.UnitCostWithMarkUp 
-        ? formatter(Math.round(productData?.UnitCostWithMarkUp * 1.15))
+        ? formatCurrency(Math.round(productData?.UnitCostWithMarkUp * 1.15))
         : null;
 
     const metalColorName = findMetalColor(productData?.MetalColorid)?.[0]?.metalcolorname?.toUpperCase() || "";

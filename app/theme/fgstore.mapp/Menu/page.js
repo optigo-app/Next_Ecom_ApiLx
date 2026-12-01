@@ -3,115 +3,37 @@ import React, { useEffect, useMemo, useState, useRef } from 'react';
 import { Box, ButtonBase, Typography, CircularProgress } from '@mui/material';
 import { motion, AnimatePresence } from 'framer-motion';
 import { ChevronRight, LogIn } from 'lucide-react';
-import Cookies from 'js-cookie';
-import { GetMenuAPI } from '@/app/(core)/utils/API/GetMenuAPI/GetMenuAPI';
+import { getSqliteMenus } from '@/app/(core)/utils/sqlite/sqliteActions';
 import { useStore } from '@/app/(core)/contexts/StoreProvider';
 import { useNextRouterLikeRR } from '@/app/(core)/hooks/useLocationRd';
-import { getSession } from '@/app/(core)/utils/FetchSessionData';
 import DashboardRoundedIcon from '@mui/icons-material/DashboardRounded';
 import { COLORS } from '@/app/(core)/constants/MobileAppTheme';
-import { getPricingContext, buildMenuCacheKey } from '@/app/(core)/cache_utility/CacheBuilder';
-import { readCache, writeCache } from '@/app/(core)/cache_utility/cacheActions';
 
 const Menu = ({ storeInit, initialMenuData = [] }) => {
     const { islogin, loginUserDetail } = useStore();
     const navigation = useNextRouterLikeRR().push;
 
     const [menuData, setMenuData] = useState(() => initialMenuData);
-    const [loading, setLoading] = useState(() => initialMenuData.length === 0);
+    const [loading, setLoading] = useState(false);
     const [activeTab, setActiveTab] = useState(0);
 
-    const pricingContext = useMemo(() => getPricingContext(loginUserDetail, storeInit, islogin), [loginUserDetail, storeInit, islogin]);
-    const isFetchingRef = useRef(false);
-    const lastRequestKeyRef = useRef("");
-    const initialMenuConsumedRef = useRef(false);
+    const initialPackageRef = useRef(storeInit?.PackageId);
+    const activePackageId = loginUserDetail?.PackageId ?? storeInit?.PackageId;
 
-    // Reset the lastRequestKey lock whenever login-state changes so a fresh fetch can happen.
+    // Menu comes from SQLite only. The route prefetches it on the server; refetch from SQLite
+    // only when the logged-in user's package differs from the one that was prefetched.
     useEffect(() => {
-        lastRequestKeyRef.current = "";
-        isFetchingRef.current = false;
-    }, [islogin, loginUserDetail]);
-
-    useEffect(() => {
-        const isB2B = storeInit?.IsB2BWebsite === 1;
-        const isUserLoggedIn = getSession("LoginUser") === true;
-
-        // B2B Guard Condition
-        // if (isB2B && !isUserLoggedIn) {
-        //     setLoading(false);
-        //     return;
-        // }
-
-        // Wait for dependencies to be ready
-        if (!pricingContext || !storeInit) return;
-        console.log("pricingContext", pricingContext);
-
-        const visitorID = Cookies.get('visiterId');
-        let finalID;
-        if (storeInit?.IsB2BWebsite === 0) {
-            finalID = islogin === false ? visitorID : (loginUserDetail?.id || '0');
-        } else {
-            finalID = loginUserDetail?.id || '0';
-        }
-
-        const eventName = "home_menu";
-        const menuPricing = { PackageId: pricingContext.PackageId };
-        const { key } = buildMenuCacheKey(eventName, storeInit, menuPricing, finalID);
-
-        // The route server-prefetches SQLite menu data, matching Belux's layout
-        // behavior. Do not make a second API/cache request on first render.
-        if (initialMenuData.length > 0 && !initialMenuConsumedRef.current) {
-            initialMenuConsumedRef.current = true;
-            setMenuData(initialMenuData);
-            setLoading(false);
-            lastRequestKeyRef.current = key;
+        if (!activePackageId || String(activePackageId) === String(initialPackageRef.current)) {
             return;
         }
-
-        // Prevent duplicate calls with same key
-        if (isFetchingRef.current || lastRequestKeyRef.current === key) return;
-        lastRequestKeyRef.current = key;
-
-        const fetchMenu = async () => {
-            isFetchingRef.current = true;
-            setLoading(true);
-
-            try {
-                // Step 1: Check server-side disk cache (12h TTL)
-                const cacheRes = await readCache(key);
-
-                if (cacheRes?.cached && Array.isArray(cacheRes.data)) {
-                    console.log("[Menu] Serving from cache");
-                    setMenuData(cacheRes.data);
-                    setLoading(false);
-                    isFetchingRef.current = false;
-                    return;
-                }
-
-                // Step 2: API Fallback
-                console.log("[Menu] Calling GetMenuAPI...");
-                const response = await GetMenuAPI(finalID);
-                const apiData = response?.Data?.rd || [];
-
-                if (apiData.length > 0) {
-                    setMenuData(apiData);
-
-                    // Step 3: Save to server cache (fire-and-forget, 12h TTL)
-                    writeCache(key, apiData).catch(console.error);
-                }
-
-                setLoading(false);
-                isFetchingRef.current = false;
-
-            } catch (err) {
-                console.error("[Menu] Error in fetchMenu:", err);
-                setLoading(false);
-                isFetchingRef.current = false;
-            }
-        };
-
-        fetchMenu();
-    }, [islogin, storeInit, loginUserDetail, pricingContext, initialMenuData]);
+        let cancelled = false;
+        initialPackageRef.current = activePackageId;
+        getSqliteMenus({ packageId: Number(activePackageId) })
+            .then((res) => !cancelled && setMenuData(res?.Data?.rd || []))
+            .catch((err) => console.error("[Menu] SQLite menu fetch failed:", err))
+            .finally(() => !cancelled && setLoading(false));
+        return () => { cancelled = true; };
+    }, [activePackageId]);
 
     // ==========================================
     // 2. FORMAT MENU DATA FOR NEW UI
