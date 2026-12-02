@@ -10,6 +10,7 @@ import {
   useListingPage,
   getCardImageUrl,
   handleMoveToDetail as handleMoveToDetailHelper,
+  resolveProductDiaCombo,
   decodeEntities,
   DynamicListPageTitleLineFunc,
 } from "@/app/(core)/hooks/useListingPage";
@@ -18,6 +19,7 @@ import {
   RangeFilterView,
   RangeFilterView1,
   RangeFilterView2,
+  RangeFilterView3,
   PriceRangeInputs,
 } from "@/app/(core)/components/product/RangeFilterViews";
 import { useStore } from "@/app/(core)/contexts/StoreProvider";
@@ -88,16 +90,20 @@ const MobileProductListing = ({
     sliderValue, setSliderValue,
     sliderValue1, setSliderValue1,
     sliderValue2, setSliderValue2,
+    sliderValue3, setSliderValue3,
     appliedRange1, setAppliedRange1,
     appliedRange2, setAppliedRange2,
     appliedRange3, setAppliedRange3,
+    appliedRange4, setAppliedRange4,
     show, setShow,
     show1, setShow1,
     show2, setShow2,
+    show3, setShow3,
     isReset, setIsReset,
     handleRangeFilterApi,
     handleRangeFilterApi1,
     handleRangeFilterApi2,
+    handleRangeFilterApi3,
     priceRangeValue, setPriceRangeValue,
     lowestPrice, setLowestPrice,
     highestPrice, setHighestPrice,
@@ -127,7 +133,7 @@ const MobileProductListing = ({
         imageUrl,
         storeinit,
         selectedMetalId,
-        selectedDiaId,
+        selectedDiaId: resolveProductDiaCombo(productData) ?? selectedDiaId,
         selectedCsId,
         detailsMenu,
         outputFilters: FilterValueWithCheckedOnly(),
@@ -225,6 +231,7 @@ const MobileProductListing = ({
           PriceRangeInputs={PriceRangeInputs}
           RangeFilterView1={RangeFilterView1}
           RangeFilterView2={RangeFilterView2}
+          RangeFilterView3={RangeFilterView3}
           RangeFilterView={RangeFilterView}
           /* Drawer Controls */
           open={isDrawerOpen}
@@ -282,6 +289,14 @@ const MobileProductListing = ({
           setShow2={setShow2}
           appliedRange3={appliedRange3}
           setAppliedRange3={setAppliedRange3}
+          /* Metal Wastage Range */
+          sliderValue3={sliderValue3}
+          setSliderValue3={setSliderValue3}
+          handleRangeFilterApi3={handleRangeFilterApi3}
+          show3={show3}
+          setShow3={setShow3}
+          appliedRange4={appliedRange4}
+          setAppliedRange4={setAppliedRange4}
           isFiltering={isLoading}
           isBelow768={true}
           /* Sorting */

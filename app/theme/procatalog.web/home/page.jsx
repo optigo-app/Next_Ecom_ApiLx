@@ -58,7 +58,7 @@ const SonasonsHome = async (props) => {
 
       {/* Exclusive Album Overlay triggered when ?exclusive-album&customerid=... is detected */}
       <Suspense fallback={null}>
-        <ExclusiveAlbumOverlay initialDomain={storeData?.domain || "beluxjewel.web"} />
+        <ExclusiveAlbumOverlay initialDomain={storeData?.domain || (process.env.NODE_ENV !== "production" ? "beluxjewel.web" : "")} />
       </Suspense>
     </Box>
   );

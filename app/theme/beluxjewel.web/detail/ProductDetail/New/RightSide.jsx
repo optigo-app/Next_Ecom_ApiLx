@@ -22,7 +22,7 @@ import {
 import { LableField, MenuItemSx, SelectSx } from "../New/CustomField";
 import ProductCustomizationSection from "@/app/(core)/components/product/customization/ProductCustomizationSection";
 import useCustomizationMode from "@/app/(core)/components/product/customization/useCustomizationMode";
-import { formatter } from "@/app/(core)/utils/Glob_Functions/GlobalFunction";
+import { useCurrency } from "@/app/(core)/hooks/useCurrency";
 import FavoriteBorderIcon from "@mui/icons-material/FavoriteBorder";
 import FavoriteIcon from "@mui/icons-material/Favorite";
 import { motion } from "framer-motion";
@@ -100,6 +100,7 @@ const RightSide = ({
   storeWishArr,
   showColorStoneCustomization = true,
 }) => {
+  const { format: formatCurrency, symbol: currencySymbol } = useCurrency();
   const [isExpanded, setIsExpanded] = useState(false);
   const [activeTab, setActiveTab] = useState("details");
 
@@ -112,7 +113,7 @@ const RightSide = ({
   };
 
   const defaultArticle =
-    rd1?.find((r) => r.ArticleId === defaultArticleId) || rd1?.[0] || null;
+    rd1?.find((r) => String(r.ArticleId) === String(defaultArticleId)) || rd1?.[0] || null;
 
   // IsDesignBaseWeb = 1 -> design-based customization, otherwise article-based (shared module).
   const {
@@ -154,11 +155,13 @@ const RightSide = ({
         Number(r.ArticleId) === Number(displayArticle?.ArticleId) &&
         Number(r.StoneTypeid) === 1,
     ) || null;
-  const defaultDiaQcLabel =
-    displayArticle?.DiaQCLabel ||
-    (defaultDiaStone
-      ? `${defaultDiaStone.Quality?.toUpperCase()}-${defaultDiaStone.Color?.toUpperCase()}`
-      : null);
+  const defaultDiaQcLabel = defaultDiaStone
+    ? [defaultDiaStone.Quality, defaultDiaStone.Color]
+        .map((value) => String(value ?? "").trim().toUpperCase())
+        .filter(Boolean)
+        .join("-") || null
+    : null;
+  const defaultDiaOrigin = String(defaultDiaStone?.MaterialTypeName ?? "").trim();
 
   const selectedDiaLabel =
     selectDiaQc && !String(selectDiaQc).includes("undefined")
@@ -238,7 +241,7 @@ const RightSide = ({
   // hydrated so the UI never flashes "Add to cart" -> "In cart".
   const isCartWishReady = Boolean(storeCartArr?.__hydrated);
 
-  const CurrencyCode = loginData?.loginData ?? storeInit?.CurrencyCode;
+  const CurrencyCode = currencySymbol ?? loginData?.loginData ?? storeInit?.CurrencyCode;
   const stockLookupProducts = useMemo(
     () => [activeArticle, singleProd1, singleProd].filter(Boolean),
     [activeArticle, singleProd1, singleProd],
@@ -501,11 +504,7 @@ const RightSide = ({
                 gap: 1,
               }}
             >
-              <span
-                dangerouslySetInnerHTML={{
-                  __html: decodeEntities(CurrencyCode),
-                }}
-              />
+              <span>{currencySymbol ?? CurrencyCode}</span>
 
               {isPriceLoadingState ? (
                 <Skeleton
@@ -516,7 +515,7 @@ const RightSide = ({
                 />
               ) : (
                 <span>
-                  {formatter(
+                  {formatCurrency(
                     activeArticle?.UnitCostWithmarkup ??
                     activeArticle?.TotalUnitCost ??
                     singleProd?.UnitCostWithmarkup ??
@@ -578,7 +577,7 @@ const RightSide = ({
               </Grid>
 
               {/* Diamond QC — article based from rd2 */}
-              {(isLoading || defaultDiaStone || selectDiaQc) && (
+              {(isLoading || diamondQualityLabel) && (
                 <Grid
                   item
                   size={{
@@ -590,17 +589,17 @@ const RightSide = ({
                   </Typography>
 
                   <Typography sx={{ fontSize: "15px", fontWeight: 600 }}>
-                    {isLoading && !activeArticle && !diamondQualityLabel ? (
+                    {isLoading && !defaultDiaStone && !diamondQualityLabel ? (
                       <Skeleton variant="text" width={80} />
                     ) : (
-                      diamondQualityLabel || (selectDiaQc && selectDiaQc !== "undefined,undefined" ? selectDiaQc.replace(",", "-") : "-")
+                      diamondQualityLabel
                     )}
                   </Typography>
                 </Grid>
               )}
 
               {/* Diamond Origin */}
-              {(isLoading || defaultDiaStone || selectDiaQc) && (
+              {(isLoading || defaultDiaOrigin) && (
                 <Grid
                   item
                   size={{
@@ -611,13 +610,10 @@ const RightSide = ({
                     Diamond Origin
                   </Typography>
                   <Typography sx={{ fontSize: "15px", fontWeight: 600 }}>
-                    {isLoading && !activeArticle && !defaultDiaStone ? (
+                    {isLoading && !defaultDiaStone ? (
                       <Skeleton variant="text" width={80} />
-                    ) : defaultDiaStone?.MaterialTypeName &&
-                      defaultDiaStone.MaterialTypeName.trim() !== "" ? (
-                      defaultDiaStone.MaterialTypeName
                     ) : (
-                      "Natural"
+                      defaultDiaOrigin
                     )}
                   </Typography>
                 </Grid>
@@ -1597,10 +1593,10 @@ const RightSide = ({
                                       ) : (
                                         <>
                                           <span className="elv_currencyFont">
-                                            {loginData?.CurrencyCode ??
+                                            {currencySymbol ?? loginData?.CurrencyCode ??
                                               storeInit?.CurrencyCode}
                                           </span>{" "}
-                                          {formatter(item.cost.toFixed(2))}
+                                          {formatCurrency(item.cost)}
                                         </>
                                       )}
                                     </TableCell>
@@ -1717,7 +1713,7 @@ export default RightSide;
 
 //   // Derive article-specific metal info from rd1 using defaultArticleId
 //   const defaultArticle =
-//     rd1?.find((r) => r.ArticleId === defaultArticleId) || rd1?.[0] || null;
+//     rd1?.find((r) => String(r.ArticleId) === String(defaultArticleId)) || rd1?.[0] || null;
 
 //   // Prioritize active combination details from customizationDetail state
 //   const activeArticle = customizationDetail || defaultArticle;
