@@ -1,5 +1,6 @@
 import Cookies from "js-cookie";
 import { clearPolicyCookies } from "./product/pricingPolicy.js";
+import { AUTH_LOGOUT_EVENT } from "./mobileAuth";
 
 /**
  * Robustly removes a cookie across all possible paths and domain scopes.
@@ -114,6 +115,8 @@ export function logoutUser(options = {}) {
   // 5. Reset Window Globals
   window.__LOGIN_USER_DETAIL__ = null;
   window.__LOGIN_USER__ = false;
+  // Ignore any outstanding mobile login response after the user logs out.
+  window.dispatchEvent?.(new Event(AUTH_LOGOUT_EVENT));
 
   // 6. Reset pricing policy table to guest defaults
   try {

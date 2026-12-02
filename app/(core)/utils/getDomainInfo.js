@@ -10,7 +10,7 @@ export async function getDomainInfo() {
                 headerList = await headers();
             } catch (e) {
                 return {
-                    hostname: NEXT_APP_WEB,
+                    hostname: "",
                     protocol: process.env.NODE_ENV === "development" ? "http:" : "https:",
                 };
             }
@@ -18,29 +18,29 @@ export async function getDomainInfo() {
             const rawHost = headerList?.get("x-forwarded-host") || headerList?.get("host") || "";
             const rawProto = headerList?.get("x-forwarded-proto") || "https";
 
-            let host = rawHost.split(":")[0];
-            if (!host || host === "localhost" || host === "127.0.0.1") {
+            let host = rawHost.split(":")[0].trim().toLowerCase().replace(/^www\./, "");
+            if (host === "localhost" || host === "127.0.0.1" || host.endsWith(".localhost")) {
                 host = NEXT_APP_WEB;
             }
 
             return {
-                hostname: host || NEXT_APP_WEB,
+                hostname: host,
                 protocol: `${rawProto}:`,
             };
         }
         const { hostname, protocol } = window.location;
         let clientHost = hostname.replace(/^www\./, "");
-        if (clientHost === "localhost" || clientHost === "127.0.0.1") {
+        if (clientHost === "localhost" || clientHost === "127.0.0.1" || clientHost.endsWith(".localhost")) {
             clientHost = NEXT_APP_WEB;
         }
         return {
-            hostname: clientHost || NEXT_APP_WEB,
+            hostname: clientHost,
             protocol,
         };
 
     } catch (error) {
         return {
-            hostname: NEXT_APP_WEB,
+            hostname: "",
             protocol:
                 process.env.NODE_ENV === "development" ? "http:" : "https:",
         };

@@ -1,5 +1,5 @@
 "use client";
-import React, { useState } from "react";
+import React, { useRef, useState } from "react";
 import { Box, Button, Chip, Drawer, IconButton, Typography } from "@mui/material";
 import CloseIcon from "@mui/icons-material/Close";
 import DesignBaseCustomization from "./DesignBaseCustomization";
@@ -20,11 +20,35 @@ const ProductCustomizationSection = ({
   isModeKnown,
   designProps = {},
   designBaseInDrawer = false,
+  drawerAnchor = "right",
   ArticleDrawer,
   articleDrawerProps = {},
+  triggerClassName,
+  triggerContent,
+  sheetClassName,
 }) => {
   const [isCustomizerOpen, setIsCustomizerOpen] = useState(false);
+  const triggerRef = useRef(null);
+  const isBottomDrawer = drawerAnchor === "bottom";
+  const openCustomizer = () => {
+    if (isBottomDrawer) triggerRef.current?.blur();
+    setIsCustomizerOpen(true);
+  };
+  const closeCustomizer = () => setIsCustomizerOpen(false);
+  const restoreFocus = () => triggerRef.current?.focus({ preventScroll: true });
   const enabled = Number(storeInit?.IsProductWebCustomization) === 1;
+  const accentColor = isBottomDrawer ? "var(--catalog-accent)" : "#0b2f83";
+  const accentDeep = isBottomDrawer ? "var(--catalog-accent-deep)" : "#082360";
+  const accentSoft = isBottomDrawer ? "var(--catalog-pale)" : "#f1f5f9";
+  const accentBorder = isBottomDrawer ? "var(--catalog-accent-border, #e3c9e0)" : "#d8e1ef";
+  const accentInk = isBottomDrawer ? "var(--catalog-accent-deep)" : "#173b75";
+  const hasDesignOptions =
+    (Number(storeInit?.IsMetalCustomization) === 1 && designProps.metalTypeCombo?.length > 0) ||
+    designProps.metalColorCombo?.length > 0 ||
+    (Number(storeInit?.IsDiamondCustomization) === 1 && designProps.diaQcCombo?.length > 0) ||
+    (designProps.showColorStoneCustomization !== false &&
+      Number(storeInit?.IsCsCustomization) === 1 && designProps.csQcCombo?.length > 0) ||
+    designProps.SizeCombo?.rd?.length > 0;
   const metalColorLabel = designProps.metalColorCombo?.find(
     (option) =>
       String(option?.colorcode ?? "").toLowerCase() ===
@@ -65,11 +89,15 @@ const ProductCustomizationSection = ({
       )}
 
       {enabled && isModeKnown && (!isDesignBase || designBaseInDrawer) && (
-        <Box sx={{ width: "100%", mt: 3, mb: 0 }}>
+        <Box sx={{ width: "100%", mt: triggerClassName ? 0 : 3, mb: 0 }}>
           <Button
+            ref={triggerRef}
+            className={triggerClassName}
             fullWidth
             variant="outlined"
-            onClick={() => setIsCustomizerOpen(true)}
+            onClick={openCustomizer}
+            aria-haspopup="dialog"
+            aria-label={triggerContent ? "Customize Design" : undefined}
             sx={{
               height: 48,
               borderRadius: "2px",
@@ -87,19 +115,27 @@ const ProductCustomizationSection = ({
               },
             }}
           >
-            Customize Design
+            {triggerContent ?? "Customize Design"}
           </Button>
         </Box>
       )}
 
       {enabled && isModeKnown && isDesignBase && designBaseInDrawer && (
         <Drawer
-          anchor="right"
+          anchor={drawerAnchor}
           open={isCustomizerOpen}
-          onClose={() => setIsCustomizerOpen(false)}
+          onClose={closeCustomizer}
+          slotProps={{
+            paper: { "aria-label": "Customize your piece", className: sheetClassName },
+            transition: isBottomDrawer ? { onExited: restoreFocus } : undefined,
+          }}
           sx={{
+            zIndex: isBottomDrawer ? (theme) => theme.zIndex.modal : undefined,
             "& .MuiDrawer-paper": {
-              width: { xs: "100%", sm: 560 },
+              width: isBottomDrawer ? "100%" : { xs: "100%", sm: 560 },
+              maxHeight: isBottomDrawer ? "min(86dvh, calc(100dvh - 72px))" : undefined,
+              borderRadius: isBottomDrawer ? "20px 20px 0 0" : undefined,
+              overflow: isBottomDrawer ? "visible" : undefined,
               maxWidth: "100%",
               boxSizing: "border-box",
               display: "flex",
@@ -107,15 +143,22 @@ const ProductCustomizationSection = ({
             },
           }}
         >
-          <Box sx={{ px: 3, pt: 2.5, pb: 2, borderBottom: "1px solid #e5e7eb", bgcolor: "#fff" }}>
+          <Box sx={{ px: 3, pt: isBottomDrawer ? 1.5 : 2.5, pb: 2, borderBottom: "1px solid #e5e7eb", bgcolor: "#fff", flexShrink: 0 }}>
             <Box sx={{ display: "flex", alignItems: "center", justifyContent: "space-between", mb: 2 }}>
-              <Typography sx={{ fontSize: 11, fontWeight: 700, letterSpacing: "0.12em", color: "#0b2f83", textTransform: "uppercase" }}>
+              <Typography sx={{ fontSize: 11, fontWeight: 700, letterSpacing: "0.12em", color: accentInk, textTransform: "uppercase" }}>
                 Customize your piece
               </Typography>
               <IconButton
                 aria-label="Close customization"
-                onClick={() => setIsCustomizerOpen(false)}
-                sx={{ bgcolor: "#f1f5f9", width: 38, height: 38 }}
+                onClick={closeCustomizer}
+                sx={{
+                  bgcolor: accentSoft, color: accentInk, width: 38, height: 38, "&:hover": { bgcolor: accentSoft },
+                  ...(isBottomDrawer && {
+                    position: "absolute", top: -56, left: "50%", transform: "translateX(-50%)",
+                    width: 44, height: 44, bgcolor: "#fff", color: "#222", boxShadow: 3,
+                    "&:hover": { bgcolor: "#fff" },
+                  }),
+                }}
               >
                 <CloseIcon />
               </IconButton>
@@ -131,9 +174,9 @@ const ProductCustomizationSection = ({
                   size="small"
                   sx={{
                     borderRadius: 1,
-                    bgcolor: prefix ? "#0b2f83" : "#fff",
-                    color: prefix ? "#fff" : "#173b75",
-                    border: prefix ? "none" : "1px solid #d8e1ef",
+                    bgcolor: prefix ? accentColor : "#fff",
+                    color: prefix ? "#fff" : accentInk,
+                    border: prefix ? "none" : `1px solid ${accentBorder}`,
                     fontWeight: 600,
                     fontSize: 11,
                   }}
@@ -141,29 +184,31 @@ const ProductCustomizationSection = ({
               ))}
             </Box>
           </Box>
-          <Box sx={{ p: { xs: 2, sm: 3 }, bgcolor: "#f8fafc", flex: 1, overflowY: "auto" }}>
-            <DesignBaseCustomization
-              storeInit={storeInit}
-              stacked
-              {...designProps}
-            />
+          <Box sx={{ p: { xs: 2, sm: 3 }, bgcolor: "var(--catalog-canvas, #f8fafc)", flex: 1, minHeight: 0, overflowY: "auto", overscrollBehaviorY: "contain" }}>
+            {isBottomDrawer && !hasDesignOptions ? (
+              <Typography sx={{ fontSize: 14, color: "#475569" }}>
+                No customization options are available for this design.
+              </Typography>
+            ) : (
+              <DesignBaseCustomization storeInit={storeInit} stacked {...designProps} />
+            )}
           </Box>
-          <Box sx={{ p: 2.5, borderTop: "1px solid #e2e8f0", bgcolor: "#fff", flexShrink: 0 }}>
+          <Box sx={{ p: 2.5, pb: isBottomDrawer ? "calc(20px + env(safe-area-inset-bottom))" : undefined, borderTop: "1px solid #e2e8f0", bgcolor: "#fff", flexShrink: 0 }}>
             <Button
               fullWidth
               variant="contained"
-              onClick={() => setIsCustomizerOpen(false)}
+              onClick={closeCustomizer}
               sx={{
                 minHeight: 54,
-                borderRadius: 2,
-                bgcolor: "#0b2f83",
+                borderRadius: isBottomDrawer ? 2.5 : 2,
+                bgcolor: accentColor,
                 color: "#fff",
                 fontSize: 12,
                 fontWeight: 700,
                 letterSpacing: "0.1em",
                 textTransform: "uppercase",
-                boxShadow: "0 4px 16px rgba(11,47,131,0.2)",
-                "&:hover": { bgcolor: "#082360" },
+                boxShadow: isBottomDrawer ? "0 4px 16px rgba(89,25,79,0.22)" : "0 4px 16px rgba(11,47,131,0.2)",
+                "&:hover": { bgcolor: accentDeep },
               }}
             >
               Confirm customisation
@@ -175,9 +220,12 @@ const ProductCustomizationSection = ({
       {ArticleDrawer && !isDesignBase && (
         <ArticleDrawer
           open={isCustomizerOpen}
-          onClose={() => setIsCustomizerOpen(false)}
+          onClose={closeCustomizer}
           storeInit={storeInit}
           {...articleDrawerProps}
+          anchor={drawerAnchor}
+          sheetClassName={sheetClassName}
+          onExited={isBottomDrawer ? restoreFocus : undefined}
         />
       )}
     </>

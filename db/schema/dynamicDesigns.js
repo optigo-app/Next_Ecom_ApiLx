@@ -54,6 +54,64 @@ export function getDynamicDesignTableName(config = {}, prefix = DESIGN_TABLE_PRE
 }
 
 
+const PRICE_BREAKUP_NAMES = [
+  "SolitaireAmount",
+  "SolitairePcs",
+  "SolitaireWeight",
+  "SolitaireHandlingAmount",
+  "MRPWithDiscount",
+  "MRPWithMarkUp",
+  "SolitaireAmountWithDiscount",
+  "SolitaireAmountWithMarkUp",
+  "SolitaireHandlingAmountWithDiscount",
+  "SolitaireHandlingAmountWithMarkUp",
+  "TotalColorstoneCostWithDiscount",
+  "TotalColorstoneCostWithMarkUp",
+  "TotalCSSettingCostWithDiscount",
+  "TotalCSSettingCostWithMarkUp",
+  "TotalDiamondCostWithDiscount",
+  "TotalDiamondCostWithMarkUp",
+  "TotalDiamondhandlingCostWithDiscount",
+  "TotalDiamondhandlingCostWithMarkUp",
+  "TotalDiaSettingCostWithDiscount",
+  "TotalDiaSettingCostWithMarkUp",
+  "TotalMakingCostWithDiscount",
+  "TotalMakingCostWithMarkUp",
+  "TotalMetalCostWithDiscount",
+  "TotalMetalCostWithMarkUp",
+  "TotalMiscCostWithDiscount",
+  "TotalMiscCostWithMarkUp",
+  "TotalOtherCostWithDiscount",
+  "TotalOtherCostWithMarkUp",
+  "FinalAmount",
+];
+
+/** Price-breakup columns shared by the design (product list) and article (design info) tables. */
+export const PRICE_BREAKUP_COLUMNS = PRICE_BREAKUP_NAMES.map((name) => ({
+  name,
+  type: name === "SolitairePcs" ? "INTEGER DEFAULT 0" : name === "SolitaireWeight" ? "DECIMAL(18,3)" : "DECIMAL(18,2)",
+}));
+
+/** Comma-joined SQL fragments for building INSERT ... ON CONFLICT DO UPDATE statements. */
+export const PRICE_BREAKUP_SQL = {
+  cols: PRICE_BREAKUP_NAMES.map((n) => `${n}`).join(",\n      "),
+  params: PRICE_BREAKUP_NAMES.map((n) => `@${n}`).join(",\n      "),
+  update: PRICE_BREAKUP_NAMES.map((n) => `${n} = excluded.${n}`).join(",\n      "),
+};
+
+/** Reads the price-breakup values from an API row (case-insensitive keys); missing values become NULL. */
+export function extractPriceBreakup(row = {}) {
+  const lower = new Map();
+  for (const k of Object.keys(row || {})) lower.set(k.toLowerCase(), row[k]);
+  const out = {};
+  for (const name of PRICE_BREAKUP_NAMES) {
+    const v = lower.get(name.toLowerCase());
+    const n = v === undefined || v === null || v === "" ? null : Number(v);
+    out[name] = Number.isFinite(n) ? (name === "SolitairePcs" ? Math.trunc(n) : n) : null;
+  }
+  return out;
+}
+
 export const REQUIRED_DESIGN_COLUMNS = [
   { name: "id", type: "INTEGER" },
   { name: "SrNo", type: "TEXT" },
@@ -131,6 +189,7 @@ export const REQUIRED_DESIGN_COLUMNS = [
   { name: "product_type", type: "TEXT" },
   { name: "style", type: "TEXT" },
   { name: "make_type", type: "TEXT" },
+  ...PRICE_BREAKUP_COLUMNS,
   { name: "created_at", type: "DATETIME DEFAULT CURRENT_TIMESTAMP" },
   { name: "updated_at", type: "DATETIME DEFAULT CURRENT_TIMESTAMP" },
 ];

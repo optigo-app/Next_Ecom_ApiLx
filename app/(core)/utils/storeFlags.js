@@ -1,3 +1,5 @@
+import { THEMES } from "../../../config/theme.config.js";
+
 export const STORE_INIT_FLAGS = Object.freeze({
   ecomOtpVerification: "IsEcomOtpVerification",
   webMobileLoginOff: "IsWebMobileLoginOff",
@@ -25,8 +27,11 @@ export function isStoreInitFlagEnabled(storeInit, flagName) {
   return Number(storeInit?.[storeInitProperty]) === 1;
 }
 
-/** Prices are visible only when the site's IsPriceShow flag is enabled. */
+/** A storefront can opt into price display through its theme preset. */
 export function isPriceHidden(storeInitOrFlag) {
+  const mobileTheme = THEMES.SONASONS_APP;
+  if (storeInitOrFlag?.domain === mobileTheme.domain && mobileTheme.showPrices) return false;
+
   const flagValue =
     storeInitOrFlag && typeof storeInitOrFlag === "object"
       ? storeInitOrFlag?.[STORE_INIT_FLAGS.priceShow]

@@ -15,6 +15,7 @@ import { GetCountAPI, buildCartAndWishMaps } from "../utils/API/GetCount/GetCoun
 import { LocalSetup } from "@/app/env";
 import { getOrCreateVisitorId } from "../utils/VisitorId";
 import { isB2BWebsite } from "../utils/isB2B";
+import { getAuthSessionState } from "../utils/authSessionState";
 
 const StoreContext = createContext({
   isB2B: false,
@@ -37,7 +38,7 @@ const toastStyle = {
   borderLeft: `8px solid teal`,
   fontSize: "18px",
 };
-export function StoreProvider({ children, storeInit, initialIsLoggedIn = false }) {
+export function StoreProvider({ children, storeInit, initialIsLoggedIn = false, initialLoginUserDetail = null }) {
   const isB2B = isB2BWebsite(storeInit);
   const [user, setUser] = useState(null);
   const [cartCountNum, setCartCountNum] = useState(0);
@@ -46,10 +47,8 @@ export function StoreProvider({ children, storeInit, initialIsLoggedIn = false }
   const [cartArr, setCartArr] = useState({});
   const [wishArr, setWishArr] = useState({});
 
-  // Keep the user detail available immediately on the client when it was already
-  // persisted. The separate login flag uses a server-provided initial value below
-  // so authentication-gated markup remains identical during hydration.
-  const [loginUserDetail, setLoginUserDetail] = useState(() => getSession("loginUserDetail") || null);
+  // Seed both values from the same server snapshot to avoid a guest view on refresh.
+  const [loginUserDetail, setLoginUserDetail] = useState(initialLoginUserDetail);
   // Keep the first client render aligned with the server-rendered auth state.
   // Legacy session data is synchronized by the effect below after hydration.
   const [islogin, setislogin] = useState(Boolean(initialIsLoggedIn));
@@ -57,7 +56,6 @@ export function StoreProvider({ children, storeInit, initialIsLoggedIn = false }
   const [SoketData, setSoketData] = useState([]);
 
   const finalId = useMemo(() => {
-    const loginUserDetail = getSession("loginUserDetail");
     const isUserLoggedIn = Boolean(islogin) && Boolean(loginUserDetail?.id);
     if (isUserLoggedIn) {
       return String(loginUserDetail.id);
@@ -69,7 +67,7 @@ export function StoreProvider({ children, storeInit, initialIsLoggedIn = false }
     }
 
     return "0";
-  }, [islogin, storeInit]);
+  }, [islogin, loginUserDetail, storeInit]);
 
   const fetchGetCountData = useCallback(async (id = finalId) => {
     let resolvedId = id;
@@ -98,7 +96,7 @@ export function StoreProvider({ children, storeInit, initialIsLoggedIn = false }
       setWishArr((prev) => (prev?.__hydrated ? prev : { ...prev, __hydrated: true }));
     }
     return null;
-  }, [finalId]);
+  }, [finalId, storeInit?.VisitorId]);
 
   useEffect(() => {
     if (finalId) {
@@ -107,15 +105,14 @@ export function StoreProvider({ children, storeInit, initialIsLoggedIn = false }
   }, [finalId, fetchGetCountData]);
 
   useEffect(() => {
-    // Belt-and-suspenders: if lazy initializer missed the session (e.g. race with
-    // cookie fallback), sync it up now. setState with the same value is a no-op
-    // in React 18 — no extra re-render when state is already correct.
     if (typeof window === "undefined") return;
-    const storedDetail = getSession("loginUserDetail");
-    if (storedDetail && !islogin) {
-      setLoginUserDetail(storedDetail);
-      setislogin(true);
-    }
+    const saved = getAuthSessionState({
+      loginFlag: Cookies.get("LoginUser"),
+      userDetail: getSession("loginUserDetail"),
+      loginToken: Cookies.get("userLoginCookie"),
+    });
+    setLoginUserDetail(saved.loginUserDetail);
+    setislogin(saved.isLoggedIn);
   }, []);
 
   const value = {

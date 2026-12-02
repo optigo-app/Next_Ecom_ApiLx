@@ -1,3 +1,4 @@
+import { getStoreInit } from "../../../../db/procedures/getStoreInit.js";
 import { toDomainName } from "../domainName.js";
 import { getTenantDb } from "../../../../db/tenantManager.js";
 import { batchInsertDesigns } from "../../../../db/procedures/batchInsertDesigns.js";
@@ -32,9 +33,9 @@ export async function syncDynamicPolicyProducts({ domain, Config, ALC, storeInit
       try {
         const { getDomainInfo } = await import("../getDomainInfo.js");
         const domainInfo = await getDomainInfo().catch(() => ({}));
-        targetDomain = domainInfo?.hostname || "default";
+        targetDomain = domainInfo?.hostname || "";
       } catch (_) {
-        targetDomain = "default";
+        targetDomain = "";
       }
     }
     targetDomain = String(targetDomain).trim().split(":")[0];
@@ -45,7 +46,7 @@ export async function syncDynamicPolicyProducts({ domain, Config, ALC, storeInit
     let storeInit = inputStoreInit;
     if (!storeInit || !storeInit.token || !storeInit.YearCode) {
       try {
-        storeInit = db.prepare("SELECT * FROM storeinit LIMIT 1").get();
+        storeInit = getStoreInit(db, { domain: targetDomain })?.Data?.rd?.[0];
       } catch (_) {}
     }
 
@@ -147,6 +148,11 @@ export async function syncDynamicPolicyProducts({ domain, Config, ALC, storeInit
       };
 
       // 4. Generate dynamic table name with central prefix
+      if (!(resolvedConfig.Laboursetid > 0) || !resolvedConfig.diamondpricelistname.trim()) {
+        syncedTables.push({ success: false, error: "Labour set and diamond price list are required for policy sync." });
+        continue;
+      }
+
       const tableName = getDynamicDesignTableName(resolvedConfig, DESIGN_TABLE_PREFIX);
 
       // 5. Build request body for ERP API
@@ -296,12 +302,12 @@ export async function syncDynamicPolicyProducts({ domain, Config, ALC, storeInit
     };
   } catch (error) {
     logger.error("DYNAMIC_SYNC", `Unhandled error during policy product sync: ${error.message}`, {
-      domain: domain || "default",
+      domain: domain || "",
       error: error.stack || error.message,
     });
     return {
       success: false,
-      domain: domain || "default",
+      domain: domain || "",
       syncedTables: [],
       error: error.message,
     };

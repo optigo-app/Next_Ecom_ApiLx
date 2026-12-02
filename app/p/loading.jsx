@@ -1,28 +1,15 @@
 "use client";
-import React, { useEffect, useState } from "react";
+
+import { useStore } from "@/app/(core)/contexts/StoreProvider";
+import { themeMap } from "@/app/(core)/utils/ThemeMap";
 import ProductPageSkeleton from "@/app/theme/beluxjewel.web/product/ProductList/New/ProductPageSkeleton";
+import MobileProductPageSkeleton from "@/app/theme/fgstore.mapp/product/ProductPageSkeleton";
 
 export default function Loading() {
-  const [isMobileTheme, setIsMobileTheme] = useState(false);
+  const { storeInit } = useStore();
+  const theme = themeMap[storeInit?.domain?.toLowerCase()];
 
-  useEffect(() => {
-    if (typeof window !== "undefined") {
-      const host = window.location.hostname || "";
-      const isMappTheme = 
-        host.includes("mapp") || 
-        host.includes("nxtmobileapp") || 
-        window.innerWidth < 768 || 
-        process.env.NEXT_PUBLIC_THEME === "fgstore.mapp";
+  if (theme?.page !== "fgstore.mapp") return <ProductPageSkeleton />;
 
-      setIsMobileTheme(Boolean(isMappTheme));
-    }
-  }, []);
-
-  // For fgstore.mapp / mobile app domain, return null to enable instant disk-cache rendering
-  if (isMobileTheme) {
-    return null;
-  }
-
-  // For desktop web themes (beluxjewel.web, etc.), return standard desktop page skeleton
-  return <ProductPageSkeleton />;
+  return <MobileProductPageSkeleton />;
 }

@@ -1,11 +1,13 @@
-import { getSqliteStoreInit } from "./sqlite/sqliteActions.js";
+"use server";
+
+import { getTenantDb } from "@/db/tenantManager.js";
+import { getStoreInit } from "@/db/procedures/getStoreInit.js";
 import { getDomainInfo } from "./getDomainInfo.js";
-import { NEXT_APP_WEB } from "./env.js";
 
 /**
- * Ultra-fast local StoreInit data loader from SQLite.
- * Uses Next.js Server Actions to safely bridge server & client without client bundle issues.
- * Eliminates 3rd-party remote server & CDN latency (< 0.1ms execution).
+ * Dedicated StoreInit server action, also called directly by the server cache.
+ * Keep database imports behind this boundary rather than exposing the shared
+ * SQLite action barrel to the client module graph during hot updates.
  * 
  * @param {string} [customDomain=""] - Optional explicit domain
  * @returns {Promise<object>} Complete storeInit payload { Status, Message, Data, rd, rd1, rd2 }
@@ -23,21 +25,7 @@ export async function fetchStoreInitData(customDomain = "") {
       }
     }
 
-    if ((!hostname || hostname === "") && typeof window !== "undefined") {
-      const { hostname: winHost } = window.location;
-      hostname = winHost.replace(/^www\./, "");
-    }
-
-    const cleanHost = hostname ? hostname.split(":")[0].trim() : "";
-    const isLocalhost =
-      !cleanHost ||
-      cleanHost === "localhost" ||
-      cleanHost === "127.0.0.1" ||
-      cleanHost.endsWith(".localhost") ||
-      cleanHost.endsWith(".ngrok-free.app") ||
-      cleanHost.endsWith(".ngrok.io");
-
-    const targetDomain = isLocalhost ? (NEXT_APP_WEB || "") : cleanHost;
+    const targetDomain = hostname.split(":")[0].trim();
 
     if (!targetDomain) {
       return {
@@ -51,14 +39,13 @@ export async function fetchStoreInitData(customDomain = "") {
       };
     }
 
-    // Load directly via Server Action getSqliteStoreInit
-    const storeInitResp = await getSqliteStoreInit(targetDomain);
+    const storeInitResp = getStoreInit(getTenantDb(targetDomain), { domain: targetDomain });
 
     const hasData = storeInitResp?.Data?.rd && storeInitResp.Data.rd.length > 0;
 
     if (!hasData || storeInitResp?.isMissing) {
       return {
-        Status: storeInitResp?.Status || "404",
+        Status: storeInitResp?.Status === "500" ? "500" : "404",
         Message: storeInitResp?.Message || `StoreInit data not found for '${targetDomain}'. Please push StoreInit data first.`,
         Data: { rd: [{}], rd1: [], rd2: [{}] },
         rd: [{}],

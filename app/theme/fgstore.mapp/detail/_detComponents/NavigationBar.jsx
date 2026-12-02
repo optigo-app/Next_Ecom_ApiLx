@@ -6,7 +6,7 @@ import FavoriteBorderIcon from "@mui/icons-material/FavoriteBorder";
 import ShoppingBagOutlinedIcon from "@mui/icons-material/ShoppingBagOutlined";
 import { useNextRouterLikeRR } from "@/app/(core)/hooks/useLocationRd";
 import { useStore } from "@/app/(core)/contexts/StoreProvider";
-import { COLORS } from "@/app/(core)/constants/MobileAppTheme";
+import styles from "../../MobileCatalog.module.css";
 
 
 export default function MobileNavbar() {
@@ -30,11 +30,9 @@ export default function MobileNavbar() {
   return (
     <AppBar
       position="sticky"
+      className={styles.nav}
       elevation={0}
       sx={{
-        bgcolor: "white",
-        color: "black",
-        borderBottom: "1px solid #eee",
         top: 0,
         width: "100%",
         zIndex: 1201,
@@ -43,7 +41,7 @@ export default function MobileNavbar() {
     >
       <Toolbar
         sx={{
-          minHeight: 56,
+          minHeight: { xs: 56, sm: 56 },
           px: 1,
           display: "flex",
           width: "100%",
@@ -53,6 +51,7 @@ export default function MobileNavbar() {
       >
         {/* Left */}
         <IconButton edge="start" size="small"
+          aria-label="Back to catalog"
           onClick={GoBack}
           sx={{ flex: "0 0 auto" }}
         >
@@ -61,6 +60,7 @@ export default function MobileNavbar() {
 
         <Box sx={{ display: "flex", alignItems: "center", gap: 0.25, flex: "0 0 auto", ml: "auto" }}>
           <IconButton size="small"
+            aria-label="Open wishlist"
             onClick={GoToWishlist}
           >
 
@@ -86,8 +86,8 @@ export default function MobileNavbar() {
                   padding: 0,            // ❌ remove paddingBottom
                   lineHeight: 1,         // 🔥 important
 
-                  bgcolor: COLORS.primary,
-                  color: COLORS.white,
+                  bgcolor: "var(--catalog-accent)",
+                  color: "#fff",
                 },
               }}
             >
@@ -96,6 +96,7 @@ export default function MobileNavbar() {
           </IconButton>
 
           <IconButton size="small"
+            aria-label="Open cart"
             onClick={GoToCart}
           >
 
@@ -121,8 +122,8 @@ export default function MobileNavbar() {
                   padding: 0,            // ❌ remove paddingBottom
                   lineHeight: 1,         // 🔥 important
 
-                  bgcolor: COLORS.primary,
-                  color: COLORS.white,
+                  bgcolor: "var(--catalog-accent)",
+                  color: "#fff",
                 },
               }}
             >

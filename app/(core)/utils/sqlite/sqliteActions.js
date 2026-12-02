@@ -81,7 +81,7 @@ export async function getSqliteProducts(filtersOrMenu = {}, filters = {}, domain
 
     if (!targetDomain) {
       const info = await getDomainInfo().catch(() => ({}));
-      targetDomain = info?.hostname || "default";
+      targetDomain = info?.hostname || "";
     }
     targetDomain = sanitizeDomain(targetDomain);
 
@@ -151,7 +151,7 @@ export async function getSqliteProducts(filtersOrMenu = {}, filters = {}, domain
 
     if (!targetDomain) {
       const info = await getDomainInfo().catch(() => ({}));
-      targetDomain = info?.hostname || "default";
+      targetDomain = info?.hostname || "";
     }
 
     if (!queryFilters.tableName) {
@@ -257,7 +257,7 @@ export async function getSqliteFilters(filtersOrMenu = {}, extraFilters = {}, do
 
     if (!targetDomain) {
       const info = await getDomainInfo().catch(() => ({}));
-      targetDomain = info?.hostname || "default";
+      targetDomain = info?.hostname || "";
     }
     targetDomain = sanitizeDomain(targetDomain);
 
@@ -317,7 +317,7 @@ export async function saveSqliteProducts(products = [], menuIdentifier = "GLOBAL
     let targetDomain = domain;
     if (!targetDomain) {
       const info = await getDomainInfo().catch(() => ({}));
-      targetDomain = info?.hostname || "default";
+      targetDomain = info?.hostname || "";
     }
     targetDomain = sanitizeDomain(targetDomain);
     const db = getTenantDb(targetDomain);
@@ -347,11 +347,11 @@ export async function saveSqliteFilters(menuIdentifier = "GLOBAL", filterList = 
     let targetDomain = domain;
     if (!targetDomain) {
       const info = await getDomainInfo().catch(() => ({}));
-      targetDomain = info?.hostname || "default";
+      targetDomain = info?.hostname || "";
     }
     targetDomain = sanitizeDomain(targetDomain);
     const db = getTenantDb(targetDomain);
-    const result = saveMenuFilters(db, menuIdentifier, filterList);
+    const result = saveMenuFilters(db, filterList, menuIdentifier);
     return {
       success: true,
       ...result,
@@ -480,7 +480,7 @@ export async function getSqliteMenus(options = {}, domain) {
     let targetDomain = domain || options.domain;
     if (!targetDomain) {
       const info = await getDomainInfo().catch(() => ({}));
-      targetDomain = info?.hostname || "default";
+      targetDomain = info?.hostname || "";
     }
     targetDomain = sanitizeDomain(targetDomain);
 
@@ -591,7 +591,7 @@ export async function getSqliteAlbums(options = {}, domain) {
     let targetDomain = domain || options.domain;
     if (!targetDomain) {
       const info = await getDomainInfo().catch(() => ({}));
-      targetDomain = info?.hostname || "default";
+      targetDomain = info?.hostname || "";
     }
     targetDomain = sanitizeDomain(targetDomain);
 
@@ -628,7 +628,7 @@ export async function getSqliteExclusiveAlbums(options = {}, domain) {
     let targetDomain = domain || options.domain;
     if (!targetDomain) {
       const info = await getDomainInfo().catch(() => ({}));
-      targetDomain = info?.hostname || "default";
+      targetDomain = info?.hostname || "";
     }
     targetDomain = sanitizeDomain(targetDomain);
 
@@ -724,7 +724,7 @@ export async function deleteSqliteProducts(options = {}, domain) {
     let targetDomain = domain || options.domain;
     if (!targetDomain) {
       const info = await getDomainInfo().catch(() => ({}));
-      targetDomain = info?.hostname || "default";
+      targetDomain = info?.hostname || "";
     }
     targetDomain = sanitizeDomain(targetDomain);
     const db = getTenantDb(targetDomain);
@@ -745,7 +745,7 @@ export async function flushSqliteDatabase(domain) {
     let targetDomain = domain;
     if (!targetDomain) {
       const info = await getDomainInfo().catch(() => ({}));
-      targetDomain = info?.hostname || "default";
+      targetDomain = info?.hostname || "";
     }
     targetDomain = sanitizeDomain(targetDomain);
     const db = getTenantDb(targetDomain);
@@ -767,7 +767,7 @@ export async function clearSqliteTable(table = "all", domain) {
     let targetDomain = domain;
     if (!targetDomain) {
       const info = await getDomainInfo().catch(() => ({}));
-      targetDomain = info?.hostname || "default";
+      targetDomain = info?.hostname || "";
     }
     targetDomain = sanitizeDomain(targetDomain);
     const db = getTenantDb(targetDomain);
@@ -800,7 +800,7 @@ export async function getSqliteHomeBestseller(options = {}, domain) {
     }
     if (!targetDomain) {
       const info = await getDomainInfo().catch(() => ({}));
-      targetDomain = info?.hostname || "default";
+      targetDomain = info?.hostname || "";
     }
     targetDomain = sanitizeDomain(targetDomain);
 
@@ -902,7 +902,7 @@ export async function getSqliteHomeNewArrival(options = {}, domain) {
     }
     if (!targetDomain) {
       const info = await getDomainInfo().catch(() => ({}));
-      targetDomain = info?.hostname || "default";
+      targetDomain = info?.hostname || "";
     }
     targetDomain = sanitizeDomain(targetDomain);
 
@@ -1004,7 +1004,7 @@ export async function getSqliteHomeTrending(options = {}, domain) {
     }
     if (!targetDomain) {
       const info = await getDomainInfo().catch(() => ({}));
-      targetDomain = info?.hostname || "default";
+      targetDomain = info?.hostname || "";
     }
     targetDomain = sanitizeDomain(targetDomain);
 
@@ -1105,7 +1105,7 @@ export async function getSqliteHomeCategory(options = {}, domain) {
     }
     if (!targetDomain) {
       const info = await getDomainInfo().catch(() => ({}));
-      targetDomain = info?.hostname || "default";
+      targetDomain = info?.hostname || "";
     }
     targetDomain = sanitizeDomain(targetDomain);
 
@@ -1203,7 +1203,7 @@ export async function saveSqliteRecentlyViewed(options = {}, domain) {
     let targetDomain = domain;
     if (!targetDomain) {
       const info = await getDomainInfo().catch(() => ({}));
-      targetDomain = info?.hostname || "default";
+      targetDomain = info?.hostname || "";
     }
     targetDomain = sanitizeDomain(targetDomain);
     const db = getTenantDb(targetDomain);
@@ -1247,7 +1247,7 @@ export async function getSqliteRecentlyViewed(options = {}, domain) {
     let targetDomain = domain;
     if (!targetDomain) {
       const info = await getDomainInfo().catch(() => ({}));
-      targetDomain = info?.hostname || "default";
+      targetDomain = info?.hostname || "";
     }
     targetDomain = sanitizeDomain(targetDomain);
     const db = getTenantDb(targetDomain);
@@ -1336,7 +1336,7 @@ export async function getSqliteArticles(options = {}, domain) {
     }
     if (!targetDomain) {
       const info = await getDomainInfo().catch(() => ({}));
-      targetDomain = info?.hostname || "default";
+      targetDomain = info?.hostname || "";
     }
     targetDomain = sanitizeDomain(targetDomain);
     const db = getTenantDb(targetDomain);
@@ -1404,7 +1404,7 @@ export async function getSqliteProductArticle(options = {}, domain) {
     let targetDomain = domain || options.domain || options.Domain;
     if (!targetDomain) {
       const info = await getDomainInfo().catch(() => ({}));
-      targetDomain = info?.hostname || "default";
+      targetDomain = info?.hostname || "";
     }
     targetDomain = sanitizeDomain(targetDomain);
     const db = getTenantDb(targetDomain);
@@ -1436,7 +1436,7 @@ export async function getSqliteWebsiteContent(options = {}, domain) {
     let targetDomain = domain || options.domain || options.Domain;
     if (!targetDomain) {
       const info = await getDomainInfo().catch(() => ({}));
-      targetDomain = info?.hostname || "default";
+      targetDomain = info?.hostname || "";
     }
     targetDomain = sanitizeDomain(targetDomain);
     const db = getTenantDb(targetDomain);
@@ -1475,7 +1475,7 @@ export async function saveSqliteWebsiteContent(payload, domain) {
     let targetDomain = domain;
     if (!targetDomain) {
       const info = await getDomainInfo().catch(() => ({}));
-      targetDomain = info?.hostname || "default";
+      targetDomain = info?.hostname || "";
     }
     targetDomain = sanitizeDomain(targetDomain);
     const db = getTenantDb(targetDomain);
@@ -1551,7 +1551,7 @@ export async function getSqliteStockList(filters = {}, domain) {
     let targetDomain = domain || filters?.domain;
     if (!targetDomain) {
       const domainInfo = await getDomainInfo().catch(() => ({}));
-      targetDomain = domainInfo?.hostname || "default";
+      targetDomain = domainInfo?.hostname || "";
     }
     targetDomain = sanitizeDomain(targetDomain);
 

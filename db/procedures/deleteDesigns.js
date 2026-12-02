@@ -8,6 +8,10 @@
  * @returns {{ success: boolean, deletedCount: number, totalRemaining: number, message: string }}
  */
 export function deleteDesigns(db, options = {}) {
+    if (!db.prepare("SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = ?").get("designs")) {
+        return { success: true, deletedCount: 0, totalRemaining: 0, message: "No legacy designs to delete." };
+    }
+
     const countBefore = db.prepare("SELECT COUNT(*) as count FROM designs").get()?.count || 0;
 
     let deletedCount = 0;

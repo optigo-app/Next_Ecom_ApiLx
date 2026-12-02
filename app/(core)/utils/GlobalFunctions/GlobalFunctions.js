@@ -2,6 +2,7 @@ import { headers, cookies } from "next/headers";
 import { getStoreInitData } from "@/app/(core)/cache_utility/storeInitCache";
 import fs from "fs";
 import path from "path";
+import { getAuthSessionState } from "../authSessionState";
 
 const ActiveTheme = {
   contactuse: {
@@ -58,6 +59,15 @@ export const GetUserLoginCookie = async () => {
   const cookieStore = await cookies();
   const userToken = cookieStore.get("userLoginCookie")?.value ?? null;
   return userToken;
+};
+
+export const GetInitialAuthState = async () => {
+  const cookieStore = await cookies();
+  return getAuthSessionState({
+    loginFlag: cookieStore.get("LoginUser")?.value,
+    userDetail: cookieStore.get("loginUserDetail")?.value,
+    loginToken: cookieStore.get("userLoginCookie")?.value,
+  });
 };
 
 export const IsUserLoggedIn = async () => {

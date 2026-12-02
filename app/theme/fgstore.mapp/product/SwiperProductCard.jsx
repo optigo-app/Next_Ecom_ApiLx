@@ -13,8 +13,6 @@ const SwiperProductCard = ({
   selectedMetalColor,
 }) => {
 
-  const isMobile = window.innerWidth <= 768;
-
   const mainImage = useMemo(() => {
     if (selectedMetalColor === 1) return yellowImage;
     if (selectedMetalColor === 2) return whiteImage;
@@ -28,8 +26,6 @@ const SwiperProductCard = ({
     if (rollImageUrl && rollImageUrl !== mainImage) images.push(rollImageUrl);
     return images;
   }, [mainImage, rollImageUrl]);
-
-  if (!isMobile) return null;
 
   if (imageArray.length === 0) {
     return (
@@ -70,14 +66,9 @@ const SwiperProductCard = ({
             <img
               src={img}
               alt={`product-${index}`}
-              style={{
-                width: "100%",
-                height: "100%",
-                objectFit: "contain",
-              }}
-              onError={(e) => {
-                e.target.onerror = null;
-                e.target.src = "/image-not-found.jpg";
+              onError={(event) => {
+                const image = event.currentTarget;
+                if (!image.src.endsWith("/image-not-found.jpg")) image.src = "/image-not-found.jpg";
               }}
             />
           </SwiperSlide>

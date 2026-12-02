@@ -26,10 +26,19 @@ export default function MobileNavbar({
         }}
       >
         {/* Left */}
-        <IconButton edge="start" size="small"
+        <IconButton
+          edge="start"
+          size="small"
           onClick={onClose}
+          sx={{
+            width: 34,
+            height: 34,
+            bgcolor: "var(--catalog-pale, #f6eef8)",
+            color: "var(--catalog-accent, #78266b)",
+            borderRadius: "10px",
+          }}
         >
-          <ArrowBackIcon />
+          <ArrowBackIcon sx={{ fontSize: 19 }} />
         </IconButton>
         {/* Center Logo */}
         <Typography
@@ -38,8 +47,11 @@ export default function MobileNavbar({
             position: "absolute",
             left: "50%",
             transform: "translateX(-50%)",
-            fontWeight: 600,
-            letterSpacing: 2,
+            fontWeight: 800,
+            fontSize: 13,
+            letterSpacing: "0.14em",
+            textTransform: "uppercase",
+            color: "var(--catalog-accent-deep, #59194f)",
           }}
         >
           {title}

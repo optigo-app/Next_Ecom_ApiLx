@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { getTenantDb } from "@/db/tenantManager";
 import { batchInsertStockList } from "@/db/procedures/batchInsertStockList";
+import { sanitizeSqlIdentifier } from "@/db/schema/dynamicDesigns";
 import { getStockList } from "@/db/procedures/getStockList";
 import { getDomainInfo } from "@/app/(core)/utils/getDomainInfo";
 import { extractDomain } from "../commonController";
@@ -47,7 +48,7 @@ export async function POST(req) {
     let targetDomain = extractDomain(req, body);
     if (!targetDomain) {
       const domainInfo = await getDomainInfo().catch(() => ({}));
-      targetDomain = domainInfo?.hostname || "default";
+      targetDomain = domainInfo?.hostname || "";
     }
 
     logger.logApiRequest(req, { domain: targetDomain, category: "API_STOCK_LIST", body });
@@ -82,13 +83,11 @@ export async function POST(req) {
       );
     }
 
-    // Determine target table (policy-wise or custom tableName or default stock_list)
-    let targetTable = body?.tableName || searchParams.get("tableName");
-    if (!targetTable && isPolicyConfig(body)) {
+    let targetTable = sanitizeSqlIdentifier(body?.tableName || searchParams.get("tableName"), "");
+    const labour = body?.Laboursetid ?? body?.laboursetid ?? body?.pricemanagement_laboursetid;
+    const diamond = body?.diamondpricelistName ?? body?.diamondpricelistname ?? body?.Diamondpricelistname;
+    if (!targetTable && Number(labour) > 0 && String(diamond ?? "").trim()) {
       targetTable = getDynamicStockListTableName(body);
-    }
-    if (!targetTable) {
-      targetTable = "stock_list";
     }
 
     // 2. Direct Batch Push Sync mode (replaces table using temp staging without duplicate checking)
@@ -99,6 +98,9 @@ export async function POST(req) {
     const slotSize = Number(body?.slotSize || body?.batchSize || searchParams.get("slotSize") || searchParams.get("batchSize") || 1000);
 
     if (Array.isArray(rawStockList)) {
+      if (!targetTable || targetTable.toLowerCase() === "stock_list") {
+        return NextResponse.json({ success: false, error: "A policy or stock tableName is required." }, { status: 400 });
+      }
       const result = syncTableViaTemp(db, {
         mainTable: targetTable,
         keyCols: ["StockBarcode"],
@@ -159,7 +161,7 @@ export async function GET(req) {
     let targetDomain = extractDomain(req);
     if (!targetDomain) {
       const domainInfo = await getDomainInfo().catch(() => ({}));
-      targetDomain = domainInfo?.hostname || "default";
+      targetDomain = domainInfo?.hostname || "";
     }
 
     logger.logApiRequest(req, { domain: targetDomain, category: "API_STOCK_LIST" });

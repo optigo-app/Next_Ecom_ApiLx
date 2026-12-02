@@ -1,11 +1,10 @@
 "use client";
-import { useEffect, useMemo, useState } from "react";
-import { Box, Chip } from "@mui/material";
+import { useEffect, useState } from "react";
+import { Box, Chip, Skeleton } from "@mui/material";
 import DiamondOutlinedIcon from "@mui/icons-material/DiamondOutlined";
 import { GETProductType } from "@/app/(core)/utils/API/GETProductType/GETProductType";
 import { useStore } from "@/app/(core)/contexts/StoreProvider";
 import Cookies from "js-cookie";
-import { Skeleton } from "@mui/material";
 // import { GetCacheList, BookCache } from "@/app/(core)/utils/API/Cache/CacheApi";
 // import { normalizeALC, buildAlbumCacheKey, findMatchingCacheEntry, getPricingContext, processAlbumImages } from "@/app/(core)/cache_utility/CacheBuilder";
 // import { getSession } from "@/app/(core)/utils/FetchSessionData";
@@ -30,80 +29,206 @@ const getProductTypeCached = async (finalID) => {
 function ProductTypeBar({ storeinit }) {
   const { loginUserDetail, islogin } = useStore();
   const [types, setTypes] = useState([]);
+  const [isLoading, setIsLoading] = useState(true);
   const visiterID = Cookies.get("visiterId");
+  const finalID = storeinit?.IsB2BWebsite === 0 ? (islogin === false ? visiterID : loginUserDetail?.id || "0") : loginUserDetail?.id || "0";
 
   useEffect(() => {
+    let active = true;
     const loadData = async () => {
-      const finalID = storeinit?.IsB2BWebsite === 0 ? (islogin === false ? visiterID : loginUserDetail?.id || "0") : loginUserDetail?.id || "0";
-      const data = await getProductTypeCached(finalID);
-      setTypes(data || []);
+      setIsLoading(true);
+      try {
+        const data = await getProductTypeCached(finalID);
+        if (active) setTypes(data || []);
+      } catch (error) {
+        console.error("Unable to load product types:", error);
+        if (active) setTypes([]);
+      } finally {
+        if (active) setIsLoading(false);
+      }
     };
     loadData();
-  }, []);
+    return () => { active = false; };
+  }, [finalID]);
 
-
-  // const chipColors = {
-  //   "Diamond Jewellery": "linear-gradient(135deg,#e3f2fd,#bbdefb)",
-  //   Bridal: "linear-gradient(135deg,#fff0f6,#ffd6e7)",
-  //   Jewellery: "linear-gradient(135deg,#fff8e1,#ffe0b2)",
-  //   "BRACELET Jewellery": "linear-gradient(135deg,#f3e5f5,#e1bee7)",
-  //   Men: "linear-gradient(135deg,#eceff1,#cfd8dc)",
-  //   Women: "linear-gradient(135deg,#fff3e0,#ffccbc)",
-  //   Diamond: "linear-gradient(135deg,#e1f5fe,#b3e5fc)",
-  //   "Gold Jewellery": "linear-gradient(135deg,#fff8e1,#ffd54f)",
-  // };
-  const chipColors = {
-  "Diamond Jewellery": "linear-gradient(135deg, #FFFFFF 0%, #F5F5F5 100%)",
-  Bridal: "linear-gradient(135deg, #FCFCFC 0%, #F2F2F2 100%)",
-  Jewellery: "linear-gradient(135deg, #FAFAFA 0%, #EEEEEE 100%)",
-  "BRACELET Jewellery": "linear-gradient(135deg, #FFFFFF 0%, #ECECEC 100%)",
-  Men: "linear-gradient(135deg, #F3F3F3 0%, #DEDEDE 100%)",
-  Women: "linear-gradient(135deg, #FFFFFF 0%, #F0F0F0 100%)",
-  Diamond: "linear-gradient(135deg, #FAFAFA 0%, #EAEAEA 100%)",
-  "Gold Jewellery": "linear-gradient(135deg, #FFFFFF 0%, #E8E8E8 100%)",
-};
+  const chipPalettes = [
+    {
+      bg: "#FFF7ED",
+      border: "#F3D8B8",
+      color: "#986B38",
+      icon: "#C49A62",
+      hover: "#FCEBD8",
+    },
+    {
+      bg: "#FFF1F3",
+      border: "#F5D0D7",
+      color: "#A45D70",
+      icon: "#D78A9C",
+      hover: "#FCE3E8",
+    },
+    {
+      bg: "#F5F1FF",
+      border: "#DDD2F5",
+      color: "#78619F",
+      icon: "#A18ACB",
+      hover: "#EBE3FC",
+    },
+    {
+      bg: "#EFF9F5",
+      border: "#CDE9DC",
+      color: "#568773",
+      icon: "#83BBA1",
+      hover: "#E0F3EA",
+    },
+    {
+      bg: "#F0F7FF",
+      border: "#D1E3F6",
+      color: "#557A9F",
+      icon: "#82A9CF",
+      hover: "#E2F0FF",
+    },
+    {
+      bg: "#FFF5EE",
+      border: "#F2D9C9",
+      color: "#A87555",
+      icon: "#D3A080",
+      hover: "#FCEBDD",
+    },
+  ];
 
   return (
     <Box
+      aria-label="Product types"
+      aria-busy={isLoading}
       sx={{
         display: "flex",
+        flexDirection: "column",
+        alignItems: "flex-start",
         overflowX: "auto",
-        gap: 1.2,
-        mb: 2,
+        gap: 0.75,
+        mb: 1.25,
         px: 1,
+        scrollbarWidth: "none",
         "&::-webkit-scrollbar": { display: "none" },
       }}
     >
-      {!types
-        ? Array.from(new Array(6)).map((_, i) => (
-          <Skeleton
-            key={i}
-            variant="rounded"
-            width={110}
-            height={42}
-            sx={{
-              borderRadius: "999px",
-              flexShrink: 0,
-            }}
-          />
-        ))
-        : types?.map((item) => (
-          <Chip
-            key={item.ProductTypeId}
-            label={item.ProductTypeName}
-            clickable
-            icon={<DiamondOutlinedIcon fontSize="small" />}
-            sx={{
-              borderRadius: "3px",
-              px: 1.6,
-              height: 42,
-              fontWeight: 600,
-              color: "#5a4636",
-              background: chipColors[item.ProductTypeName] ,
-              transition: "all .25s ease",
-            }}
-          />
-        ))}
+      {[0, 1].map((row) => (
+        <Box
+          key={row}
+          sx={{ display: "flex", gap: 0.75, width: "max-content", px: 0, flexShrink: 0 }}
+        >
+          {isLoading
+            ? Array.from(new Array(6)).map((_, i) => (
+              <Skeleton
+                key={i}
+                variant="rounded"
+                width={110}
+                height={30}
+                sx={{
+                  borderRadius: "999px",
+                  flexShrink: 0,
+                  bgcolor: "#f1ece6",
+                }}
+              />
+            ))
+            :
+            // types.filter((_, index) => index % 2 === row).map((item) => (
+            //   <Chip
+            //     key={item.ProductTypeId}
+            //     label={item.ProductTypeName}
+            //     clickable
+            //     variant="outlined"
+            //     icon={<DiamondOutlinedIcon fontSize="small" />}
+            //     sx={{
+            //       borderRadius: "999px",
+            //       px: 0.5,
+            //       height: 30,
+            //       flexShrink: 0,
+            //       fontWeight: 500,
+            //       fontSize: "11px",
+            //       color: "#3d373dff",
+            //       bgcolor: "rgba(239, 213, 243, 0.38)",
+            //       borderColor: "rgba(237, 186, 245, 1)",
+            //       "& .MuiChip-icon": { color: "rgba(240, 141, 255, 0.76)", ml: "5px", fontSize: 16 },
+            //       "& .MuiChip-label": { px: 1 },
+            //       transition: "background-color .25s ease, border-color .25s ease",
+            //       "&:hover, &.Mui-focusVisible": { bgcolor: "#f5efe5", borderColor: "#d8c9b4" },
+            //     }}
+            //   />
+            // ))
+            types
+              .map((item, index) => ({ item, index }))
+              .filter(({ index }) => index % 2 === row)
+              .map(({ item, index }) => {
+                const palette = chipPalettes[index % chipPalettes.length];
+
+                return (
+                  <Chip
+                    key={item.ProductTypeId}
+                    label={item.ProductTypeName}
+                    clickable
+                    variant="outlined"
+                    icon={<DiamondOutlinedIcon />}
+                    sx={{
+                      height: 31,
+                      flexShrink: 0,
+                      borderRadius: "999px",
+                      px: 0.5,
+
+                      fontSize: "11px",
+                      fontWeight: 550,
+                      letterSpacing: "0.1px",
+
+                      color: palette.color,
+                      bgcolor: palette.bg,
+                      borderColor: palette.border,
+
+                      borderWidth: "1px",
+
+                      "& .MuiChip-icon": {
+                        color: palette.icon,
+                        fontSize: 15,
+                        ml: "6px",
+                        transition: "transform .25s ease",
+                      },
+
+                      "& .MuiChip-label": {
+                        px: 1,
+                      },
+
+                      transition: `
+            background-color .25s ease,
+            border-color .25s ease,
+            box-shadow .25s ease,
+            transform .25s ease
+          `,
+
+                      "&:hover": {
+                        bgcolor: palette.hover,
+                        borderColor: palette.icon,
+                        boxShadow: `0 2px 8px ${palette.border}80`,
+                        transform: "translateY(-1px)",
+
+                        "& .MuiChip-icon": {
+                          transform: "scale(1.12)",
+                        },
+                      },
+
+                      "&:active": {
+                        transform: "scale(0.97)",
+                      },
+
+                      "&.Mui-focusVisible": {
+                        outline: `2px solid ${palette.icon}`,
+                        outlineOffset: 2,
+                      },
+                    }}
+                  />
+                );
+              })
+          }
+        </Box>
+      ))}
     </Box>
   );
 }

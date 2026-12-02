@@ -7,6 +7,10 @@
  * @returns {{ success: boolean, deletedCount: number, message: string }}
  */
 export function deleteMenuFilters(db, options = {}) {
+    if (!db.prepare("SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = ?").get("menu_filters")) {
+        return { success: true, deletedCount: 0, message: "No menu filters to delete." };
+    }
+
     let deletedCount = 0;
     const menuIdentifier = options.menuIdentifier || options.menu;
 

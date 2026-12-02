@@ -11,9 +11,6 @@ import { MetalTypeComboAPI } from "@/app/(core)/utils/API/Combo/MetalTypeComboAP
 import { fetchPayMaster } from "@/app/(core)/utils/API/OrderFlow/Paymaster";
 import Cookies from "js-cookie";
 
-import { WebLoginWithMobileToken } from "../utils/API/Auth/WebLoginWithMobileToken";
-import { useSearchParams } from "next/navigation";
-import { useNextRouterLikeRR } from "../hooks/useLocationRd";
 import { getSession, setSession } from "../utils/FetchSessionData";
 // import { GetCacheList } from "../utils/API/Cache/CacheApi";
 // import { fetchStoreInitData } from "../utils/fetchStoreInit";
@@ -43,43 +40,6 @@ export const MasterProvider = ({
   }
   const [cacheList, setCacheList] = useState(null);
   const [isMasterReady, setIsMasterReady] = useState(false);
-  const searchParams = useSearchParams();
-  const token = searchParams.get("token");
-  const router = useNextRouterLikeRR();
-
-  const handleSubmit = async () => {
-    WebLoginWithMobileToken(token)
-      .then((response) => {
-        console.log(response, "response");
-        if (response.Data.rd[0].stat === 1) {
-          setSession("LoginUser", true);
-          setSession("loginUserDetail", response.Data.rd[0]);
-        }
-      })
-      .catch((error) => {
-        console.error("Error:", error);
-      });
-  };
-
-  useEffect(() => {
-    if (token) {
-      setSession("token", token);
-    }
-    const isMobileApp =
-      getStoreInit?.domain == "nxt14.optigoapps.com" ||
-      getStoreInit?.domain == "nxtmobileapp.web" ||
-      getStoreInit?.domain == "fgstore.mapp";
-    if (isMobileApp) {
-      const ExistingToken = token || getSession("token");
-      console.log(ExistingToken, "ExistingToken");
-      if (ExistingToken) {
-        handleSubmit();
-      } else {
-        router.push("/");
-      }
-    }
-  }, [token, getStoreInit?.domain]);
-
   const fetchVisitorId = async () => {
     const storeInitData = getStoreInit;
     const CompanyinfoData = getCompanyInfoData;

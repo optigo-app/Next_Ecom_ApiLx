@@ -43,9 +43,10 @@ export function getDynamicStockListTableName(config = {}, prefix = STOCK_LIST_PR
  * @param {import('better-sqlite3').Database} db 
  * @param {string} tableName 
  */
-export function ensureDynamicStockListTable(db, tableName = "stock_list") {
+export function ensureDynamicStockListTable(db, tableName) {
   if (!db) return;
-  const cleanTable = sanitizeSqlIdentifier(tableName, "stock_list");
+  const cleanTable = sanitizeSqlIdentifier(tableName, "");
+  if (!cleanTable || cleanTable.toLowerCase() === "stock_list") return;
 
   const createTableSql = `
     CREATE TABLE IF NOT EXISTS "${cleanTable}" (

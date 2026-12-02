@@ -1,7 +1,7 @@
 "use client";
-import "./grid.css";
+import styles from "../MobileCatalog.module.css";
 import React, { useState, useCallback, useEffect, useRef } from "react";
-import { Box, CircularProgress, Drawer, Grid, Typography } from "@mui/material";
+import { Box, Drawer, Typography } from "@mui/material";
 import Cookies from "js-cookie";
 import { styled } from "@mui/material/styles";
 import { FormControlLabel } from "@mui/material";
@@ -24,12 +24,15 @@ import {
 } from "@/app/(core)/components/product/RangeFilterViews";
 import { useStore } from "@/app/(core)/contexts/StoreProvider";
 import { useNextRouterLikeRR } from "@/app/(core)/hooks/useLocationRd";
-import { usePathname } from "next/navigation";
 
 import MobileHeader from "./MobileHeader";
 import ActionIsland from "./FloatingIsland";
 import ProductCard from "./ProductCard";
-import FilterSidebar from "@/app/theme/beluxjewel.web/product/ProductList/New/NewSideFilter";
+import ProductListSkeleton from "./ProductListSkeleton";
+import { ProductListingHeaderSkeleton, CatalogToolsSkeleton } from "./ProductPageSkeleton";
+import { getStorePageSize } from "@/app/(core)/utils/storeFlags";
+import { getProductPrice } from "../productPrice";
+import FilterSidebar from "@/app/theme/procatalog.web/product/ProductList/New/NewSideFilter";
 
 // matches belux's CustomLabel / CustomFormControlLabel for NewSideFilter
 const CustomLabel = ({ text }) => (
@@ -112,7 +115,6 @@ const MobileProductListing = ({
     detailsMenu,
     prodListType,
     currPage,
-    handelPageChange,
     loadMoreProducts,
     handleSortby,
   } = useListingPage({
@@ -132,7 +134,7 @@ const MobileProductListing = ({
         productData,
         imageUrl,
         storeinit,
-        selectedMetalId,
+        selectedMetalId: productData?.MetalPurityid ?? productData?.Metalid ?? selectedMetalId,
         selectedDiaId: resolveProductDiaCombo(productData) ?? selectedDiaId,
         selectedCsId,
         detailsMenu,
@@ -148,7 +150,7 @@ const MobileProductListing = ({
   const loadMoreRef = useRef(null);
   const loadingMoreRef = useRef(false);
 
-  const pageSize = Number(storeinit?.PageSize || 10);
+  const pageSize = getStorePageSize(storeinit);
   const totalPages = Math.ceil((afterFilterCount || 0) / pageSize);
 
   const loadNextPage = useCallback(async () => {
@@ -197,21 +199,22 @@ const MobileProductListing = ({
       <title>{DynamicListPageTitleLineFunc()}</title>
 
       {/* Mobile Header */}
-      <MobileHeader
+      {isLoading ? <ProductListingHeaderSkeleton /> : <MobileHeader
         result={result}
         afterFilterCount={afterFilterCount || 0}
         showClearAllButton={() => anyFilterApplied}
         afterCountStatus={isLoading}
         IsBreadCumShow={productListData?.length > 0}
         menuDecode={result}
-      />
+      />}
 
       {/* Filter Drawer — belux NewSideFilter inside MUI Drawer */}
       <Drawer
         anchor="left"
         open={isDrawerOpen}
         onClose={() => setIsDrawerOpen(false)}
-        transitionDuration={100}
+        transitionDuration={150}
+        slotProps={{ paper: { "aria-label": "Product filters" } }}
         sx={{
           "& .MuiDrawer-paper": {
             width: { xs: "88%", sm: "380px" },
@@ -313,69 +316,57 @@ const MobileProductListing = ({
       </Drawer>
 
       {/* Product Grid — 2-col default, 1-col when ImageView */}
-      <Box
-        sx={{
-          pb: 10,
-          px: 1,
-          pt: 0.5,
-          backgroundColor: "#f5f5f5",
-        minHeight: "100vh",
-        }}
-      >
+      <Box component="main" aria-label="Product catalog" aria-busy={isLoading || isLoadingMore} className={styles.catalog}>
         {isLoading ? (
-          <Box sx={{ display: "flex", justifyContent: "center", alignItems: "center", minHeight: "45vh" }}>
-            <CircularProgress size={30} />
-          </Box>
+          <ProductListSkeleton ImageView={ImageView} />
         ) : productListData.length === 0 ? (
           <Box sx={{ textAlign: "center", py: 10, color: "#999" }}>
             <Typography>No products found.</Typography>
           </Box>
         ) : (
-          <Grid container spacing={1}>
-            {productListData.map((product, idx) => {
+          <div className={`${styles.catalogGrid} ${ImageView ? styles.catalogGridWide : ""}`}>
+            {productListData.map((row, idx) => {
+              const price = getProductPrice(row);
+              const product = price === null ? row : { ...row, UnitCostWithMarkUp: price };
               const imageUrl = getCardImageUrl(product, storeinit);
               return (
-                <Grid
-                  item
-                  size={{
-                     xs: ImageView === 1 ? 12 : 6
-                  }}
-                  key={product?.autocode || product?.ArticleNo || idx}
-                >
-                  <ProductCard
+                <ProductCard
+                    key={product?.ArticleNo || product?.autocode || idx}
                     productData={product}
                     handleCartandWish={handleCartandWish}
                     cartArr={cartArr}
                     wishArr={wishArr}
                     handleMoveToDetail={handleMoveToDetail}
                     selectedMetalId={selectedMetalId}
-                    productIndex={idx}
                     imageUrl={imageUrl}
                     storeInit={storeinit}
                     loginUserDetail={loginUserDetail}
                     ImageView={ImageView}
                   />
-                </Grid>
               );
             })}
-          </Grid>
+          </div>
         )}
 
         <Box ref={loadMoreRef} sx={{ minHeight: 1, width: "100%" }} aria-hidden="true" />
-        {isLoadingMore && (
-          <Box sx={{ display: "flex", justifyContent: "center", py: 2 }}>
-            <CircularProgress size={24} />
+        {isLoadingMore && !isLoading && (
+          <Box role="status" aria-label="Loading more products" sx={{ mt: 1.5 }}>
+            <ProductListSkeleton count={ImageView ? 1 : 2} ImageView={ImageView} />
           </Box>
         )}
       </Box>
 
       {/* Floating Filter / View Toggle */}
-      <ActionIsland
-        ImageView={ImageView}
-        ChangeView={() => setImageView((v) => !v)}
-        OpenFilter={() => setIsDrawerOpen(true)}
-        FilterDrawerOpen={isDrawerOpen}
-      />
+      {isLoading ? <CatalogToolsSkeleton /> : <ActionIsland
+        imageView={ImageView}
+        onChangeView={() => setImageView((view) => !view)}
+        onOpenFilter={() => setIsDrawerOpen(true)}
+        filterOpen={isDrawerOpen}
+        hasFilters={anyFilterApplied}
+        sort={trend}
+        onSortChange={handleChangeTrend}
+        storeInit={storeinit}
+      />}
     </>
   );
 };

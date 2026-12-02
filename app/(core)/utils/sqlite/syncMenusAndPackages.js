@@ -1,3 +1,4 @@
+import { getStoreInit } from "../../../../db/procedures/getStoreInit.js";
 import { toDomainName } from "../domainName.js";
 import { getTenantDb } from "../../../../db/tenantManager.js";
 import { saveMenus } from "../../../../db/procedures/saveMenus.js";
@@ -13,9 +14,9 @@ async function resolveDomain(domain) {
   if (!targetDomain) {
     try {
       const domainInfo = await getDomainInfo().catch(() => ({}));
-      targetDomain = domainInfo?.hostname || "default";
+      targetDomain = domainInfo?.hostname || "";
     } catch (_) {
-      targetDomain = "default";
+      targetDomain = "";
     }
   }
   return String(targetDomain).trim().split(":")[0];
@@ -24,11 +25,11 @@ async function resolveDomain(domain) {
 /**
  * Resolves storeInit record from tenant database or input parameter.
  */
-function resolveStoreInit(db, inputStoreInit) {
+function resolveStoreInit(db, targetDomain, inputStoreInit) {
   let storeInit = inputStoreInit;
   if (!storeInit || !storeInit.token || !storeInit.YearCode) {
     try {
-      storeInit = db.prepare("SELECT * FROM storeinit LIMIT 1").get();
+      storeInit = getStoreInit(db, { domain: targetDomain })?.Data?.rd?.[0];
     } catch (_) {}
   }
   return storeInit;
@@ -77,7 +78,7 @@ function buildErpEndpoint(storeInit) {
 export async function syncPackageMaster(options = {}) {
   const targetDomain = await resolveDomain(options.domain);
   const db = getTenantDb(targetDomain);
-  const storeInit = resolveStoreInit(db, options.storeInit);
+  const storeInit = resolveStoreInit(db, targetDomain, options.storeInit);
 
   if (!storeInit) {
     logger.warn("PACKAGE_SYNC", `storeinit record not found for domain '${targetDomain}'`);
@@ -207,7 +208,7 @@ export async function syncPackageMaster(options = {}) {
 export async function syncMenus(options = {}) {
   const targetDomain = await resolveDomain(options.domain);
   const db = getTenantDb(targetDomain);
-  const storeInit = resolveStoreInit(db, options.storeInit);
+  const storeInit = resolveStoreInit(db, targetDomain, options.storeInit);
 
   if (!storeInit) {
     logger.warn("MENUS_SYNC", `storeinit record not found for domain '${targetDomain}'`);

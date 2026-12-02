@@ -82,16 +82,22 @@ const BottomNavigation = () => {
             elevation={0}
             sx={{
                 position: "fixed",
-                bottom: 0,
-                left: 0,
-                right: 0,
-                height: 65,
+                bottom: "calc(14px + env(safe-area-inset-bottom))",
+                left: "50%",
+                transform: "translateX(-50%)",
+                width: "min(390px, calc(100% - 24px))",
+                height: 64,
                 display: "flex",
                 justifyContent: "space-between",
                 alignItems: "center",
-                backgroundColor: "#ffffff",
-                borderTop: "1px solid #f0f0f0",
-                boxShadow: "0px -4px 20px rgba(0,0,0,0.05)",
+                p: "6px",
+                overflow: "hidden",
+                borderRadius: "20px",
+                border: "1px solid rgba(44,35,48,0.1)",
+                backgroundColor: "rgba(255,255,255,0.92)",
+                backdropFilter: "blur(14px)",
+                WebkitBackdropFilter: "blur(14px)",
+                boxShadow: "0 8px 26px rgba(67,32,57,0.18)",
                 zIndex: 1000,
             }}
         >
@@ -110,8 +116,8 @@ export default BottomNavigation;
 
 const NavItem = ({ activeTab, setActiveTab, id, icon: Icon, label, NavigateLink }) => {
     const isActive = activeTab === id;
-    const activeColor = "#000";     // black
-    const inactiveColor = "#9a9a9a"; // light gray
+    const activeColor = "#59194f";
+    const inactiveColor = "#a3939f";
 
     return (
         <Box
@@ -125,15 +131,13 @@ const NavItem = ({ activeTab, setActiveTab, id, icon: Icon, label, NavigateLink 
                 alignItems: "center",
                 justifyContent: "center",
                 cursor: "pointer",
-                height: "100%",
+                height: 52,
                 position: "relative",
-                transition: "all 0.3s ease",
-                // background: isActive ? "linear-gradient(180deg, rgba(26,107,255,0.12) 0%, rgba(255,255,255,0.4) 100%)" : "transparent",
-                background: isActive ? "#ffffff" : "#ffffff",
-                backdropFilter: isActive ? "blur(8px)" : "none",
-                WebkitBackdropFilter: isActive ? "blur(8px)" : "none",
+                transition: "all 0.25s ease",
+                borderRadius: "14px",
+                background: isActive ? "#f7edf8" : "transparent",
                 textAlign: "center",
-                gap: "4px",
+                gap: "1px",
                 textDecoration: "none",
             }}
         >

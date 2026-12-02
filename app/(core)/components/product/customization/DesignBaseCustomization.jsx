@@ -1,7 +1,29 @@
 "use client";
 import React from "react";
+import KeyboardArrowDownIcon from "@mui/icons-material/KeyboardArrowDown";
 import { Box, Grid, Select, MenuItem, Typography } from "@mui/material";
 import { LableField, MenuItemSx, SelectSx } from "./CustomField";
+import SheetSelect from "./SheetSelect";
+
+const sheetTrigger = ({ open, selectedLabel }) => (
+  <Box
+    onClick={open}
+    sx={{ display: "flex", alignItems: "center", justifyContent: "space-between", minHeight: 42, px: 1.5, bgcolor: "#fff", border: "1px solid #e6d6ea", borderRadius: "10px", cursor: "pointer", fontSize: 14, fontWeight: 600, color: "var(--catalog-ink, #2b1727)", "&:active": { bgcolor: "#f6eef8" } }}
+  >
+    <span>{selectedLabel}</span>
+    <KeyboardArrowDownIcon fontSize="small" sx={{ color: "var(--catalog-accent, #78266b)" }} />
+  </Box>
+);
+
+const SheetField = ({ label, value, options, onChange }) => (
+  <SheetSelect
+    label={label}
+    options={options}
+    value={value}
+    onChange={onChange}
+    renderTrigger={sheetTrigger}
+  />
+);
 
 /**
  * Shared design-based customization dropdowns (IsDesignBaseWeb = 1).
@@ -23,7 +45,6 @@ const DesignBaseCustomization = ({
   selectDiaQc,
   csQcCombo,
   selectCsQC,
-  SizeSorting,
   SizeCombo,
   sizeData,
   onChange: onDesignChange,
@@ -31,9 +52,12 @@ const DesignBaseCustomization = ({
   handleMetalWiseColorImgWithFlag,
   showColorStoneCustomization = true,
   stacked = false,
+  sheetSelect = false,
 }) => {
   const fieldSize = stacked ? { xs: 12, sm: 12 } : { xs: 12, sm: 6 };
-  const fieldSx = stacked
+  const fieldSx = stacked && sheetSelect
+    ? { minWidth: 0, p: 1.25, borderRadius: "14px", bgcolor: "var(--catalog-pale, #f6eef8)", border: "1px solid #eadcee" }
+    : stacked
     ? {
       minWidth: 0,
       p: 1.5,
@@ -42,7 +66,9 @@ const DesignBaseCustomization = ({
       bgcolor: "#fff",
     }
     : undefined;
-  const labelSx = stacked
+  const labelSx = stacked && sheetSelect
+    ? { fontSize: "11px", fontWeight: 700, color: "var(--catalog-muted, #8a7286)", textTransform: "uppercase", letterSpacing: "0.08em", mb: 0.75 }
+    : stacked
     ? { fontSize: "13px", fontWeight: 600, color: "#475569", mb: 1 }
     : { fontSize: "14px", color: "#666", mb: 0.5 };
 
@@ -77,6 +103,9 @@ const DesignBaseCustomization = ({
                   }
                 />
               ) : (
+                sheetSelect ? (
+                  <SheetField label="Metal Type" value={metalType || ""} options={metalTypeCombo.map((e) => ({ value: e.metaltype, label: e.metaltype }))} onChange={(e) => onDesignChange(e, "mt")} />
+                ) : (
                 <Select
                   fullWidth
                   value={metalType || ""}
@@ -97,6 +126,7 @@ const DesignBaseCustomization = ({
                     </MenuItem>
                   ))}
                 </Select>
+                )
               )}
             </Grid>
           )}
@@ -124,6 +154,9 @@ const DesignBaseCustomization = ({
                   }
                 />
               ) : (
+                sheetSelect ? (
+                  <SheetField label="Metal Color" value={metalColor || ""} options={(metalColorCombo || []).map((e) => ({ value: e.colorcode, label: e.metalcolorname }))} onChange={(e) => Number(storeInit?.IsColorWiseImages) === 1 ? handleMetalWiseColorImg(e) : handleMetalWiseColorImgWithFlag(e)} />
+                ) : (
                 <Select
                   {...SelectSx}
                   fullWidth
@@ -154,6 +187,7 @@ const DesignBaseCustomization = ({
                     </MenuItem>
                   ))}
                 </Select>
+                )
               )}
             </Grid>
           )}
@@ -173,6 +207,9 @@ const DesignBaseCustomization = ({
               {Number(singleProd?.IsMrpBase) === 1 ? (
                 <LableField label={singleProd?.DiaQuaCol} />
               ) : (
+                sheetSelect ? (
+                  <SheetField label="Diamond" value={selectDiaQc || ""} options={(diaQcCombo || []).map((e) => ({ value: `${e.Quality},${e.color}`, label: `${e.Quality},${e.color}` }))} onChange={(e) => onDesignChange(e, "dt")} />
+                ) : (
                 <Select
                   fullWidth
                   value={selectDiaQc || ""}
@@ -197,6 +234,7 @@ const DesignBaseCustomization = ({
                     </MenuItem>
                   ))}
                 </Select>
+                )
               )}
             </Grid>
           )}
@@ -217,6 +255,9 @@ const DesignBaseCustomization = ({
               {Number(singleProd?.IsMrpBase) === 1 ? (
                 <LableField label={singleProd?.CsQuaCol} />
               ) : (
+                sheetSelect ? (
+                  <SheetField label="Color Stone" value={selectCsQC || ""} options={(csQcCombo || []).map((e) => ({ value: `${e.Quality},${e.color}`, label: `${e.Quality}#${e.color}` }))} onChange={(e) => onDesignChange(e, "cs")} />
+                ) : (
                 <Select
                   fullWidth
                   value={selectCsQC || ""}
@@ -241,10 +282,12 @@ const DesignBaseCustomization = ({
                     </MenuItem>
                   ))}
                 </Select>
+                )
               )}
             </Grid>
           )}
-        {SizeSorting?.length > 0 && (
+        {(SizeCombo?.rd?.length > 0 ||
+          (Number(singleProd?.IsMrpBase) === 1 && singleProd?.DefaultSize)) && (
           <Grid
             item
             size={fieldSize}
@@ -257,6 +300,9 @@ const DesignBaseCustomization = ({
             {Number(singleProd?.IsMrpBase) === 1 ? (
               <LableField label={singleProd?.DefaultSize} />
             ) : (
+              sheetSelect ? (
+                <SheetField label="Size" value={sizeData || ""} options={(SizeCombo?.rd || []).map((e) => ({ value: e.sizename, label: e.sizename }))} onChange={(e) => onDesignChange(e, "size")} />
+              ) : (
               <Select
                 fullWidth
                 value={sizeData || ""}
@@ -271,6 +317,7 @@ const DesignBaseCustomization = ({
                   </MenuItem>
                 ))}
               </Select>
+              )
             )}
           </Grid>
         )}

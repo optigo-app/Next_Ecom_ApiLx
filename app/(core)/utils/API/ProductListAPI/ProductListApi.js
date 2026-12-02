@@ -1,6 +1,5 @@
 import { getSession } from "../../FetchSessionData";
 import { CommonAPI } from "../CommonAPI/CommonAPI";
-import { syncProductsToSqlite } from "../../sqlite/sqliteSync";
 import { getSqliteProducts } from "../../sqlite/sqliteActions";
 import { getPricingPolicyParams } from "@/app/(core)/utils/product/pricingPolicy";
 import { getOrCreateVisitorId } from "@/app/(core)/utils/VisitorId";
@@ -219,11 +218,6 @@ const ProductListApi = async (
     }
   });
 
-  // Background sync to SQLite without blocking UI
-  if (Array.isArray(pdList) && pdList.length > 0) {
-    const menuIdent = (typeof window !== "undefined" && window.location?.pathname) || MenuParams?.FilterVal || "default";
-    syncProductsToSqlite(menuIdent, pdList, storeinit?.domain);
-  }
   return { pdList, pdResp };
 };
 

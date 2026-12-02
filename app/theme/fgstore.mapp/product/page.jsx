@@ -5,6 +5,7 @@ const ProductList = async ({ params, searchParams, storeinit: initialStoreInit, 
   const storeinit = initialStoreInit || await getStoreInit();
   return (
     <MobileProductListing
+      key={JSON.stringify([params, searchParams])}
       params={params}
       searchParams={searchParams}
       storeinit={storeinit}

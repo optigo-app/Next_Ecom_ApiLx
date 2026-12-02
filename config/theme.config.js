@@ -4,7 +4,7 @@
  * ====================================================================================================
  * To switch the local theme/brand/database, change ONLY this one line:
  */
-export const ACTIVE_THEME_KEY = "SONASONS_APP";
+export const ACTIVE_THEME_KEY = "PROCATALOG";
 
 
 
@@ -52,6 +52,7 @@ export const THEMES = {
     page: "fgstore.mapp",
     brand: "SonasonsApp",
     websiteName: "Sonasons App",
+    showPrices: true,
     logos: {
       web: "/WebSiteStaticImage/logoIcon/webLogo.png",
       white_logo: "/WebSiteStaticImage/logoIcon/webLogo.png",

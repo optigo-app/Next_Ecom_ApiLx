@@ -1,58 +1,37 @@
-import React from "react";
-import { Grid, Skeleton } from "@mui/material";
+"use client";
+import { Box, Skeleton } from "@mui/material";
+import styles from "../MobileCatalog.module.css";
 
-const ProductListSkeleton = ({ count = 6 }) => {
+const ProductListSkeleton = ({ count = 6, ImageView = false }) => {
   return (
-    <Grid container spacing={0}>
-      {Array.from(new Array(count)).map((_, index) => (
-        <Grid size={{ xs: 6 }} key={index}>
-          <div style={{ padding: "8px" }}>
-
+    <div className={`${styles.catalogGrid} ${ImageView ? styles.catalogGridWide : ""}`} aria-hidden="true">
+      {Array.from({ length: count }, (_, index) => (
+        <Box key={index} sx={{ overflow: "hidden", border: "1px solid #eee7dd", borderRadius: "6px 6px 16px 16px", bgcolor: "#fff" }}>
+          <Skeleton
+            variant="rectangular"
+            width="100%"
+            animation="wave"
+            sx={{ height: "auto", aspectRatio: "1", bgcolor: "#f1ece6" }}
+          />
+          <Box sx={{ display: "flex", flexDirection: "column", gap: 0.5, p: "9px 10px 11px" }}>
+            <Box sx={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+              <Skeleton width="58%" height={24} />
+              <Skeleton variant="circular" width={18} height={18} />
+            </Box>
+            <Skeleton width="85%" height={20} />
+            <Skeleton width="65%" height={16} />
+            <Skeleton width="75%" height={16} />
             <Skeleton
-              variant="rectangular"
+              variant="rounded"
               width="100%"
-              height={220}
+              height={40}
               animation="wave"
-              sx={{ borderRadius: "12px" }}
+              sx={{ mt: 1, borderRadius: "7px" }}
             />
-
-            {/* Title Skeleton */}
-            <Skeleton
-              variant="text"
-              width="90%"
-              height={24}
-              animation="wave"
-              sx={{ mt: 1 }}
-            />
-
-            <Skeleton
-              variant="text"
-              width="70%"
-              height={20}
-              animation="wave"
-            />
-
-            {/* Small details */}
-            <Skeleton
-              variant="text"
-              width="50%"
-              height={18}
-              animation="wave"
-            />
-
-            {/* Price */}
-            <Skeleton
-              variant="text"
-              width="40%"
-              height={28}
-              animation="wave"
-              sx={{ mt: 1 }}
-            />
-
-          </div>
-        </Grid>
+          </Box>
+        </Box>
       ))}
-    </Grid>
+    </div>
   );
 };
 

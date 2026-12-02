@@ -8,11 +8,14 @@ import { sanitizeSqlIdentifier } from "../schema/dynamicDesigns.js";
  * @param {import('better-sqlite3').Database} db
  * @param {Array<object>} rawPayload
  * @param {object} [options={}]
- * @param {string} [tableName='stock_list']
+ * @param {string} tableName
  * @returns {{ totalReceived: number, insertedCount: number, updatedCount: number, totalInDatabase: number, success: boolean }}
  */
-export function batchInsertStockList(db, rawPayload = [], options = {}, tableName = "stock_list") {
-  const targetTable = sanitizeSqlIdentifier(options?.tableName || tableName, "stock_list");
+export function batchInsertStockList(db, rawPayload = [], options = {}, tableName) {
+  const targetTable = sanitizeSqlIdentifier(options?.tableName || tableName, "");
+  if (!targetTable || targetTable.toLowerCase() === "stock_list") {
+    throw new Error("A policy or stock tableName is required.");
+  }
 
   let items = [];
   if (Array.isArray(rawPayload)) {

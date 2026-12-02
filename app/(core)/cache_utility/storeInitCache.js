@@ -36,18 +36,16 @@ const pendingMap = new Map(); // cacheKey → Promise  (dedup concurrent revalid
 
 // ── Helpers ──────────────────────────────────────────────────────────────────
 function sanitizeKey(host) {
-  if (!host) return NEXT_APP_WEB || "localhost";
+  if (!host) return "";
   const clean = host.split(":")[0].trim().toLowerCase();
   if (
     clean === "localhost" ||
     clean === "127.0.0.1" ||
-    clean.endsWith(".localhost") ||
-    clean.endsWith(".ngrok-free.app") ||
-    clean.endsWith(".ngrok.io")
+    clean.endsWith(".localhost")
   ) {
-    return NEXT_APP_WEB || "localhost";
+    return NEXT_APP_WEB || "";
   }
-  return clean.replace(/[^a-zA-Z0-9._-]/g, "_");
+  return clean.replace(/^www\./, "").replace(/[^a-zA-Z0-9._-]/g, "_");
 }
 
 function diskPath(cacheKey) {
@@ -73,10 +71,16 @@ async function writeDisk(filePath, data) {
 }
 
 // ── Synchronous disk read (used in hot path — avoids async overhead) ─────────
-function readDiskSync(filePath) {
+function matchesTenant(data, cacheKey) {
+  const domain = (data?.Data?.rd ?? data?.rd)?.[0]?.domain;
+  return Boolean(domain && sanitizeKey(domain) === cacheKey);
+}
+
+function readDiskSync(filePath, cacheKey) {
   try {
     if (!fs.existsSync(filePath)) return null;
-    return JSON.parse(fs.readFileSync(filePath, "utf8"));
+    const data = JSON.parse(fs.readFileSync(filePath, "utf8"));
+    return matchesTenant(data, cacheKey) ? data : null;
   } catch (err) {
     console.warn("[StoreInit] Disk read failed:", err.message);
     return null;
@@ -97,9 +101,9 @@ function isDiskStale(filePath) {
 async function _doRevalidate(cacheKey, existingData) {
   const filePath = diskPath(cacheKey);
   try {
-    const remote = await fetchStoreInitData();
+    const remote = await fetchStoreInitData(cacheKey);
 
-    if (!remote || Object.keys(remote).length === 0) {
+    if (remote?.Status !== "200") {
       // Remote returned nothing — keep existing, update memory TTL
       if (existingData) {
         memoryCache.set(cacheKey, { data: existingData, cachedAt: Date.now() });
@@ -164,10 +168,15 @@ function triggerRevalidate(cacheKey, existingData, { awaitResult = false } = {})
  */
 export async function getStoreInitData(host) {
   const cacheKey = sanitizeKey(host);
+  if (!cacheKey) return DEFAULT_DATA;
   const filePath = diskPath(cacheKey);
 
   // ── 1. Memory hit ───────────────────────────────────────────────────────
   let mem = memoryCache.get(cacheKey);
+  if (mem && !matchesTenant(mem.data, cacheKey)) {
+    memoryCache.delete(cacheKey);
+    mem = null;
+  }
   if (mem) {
     try {
       // Fast cross-process invalidation: check if another worker updated the disk file
@@ -193,7 +202,7 @@ export async function getStoreInitData(host) {
   }
 
   // ── 2. Disk hit ─────────────────────────────────────────────────────────
-  const disk = readDiskSync(filePath);
+  const disk = readDiskSync(filePath, cacheKey);
   if (disk) {
     // Populate memory from disk immediately (fast path for next request)
     memoryCache.set(cacheKey, { data: disk, cachedAt: Date.now() });
@@ -220,7 +229,8 @@ export async function getStoreInitData(host) {
  */
 export async function revalidateStoreInit(host) {
   const cacheKey = sanitizeKey(host);
-  const existing = memoryCache.get(cacheKey)?.data ?? readDiskSync(diskPath(cacheKey));
+  if (!cacheKey) return DEFAULT_DATA;
+  const existing = memoryCache.get(cacheKey)?.data ?? readDiskSync(diskPath(cacheKey), cacheKey);
   return triggerRevalidate(cacheKey, existing, { awaitResult: true });
 }
 
@@ -270,6 +280,7 @@ export async function clearStoreInitCache() {
 export async function setStoreInitCache(host, data) {
   if (!data) return;
   const cacheKey = sanitizeKey(host);
+  if (!cacheKey || !matchesTenant(data, cacheKey)) return;
   const filePath = diskPath(cacheKey);
 
   // Cancel any in-flight revalidation for this key so it doesn't overwrite us
