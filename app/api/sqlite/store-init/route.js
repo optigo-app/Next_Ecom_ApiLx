@@ -21,7 +21,10 @@ function extractDomain(req, body = {}) {
     if (qDomain && qDomain.trim()) return qDomain.trim();
   } catch (_) { }
 
-  // 2. Read from body (for POST requests)
+  const headerDomain = req.headers.get("x-domain")?.trim();
+  if (headerDomain) return headerDomain;
+
+  // Read from body (for POST requests)
   if (body?.domain || body?.Domain || body?.Websitedomain || body?.websitedomain) {
     return String(body.domain || body.Domain || body.Websitedomain || body.websitedomain).trim();
   }
@@ -223,6 +226,9 @@ export async function GET(req) {
     const data = getStoreInit(db, { domain: targetDomain });
 
     // If tenant database has no storeinit data
+    if (data?.Status === "500") {
+      return NextResponse.json(data, { status: 500 });
+    }
     if (!data?.Data?.rd || data.Data.rd.length === 0) {
       logger.warn("API_STORE_INIT", `No storeInit data found in SQLite for domain '${targetDomain}'`, { domain: targetDomain });
       return NextResponse.json(

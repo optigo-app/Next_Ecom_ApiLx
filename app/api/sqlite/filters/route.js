@@ -15,7 +15,7 @@ export async function POST(req) {
     let targetDomain = requestDomain || extractDomain(req, body);
     if (!targetDomain) {
       const domainInfo = await getDomainInfo().catch(() => ({}));
-      targetDomain = domainInfo?.hostname || "default";
+      targetDomain = domainInfo?.hostname || "";
     }
 
     logger.logApiRequest(req, { domain: targetDomain, category: "API_FILTERS", body });
@@ -28,6 +28,7 @@ export async function POST(req) {
     }
 
     const db = getTenantDb(targetDomain);
+    if (!db) return NextResponse.json({ success: false, error: "Tenant database not found." }, { status: 404 });
     const result = saveMenuFilters(db, filters, menuIdentifier);
 
     return NextResponse.json({
@@ -60,12 +61,13 @@ export async function GET(req) {
     let targetDomain = searchParams.get("domain") || extractDomain(req);
     if (!targetDomain) {
       const domainInfo = await getDomainInfo().catch(() => ({}));
-      targetDomain = domainInfo?.hostname || "default";
+      targetDomain = domainInfo?.hostname || "";
     }
 
     logger.logApiRequest(req, { domain: targetDomain, category: "API_FILTERS" });
 
     const db = getTenantDb(targetDomain);
+    if (!db) return NextResponse.json({ success: false, error: "Tenant database not found." }, { status: 404 });
     const filters = getMenuFilters(db, menuIdentifier);
 
     // Format options back to parsed objects if needed, matching GETFILTERLIST rd format
@@ -112,7 +114,7 @@ export async function DELETE(req) {
     let targetDomain = extractDomain(req, body);
     if (!targetDomain) {
       const domainInfo = await getDomainInfo().catch(() => ({}));
-      targetDomain = domainInfo?.hostname || "default";
+      targetDomain = domainInfo?.hostname || "";
     }
 
     const { searchParams } = new URL(req.url);
@@ -121,6 +123,7 @@ export async function DELETE(req) {
     };
 
     const db = getTenantDb(targetDomain);
+    if (!db) return NextResponse.json({ success: false, error: "Tenant database not found." }, { status: 404 });
     const result = deleteMenuFilters(db, options);
 
     return NextResponse.json({

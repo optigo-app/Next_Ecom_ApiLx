@@ -7,6 +7,7 @@
  * Emulates the exact API response contract with sub-millisecond read latency (< 0.2ms).
  */
 
+import { sanitizeDomainName } from "../tenantManager.js";
 import { ensureStoreInitColumns } from "../schema/storeInit.js";
 
 /**
@@ -34,18 +35,16 @@ function cleanRow(row, excludeFields = ["id", "created_at", "updated_at", "displ
  * @returns {{ Status: string, Message: string, Data: { rd: object[], rd1: object[], rd2: object[] } }}
  */
 export function getStoreInit(db, options = {}) {
-    if (!db) return null;
+    const domain = sanitizeDomainName(options.domain);
+    if (!db || !domain) return null;
     try {
         ensureStoreInitColumns(db);
         // 1. Fetch storeinit (rd[0])
-        let storeInitRow;
-        if (options.domain) {
-            storeInitRow = db
-                .prepare("SELECT * FROM storeinit WHERE domain = ? LIMIT 1")
-                .get(options.domain);
-        }
+        const storeInitRow = db
+            .prepare("SELECT * FROM storeinit WHERE domain = ? COLLATE NOCASE LIMIT 1")
+            .get(domain);
         if (!storeInitRow) {
-            storeInitRow = db.prepare("SELECT * FROM storeinit ORDER BY id ASC LIMIT 1").get();
+            return { Status: "404", Message: "StoreInit not found for this domain.", Data: { rd: [], rd1: [], rd2: [] } };
         }
 
         // 2. Fetch account (rd1)

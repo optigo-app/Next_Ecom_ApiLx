@@ -170,10 +170,11 @@ export default function PushDashboardClient() {
         //   }
         // ],
         Config: {
-          "Laboursetid": 20,
-          "diamondpricelistName": "BEdiamond",
-          "colorstonepricelistName": "BEcolorStone",
-          "SettingPriceUniqueNo": 11
+    "Laboursetid": 20,
+    "diamondpricelistName": "BEdiamond",
+    "colorstonepricelistName": "BEcolorStone",
+    "SettingPriceUniqueNo": 11,
+    "ALC": ""
         }
       },
       null,

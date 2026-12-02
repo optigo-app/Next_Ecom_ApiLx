@@ -1,3 +1,5 @@
+import { MENU_FILTERS_TABLE_SQL } from "../schema/menuFilters.js";
+
 /**
  * Saves or updates menu filter options from GETFILTERLIST into menu_filters table.
  * Enforces UNIQUE(menu_identifier, filter_id).
@@ -15,6 +17,7 @@ export function saveMenuFilters(db, filterList = [], menuIdentifier = "default")
         return { totalReceived: 0, savedCount: 0, success: true };
     }
 
+    db.exec(MENU_FILTERS_TABLE_SQL);
     const upsertStmt = db.prepare(`
         INSERT INTO menu_filters (
             menu_identifier,

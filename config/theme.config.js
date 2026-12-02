@@ -52,6 +52,7 @@ export const THEMES = {
     page: "fgstore.mapp",
     brand: "SonasonsApp",
     websiteName: "Sonasons App",
+    showPrices: true,
     logos: {
       web: "/WebSiteStaticImage/logoIcon/webLogo.png",
       white_logo: "/WebSiteStaticImage/logoIcon/webLogo.png",

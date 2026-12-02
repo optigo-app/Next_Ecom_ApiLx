@@ -114,6 +114,8 @@ export function syncUserDetailToCookies(userDetail, storeInit = null) {
 
   const compact = {
     id: userDetail.id || userDetail.userid || 0,
+    firstname: userDetail.firstname || "",
+    lastname: userDetail.lastname || "",
     pricemanagement_laboursetid:
       getFirstVal(userDetail, "pricemanagement_laboursetid", "Laboursetid") ??
       getFirstVal(activeStoreInit, "pricemanagement_laboursetid", "Laboursetid") ?? 0,

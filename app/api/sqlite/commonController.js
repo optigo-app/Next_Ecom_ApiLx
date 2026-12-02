@@ -12,12 +12,10 @@ import { logger } from "@/db/logger";
 function resolveShortDomain(name) {
   const d = String(name || "").trim().toLowerCase();
   if (!d || d.includes(".")) return d;
-  try {
-    for (const full of getAllowedDomains()) {
-      if (full.replace(/\.(web|com|in|mapp|pro)$/, "") === d) return full;
-    }
-  } catch (_) {}
-  return d;
+  const domains = getAllowedDomains();
+  if (domains.has(d)) return d;
+  const matches = [...domains].filter((full) => full.replace(/\.(web|com|in|mapp|pro)$/, "") === d);
+  return matches.length === 1 ? matches[0] : d;
 }
 
 export function extractDomain(req, body = {}) {

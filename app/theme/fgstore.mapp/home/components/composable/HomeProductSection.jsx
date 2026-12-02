@@ -3,6 +3,7 @@ import React, { useState, useEffect, useCallback, useRef } from "react";
 import { Box, Skeleton } from "@mui/material";
 import Headers from "./Headers";
 import ProductCard from "./Card";
+import { PanelVariant, BandVariant, ShowcaseVariant } from "./SectionVariants";
 import { useStore } from "@/app/(core)/contexts/StoreProvider";
 import { useNextRouterLikeRR } from "@/app/(core)/hooks/useLocationRd";
 import { useCurrency } from "@/app/(core)/hooks/useCurrency";
@@ -26,7 +27,7 @@ const SectionSkeleton = () => (
   </>
 );
 
-export default function HomeProductSection({ title, endpoint, viewMoreUrl, scrollKey, storeinit, initialData }) {
+export default function HomeProductSection({ title, endpoint, viewMoreUrl, scrollKey, storeinit, initialData, variant, subtitle }) {
   const { format: formatCurrency } = useCurrency();
   const { loginUserDetail, islogin, storeInit: storeInitCtx } = useStore();
   const store = storeinit || storeInitCtx;
@@ -107,6 +108,19 @@ export default function HomeProductSection({ title, endpoint, viewMoreUrl, scrol
 
   if (loading) return <SectionSkeleton />;
   if (!items.length) return null;
+
+  const VariantComp = { panel: PanelVariant, band: BandVariant, showcase: ShowcaseVariant }[variant];
+  if (VariantComp)
+    return (
+      <VariantComp
+        title={title}
+        subtitle={subtitle}
+        items={items}
+        price={(p) => formatCurrency(p?.UnitCostWithMarkUp)}
+        onItem={handleNavigation}
+        onViewMore={() => push(viewMoreUrl)}
+      />
+    );
 
   return (
     <>

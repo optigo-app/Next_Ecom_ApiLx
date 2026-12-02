@@ -6,6 +6,7 @@ export default function Trendings({ storeinit, initialData }) {
   return (
     <HomeProductSection
       title="Trending"
+      variant="band"
       endpoint="/api/sqlite/home/trending"
       viewMoreUrl={`/p/Trending/?T=${btoa("Trending")}`}
       scrollKey="scrollToProduct3"

@@ -1,29 +1,12 @@
-import { isLocalHost, localHosts } from "@/app/(core)/constants/DomainList";
 import { getSession } from "../../FetchSessionData";
 import { getDomainInfo } from "../../getDomainInfo";
 import { fetchStoreInitData } from "../../fetchStoreInit";
 import axios from "axios";
 import { toDomainName } from "../../domainName";
 
-let APIURL = "";
-let apiUrlPromise = null;
-let SV_DY = null;
-let SV_YearCode = null;
-let SV_Token = null;
-let SV_version = null;
-let storeInitCache = null;
-let initPromise = null;
+let browserInitPromise = null;
 
 export { toDomainName };
-
-const applyStoreInitData = (data) => {
-  storeInitCache = data;
-  APIURL = data?.ApiUrl || {};
-  SV_DY = data?.sv;
-  SV_YearCode = data?.YearCode;
-  SV_Token = data?.token;
-  SV_version = data?.version;
-};
 
 export const getClientIpAddress = async () => {
   try {
@@ -51,39 +34,6 @@ export const getClientIpAddress = async () => {
   }
 };
 
-const setApiUrl = async () => {
-  if (apiUrlPromise) return apiUrlPromise;
-
-  apiUrlPromise = (async () => {
-    try {
-      const storeData = await initStore();
-      if (storeData) {
-        applyStoreInitData(storeData);
-        if (APIURL && typeof APIURL === "string" && APIURL.length > 0) {
-          return APIURL;
-        }
-      }
-
-      const domainInfo = await getDomainInfo().catch(() => ({}));
-      const hostname = domainInfo?.hostname || "";
-      const cleanHost = hostname.split(":")[0];
-
-      if (isLocalHost(cleanHost)) {
-        APIURL = "http://newnextjs.web/api/report";
-      } else {
-        APIURL = "https://apilx.optigoapps.com/api/report";
-      }
-      return APIURL;
-    } catch (error) {
-      console.error("Failed to fetch API URL:", error);
-      APIURL = "https://apilx.optigoapps.com/api/report";
-      return APIURL;
-    }
-  })();
-
-  return apiUrlPromise;
-};
-
 export const getStoreInitData = () => {
   if (typeof window !== "undefined") {
     return window.__STORE_INIT__ || getSession("storeInit");
@@ -91,69 +41,32 @@ export const getStoreInitData = () => {
   return null;
 };
 
-const initStore = async () => {
-  if (storeInitCache) return storeInitCache;
-
-  if (!initPromise) {
-    initPromise = (async () => {
-      try {
-        let data;
-        const storeInitRes = await fetchStoreInitData();
-        data = storeInitRes?.Data?.rd?.[0] || storeInitRes?.rd?.[0] || storeInitRes;
-
-        storeInitCache = data;
-        APIURL = data?.ApiUrl || {};
-        SV_DY = data?.sv;
-        SV_YearCode = data?.YearCode;
-        SV_Token = data?.token;
-        SV_version = data?.version;
-        // || "https://apilx.optigoapps.com/api/report";
-
-        return data;
-      } catch (err) {
-        console.error("initStore Error:", err);
-        return null;
-      }
-    })();
-  }
-
-  return initPromise;
+const loadStoreInit = async (hostname) => {
+  const result = await fetchStoreInitData(hostname);
+  return result?.Status === "200" ? result.Data?.rd?.[0] : null;
 };
 
-const waitForStoreInit = async (maxRetries = 50, interval = 100) => {
-  return new Promise((resolve) => {
-    let retries = 0;
-    const check = () => {
-      const data = getStoreInitData();
-      if (data || retries >= maxRetries) {
-        if (!data && typeof window !== "undefined") {
-          console.warn("CommonAPI: Proceeding without storeInit after timeout");
-        }
-        resolve(data);
-      } else {
-        retries++;
-        setTimeout(check, interval);
-      }
-    };
-    check();
-  });
+const initStore = async (hostname) => {
+  if (typeof window === "undefined") return loadStoreInit(hostname);
+  if (!browserInitPromise) {
+    browserInitPromise = loadStoreInit(hostname).then((data) => {
+      if (!data?.ApiUrl) browserInitPromise = null;
+      return data;
+    }).catch((error) => {
+      browserInitPromise = null;
+      throw error;
+    });
+  }
+  return browserInitPromise;
 };
 
 export const CommonAPI = async (body) => {
   try {
-    if (!APIURL) {
-      await setApiUrl();
-    }
-
-    let storeInit = getStoreInitData();
-    storeInit = (await initStore()) || storeInitCache;
-    //         SV_DY
-    // SV_YearCode
-    // SV_Token
-
-    if (!storeInit && typeof window !== "undefined") {
-      storeInit = window.__STORE_INIT__ || (await waitForStoreInit());
-    }
+    const { hostname } = await getDomainInfo();
+    if (!hostname) throw new Error("Store domain could not be resolved.");
+    const storeInit = await initStore(hostname);
+    const apiUrl = storeInit?.ApiUrl?.trim();
+    if (!apiUrl) throw new Error("API URL is missing for this store.");
 
     const ipAddress = await getClientIpAddress();
     if (typeof FormData !== "undefined" && body instanceof FormData) {
@@ -187,11 +100,7 @@ export const CommonAPI = async (body) => {
     }
 
     try {
-      let host = "";
-      try {
-        host = (await getDomainInfo())?.hostname || "";
-      } catch (e) {}
-      const domainname = toDomainName(host);
+      const domainname = toDomainName(hostname);
       if (typeof FormData !== "undefined" && body instanceof FormData) {
         if (body.has("p")) {
           const pObj = JSON.parse(body.get("p"));
@@ -212,12 +121,7 @@ export const CommonAPI = async (body) => {
       console.warn("CommonAPI: could not inject domainname:", e?.message);
     }
 
-    const YearCode =
-      SV_YearCode ||
-      storeInit?.YearCode ||
-      "e3tsaXZlLm9wdGlnb2FwcHMuY29tfX17ezIxfX17e3NvbmFzb25zfX17e3NvbmFzb25zfX0=";
-    const Version = SV_version || "NXT" || (storeInit?.version ?? "");
-    const token = SV_Token || (storeInit?.token ?? "");
+    const { YearCode, version: Version, token } = storeInit;
     const sp = "54";
     const sv = process.env.NODE_ENV === "development" ? 0 : 1;
 
@@ -229,9 +133,9 @@ export const CommonAPI = async (body) => {
       sv: sv,
     };
 
-    const endpoint = APIURL.endsWith("/api/report")
-      ? APIURL
-      : APIURL.replace(/\/$/, "") + "/api/report";
+    const endpoint = apiUrl.endsWith("/api/report")
+      ? apiUrl
+      : apiUrl.replace(/\/$/, "") + "/api/report";
 
     let responseData = null;
     try {
@@ -262,6 +166,7 @@ export const CommonAPI = async (body) => {
   } catch (error) {
     console.error("CommonAPI Error:", error);
     return {
+      transportError: true,
       Data: {
         rd: [{ stat: 0, stat_msg: error?.message || "Network error or API failure" }],
       },

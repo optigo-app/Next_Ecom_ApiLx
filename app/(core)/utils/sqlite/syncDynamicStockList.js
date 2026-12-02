@@ -1,3 +1,4 @@
+import { getStoreInit } from "../../../../db/procedures/getStoreInit.js";
 import { toDomainName } from "../domainName.js";
 import { getTenantDb } from "../../../../db/tenantManager.js";
 import { batchInsertStockList } from "../../../../db/procedures/batchInsertStockList.js";
@@ -29,9 +30,9 @@ export async function syncDynamicStockList(options = {}) {
       try {
         const { getDomainInfo } = await import("../getDomainInfo.js");
         const domainInfo = await getDomainInfo().catch(() => ({}));
-        targetDomain = domainInfo?.hostname || "default";
+        targetDomain = domainInfo?.hostname || "";
       } catch (_) {
-        targetDomain = "default";
+        targetDomain = "";
       }
     }
     targetDomain = String(targetDomain).trim().split(":")[0];
@@ -50,7 +51,7 @@ export async function syncDynamicStockList(options = {}) {
     let storeInit = inputStoreInit;
     if (!storeInit || !storeInit.token || !storeInit.YearCode) {
       try {
-        storeInit = db.prepare("SELECT * FROM storeinit LIMIT 1").get();
+        storeInit = getStoreInit(db, { domain: targetDomain })?.Data?.rd?.[0];
       } catch (_) {}
     }
 
@@ -157,6 +158,11 @@ export async function syncDynamicStockList(options = {}) {
         colorstonepricelistname: colorStonePriceListName != null ? String(colorStonePriceListName) : "",
         SettingPriceUniqueNo: settingPriceUniqueNo != null ? Number(settingPriceUniqueNo) : 0,
       };
+
+      if (!(resolvedConfig.Laboursetid > 0) || !resolvedConfig.diamondpricelistname.trim()) {
+        syncedTables.push({ success: false, error: "Labour set and diamond price list are required for policy sync." });
+        continue;
+      }
 
       const tableName = getDynamicStockListTableName(resolvedConfig, STOCK_LIST_PREFIX);
 

@@ -11,7 +11,7 @@ const layout = async ({ children }) => {
   let extraFlag = await getExtraFlag();
 
   return (
-    <Box className="FgstoreMapp" sx={{ display: "flex", flexDirection: "column", minHeight: "100vh", width: "100%", overflow: "hidden" }}>
+    <Box className="FgstoreMapp" sx={{ display: "flex", flexDirection: "column", minHeight: "100vh", width: "100%", overflow: "clip" }}>
       {children}
       <BottomNavigation />
     </Box>

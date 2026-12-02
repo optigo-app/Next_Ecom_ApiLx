@@ -6,8 +6,12 @@ import { ChevronRight, LogIn } from 'lucide-react';
 import { getSqliteMenus } from '@/app/(core)/utils/sqlite/sqliteActions';
 import { useStore } from '@/app/(core)/contexts/StoreProvider';
 import { useNextRouterLikeRR } from '@/app/(core)/hooks/useLocationRd';
-import DashboardRoundedIcon from '@mui/icons-material/DashboardRounded';
 import { COLORS } from '@/app/(core)/constants/MobileAppTheme';
+
+const ACCENT = '#78266b';
+const ACCENT_DEEP = '#59194f';
+const ACCENT_PALE = '#f7edf8';
+const LINE = '#eadfe9';
 
 const Menu = ({ storeInit, initialMenuData = [] }) => {
     const { islogin, loginUserDetail } = useStore();
@@ -194,7 +198,7 @@ const Menu = ({ storeInit, initialMenuData = [] }) => {
 
     return (
         <Box sx={{ display: 'flex', height: 'calc(100vh - 60px)', bgcolor: '#fff', overflow: 'hidden' }}>
-            <Box sx={{ width: '120px', bgcolor: '#fff', height: '100%', overflowY: 'auto', borderRight: '1px solid #e0e0e0' }}>
+            <Box sx={{ width: '128px', bgcolor: '#faf7fa', height: '100%', overflowY: 'auto', borderRight: `1px solid ${LINE}`, py: 0.5 }}>
                 {formattedMenu.map((item, idx) => (
                     <ButtonBase
                         key={item.menuid}
@@ -202,18 +206,18 @@ const Menu = ({ storeInit, initialMenuData = [] }) => {
                         sx={{
                             width: '100%',
                             flexDirection: 'column',
-                            py: 1.5,
-                            px: 0.8,
+                            py: 1.75,
+                            px: 1,
                             position: 'relative',
                             transition: 'all 0.2s',
-                            bgcolor: activeTab === idx ? COLORS.primary : 'transparent',
-                            borderLeft: activeTab === idx ? `4px solid ${COLORS.primary}` : '4px solid transparent',
+                            bgcolor: activeTab === idx ? ACCENT_PALE : 'transparent',
+                            borderLeft: activeTab === idx ? `3px solid ${ACCENT}` : '3px solid transparent',
                         }}
                     >
                         <Typography sx={{
-                            fontSize: '14px', fontWeight: activeTab === idx ? 700 : 500,
-                            textAlign: 'center', color: activeTab === idx ? COLORS.white : '#666',
-                            lineHeight: 1.2
+                            fontSize: '13.5px', fontWeight: activeTab === idx ? 700 : 500,
+                            textAlign: 'center', color: activeTab === idx ? ACCENT_DEEP : '#555',
+                            lineHeight: 1.25
                         }}>
                             {item.menuname}
                         </Typography>
@@ -221,7 +225,7 @@ const Menu = ({ storeInit, initialMenuData = [] }) => {
                 ))}
             </Box>
 
-            <Box sx={{ flex: 1, height: '100%', overflowY: 'auto', p: 2, bgcolor: '#fff' }}>
+            <Box sx={{ flex: 1, height: '100%', overflowY: 'auto', p: 2.5, bgcolor: '#fff' }}>
                 <AnimatePresence mode="wait">
                     <motion.div
                         key={activeTab}
@@ -230,26 +234,38 @@ const Menu = ({ storeInit, initialMenuData = [] }) => {
                         exit={{ opacity: 0, x: -10 }}
                         transition={{ duration: 0.2 }}
                     >
-                        <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 3 }}>
-                            <Typography variant="h6" fontWeight={800} sx={{ color: '#222' }}>
+                        <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 2.5 }}>
+                            <Typography sx={{ fontWeight: 800, fontSize: '19px', color: '#241b23' }}>
                                 {formattedMenu[activeTab]?.menuname}
                             </Typography>
                             <ButtonBase
                                 onClick={() => handleNavigate(formattedMenu[activeTab])}
-                                sx={{ color: COLORS.primary, fontWeight: 600, fontSize: '14px' }}
+                                sx={{
+                                    color: ACCENT, fontWeight: 600, fontSize: '12.5px',
+                                    px: 1.5, py: 0.75, borderRadius: '999px',
+                                    border: `1px solid ${ACCENT}`,
+                                    '&:active': { bgcolor: ACCENT_PALE },
+                                }}
                             >
-                                View All <ChevronRight size={16} />
+                                View All <ChevronRight size={14} />
                             </ButtonBase>
                         </Box>
 
                         {formattedMenu[activeTab]?.children.map((sub, subIndex) => (
-                            <Box key={`${formattedMenu[activeTab]?.menuid || activeTab}-sub-${sub.id || sub.name || "item"}-${subIndex}`} sx={{ mb: 4 }}>
-                                <Typography
+                            <Box key={`${formattedMenu[activeTab]?.menuid || activeTab}-sub-${sub.id || sub.name || "item"}-${subIndex}`} sx={{ mb: 3 }}>
+                                <ButtonBase
                                     onClick={() => handleNavigate(formattedMenu[activeTab], sub)}
-                                    sx={{ fontWeight: 700, fontSize: '15px', mb: 1.5, display: 'flex', alignItems: 'center', cursor: 'pointer' }}
+                                    sx={{
+                                        width: '100%', justifyContent: 'space-between',
+                                        py: 1.5, px: 1.75, mb: 1.25,
+                                        borderRadius: '12px', border: `1px solid ${LINE}`,
+                                        bgcolor: '#fff', fontWeight: 700, fontSize: '14.5px',
+                                        color: '#241b23', textAlign: 'left',
+                                        '&:active': { bgcolor: ACCENT_PALE },
+                                    }}
                                 >
-                                    {sub.name} <ChevronRight size={14} style={{ marginLeft: 4, opacity: 0.5 }} />
-                                </Typography>
+                                    {sub.name} <ChevronRight size={16} style={{ opacity: 0.45 }} />
+                                </ButtonBase>
 
                                 <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 1 }}>
                                     {sub.subChildren.map((child, childIndex) => (
@@ -257,13 +273,14 @@ const Menu = ({ storeInit, initialMenuData = [] }) => {
                                             key={`${formattedMenu[activeTab]?.menuid || activeTab}-sub-${sub.id || subIndex}-child-${child.id || child.name || "item"}-${childIndex}`}
                                             onClick={() => handleNavigate(formattedMenu[activeTab], sub, child)}
                                             sx={{
-                                                px: 2,
+                                                px: 1.75,
                                                 py: 1,
-                                                borderRadius: '20px',
-                                                border: '1px solid #eee',
+                                                borderRadius: '999px',
+                                                border: `1px solid ${LINE}`,
                                                 fontSize: '13px',
-                                                bgcolor: '#fafafa',
-                                                '&:active': { bgcolor: '#FDF7F0', borderColor: '#D6B08B' }
+                                                bgcolor: '#fff',
+                                                color: '#3d323b',
+                                                '&:active': { bgcolor: ACCENT_PALE, borderColor: ACCENT, color: ACCENT_DEEP }
                                             }}
                                         >
                                             {child.name}

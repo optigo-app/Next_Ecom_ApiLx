@@ -29,7 +29,7 @@ async function handleHomeCategory(req) {
     let domain = extractDomain(req, body);
     if (!domain) {
       const domainInfo = await getDomainInfo().catch(() => ({}));
-      domain = domainInfo?.hostname || "default";
+      domain = domainInfo?.hostname || "";
     }
 
     logger.logApiRequest(req, { domain, category: "API_HOME_CATEGORY", body: req.method === "POST" ? body : undefined });

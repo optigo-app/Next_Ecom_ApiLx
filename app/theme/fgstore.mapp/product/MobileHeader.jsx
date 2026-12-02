@@ -6,7 +6,7 @@ import BreadCrumbs from "./MobileBreadCrumb";
 import { useNextRouterLikeRR } from "@/app/(core)/hooks/useLocationRd";
 import { Search as SearchIcon } from "lucide-react";
 import { useStore } from "@/app/(core)/contexts/StoreProvider";
-import { COLORS } from "@/app/(core)/constants/MobileAppTheme";
+import styles from "../MobileCatalog.module.css";
 
 const MobileHeader = ({ result, afterFilterCount, showClearAllButton, afterCountStatus, IsBreadCumShow, menuDecode }) => {
   const GoBack = useNextRouterLikeRR().back;
@@ -48,12 +48,13 @@ const MobileHeader = ({ result, afterFilterCount, showClearAllButton, afterCount
 
   return (
     <Box
+      className={styles.catalogHeader}
       sx={{
         position: "sticky",
         top: 0,
         zIndex: 10,
-        backgroundColor: "#fff",
-        borderBottom: "1px solid #e9e9e9e3",
+        backgroundColor: "var(--catalog-canvas)",
+        borderBottom: "1px solid var(--catalog-line)",
         px: 1,
         py: 1.2,
         boxSizing: "border-box",
@@ -77,7 +78,7 @@ const MobileHeader = ({ result, afterFilterCount, showClearAllButton, afterCount
             zIndex: 1,
           }}
         >
-          <IconButton size="small" onClick={GoBack} sx={{ color: "#333" }}>
+          <IconButton aria-label="Back" size="small" onClick={GoBack} sx={{ color: "var(--catalog-ink)" }}>
             <ArrowBackIcon />
           </IconButton>
 
@@ -107,19 +108,20 @@ const MobileHeader = ({ result, afterFilterCount, showClearAllButton, afterCount
         >
           <IconButton
             size="small"
+            aria-label="Search catalog"
             onClick={() => setSearchOpen(true)}
             sx={{
               position: "absolute",
               right: 0,
               width: "36px",
               height: "36px",
-              backgroundColor: "#cecece",
-              color: "#fff",
+              backgroundColor: "var(--catalog-pale)",
+              color: "var(--catalog-accent-deep)",
               opacity: searchOpen ? 0 : 1,
               visibility: searchOpen ? "hidden" : "visible",
               transition: "opacity 0.2s ease, visibility 0.2s ease",
               "&:hover": {
-                backgroundColor: "#b5b5b5",
+                backgroundColor: "var(--catalog-tint)",
               },
             }}
           >
@@ -141,17 +143,17 @@ const MobileHeader = ({ result, afterFilterCount, showClearAllButton, afterCount
                 height: "38px",
                 pr: 0.5,
                 "& fieldset": {
-                  borderColor: COLORS.border,
+                  borderColor: "var(--catalog-line)",
                 },
 
                 // 🔥 hover border (optional light)
                 "&:hover fieldset": {
-                  borderColor: COLORS.border,
+                  borderColor: "var(--catalog-line)",
                 },
 
                 // ❌ REMOVE BLUE FOCUS BORDER
                 "&.Mui-focused fieldset": {
-                  borderColor: COLORS.border,
+                  borderColor: "var(--catalog-line)",
                   borderWidth: "1px",
                 },
               },
@@ -169,7 +171,7 @@ const MobileHeader = ({ result, afterFilterCount, showClearAllButton, afterCount
               ),
               endAdornment: (
                 <InputAdornment position="end">
-                  <IconButton size="small" onClick={() => setSearchOpen(false)} sx={{ color: "text.secondary" }}>
+                  <IconButton aria-label="Close search" size="small" onClick={() => setSearchOpen(false)} sx={{ color: "text.secondary" }}>
                     <CloseIcon fontSize="small" />
                   </IconButton>
                 </InputAdornment>

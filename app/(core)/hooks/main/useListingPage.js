@@ -95,7 +95,8 @@ export function useListingPage({
 
   // Initial SSR Data check
   const initialProducts = initialData?.pdList ?? initialData?.rd ?? [];
-  const hasInitialData = Array.isArray(initialProducts) && initialProducts.length > 0;
+  const hasInitialData = Array.isArray(initialProducts) &&
+    (initialProducts.length > 0 || initialData?.success === true);
 
   // Selection Combos
   const [selectedMetalId, setSelectedMetalId] = useState(
@@ -823,7 +824,8 @@ export function useListingPage({
       priceVal = priceRangeValue,
       append = false,
     } = {}) => {
-      setIsOnlyProdLoading(true);
+      // Appending has its own loading indicator; keep the current grid visible.
+      if (!append) setIsOnlyProdLoading(true);
 
       const DiaRange = parseRangeData(filterData, "Dia", diaVal, inputDia);
       const grossRange = parseRangeData(filterData, "Gross", grossVal, inputGross);
@@ -929,8 +931,10 @@ export function useListingPage({
       } catch (sqlErr) {
         console.warn("[SQLite] Filter query failed:", sqlErr);
       } finally {
-        setIsOnlyProdLoading(false);
-        setIsProdLoading(false);
+        if (!append) {
+          setIsOnlyProdLoading(false);
+          setIsProdLoading(false);
+        }
         setIsClearAllClicked(false);
       }
       return null;
@@ -1255,7 +1259,7 @@ export function useListingPage({
         setIsOnlyProdLoading(false);
         return;
       }
-    } else if (lastLoadedSignatureRef.current === currentQuerySig && productListData?.length > 0) {
+    } else if (lastLoadedSignatureRef.current === currentQuerySig && (hasInitialData || productListData?.length > 0)) {
       // Data with identical parameters already loaded, avoid redundant Server Action
       setIsProdLoading(false);
       setIsOnlyProdLoading(false);

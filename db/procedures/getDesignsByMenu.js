@@ -338,7 +338,7 @@ ResolvedPackages(package_id) AS (
   // Resolve dynamic article table for deeper article-level SKU resolution if present
   let articleTable = null;
   try {
-    const candidateArt = resolveArticleTableName(db, filters);
+    const candidateArt = resolveArticleTableName(db, { ...filters, tableName: filters.articleTableName, table: undefined });
     if (candidateArt && db.prepare("SELECT name FROM sqlite_master WHERE type='table' AND name = ? COLLATE NOCASE").get(candidateArt)) {
       articleTable = candidateArt;
     }
@@ -630,7 +630,7 @@ ResolvedPackages(package_id) AS (
   const whereClause = conditions.length > 0 ? conditions.join(" AND ") : "1=1";
   const queryParams = [pkgIdParam, pkgNameParam, ...params];
 
-  let targetTable = "designs";
+  let targetTable = null;
   let resolvedCandidate = null;
   const hasLabour =
     (filters.Laboursetid != null && String(filters.Laboursetid).trim() !== "") ||
@@ -651,6 +651,10 @@ ResolvedPackages(package_id) AS (
     if (exists) {
       targetTable = exists.name;
     }
+  }
+
+  if (!targetTable) {
+    return { rd: [], totalCount: 0, stat: 0, msg: "Policy product table not available", candidateTable: resolvedCandidate };
   }
 
   // Count query

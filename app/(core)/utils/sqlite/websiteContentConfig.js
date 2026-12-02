@@ -169,7 +169,7 @@ export async function syncAndRefreshWebsiteContentCache(domain) {
   let targetDomain = domain;
   if (!targetDomain) {
     const domainInfo = await getDomainInfo().catch(() => ({}));
-    targetDomain = domainInfo?.hostname || "default";
+    targetDomain = domainInfo?.hostname || "";
   }
   const db = getTenantDb(targetDomain);
   if (!db) {
@@ -207,7 +207,7 @@ export async function getGroupedWebsiteConfig(options = {}) {
   let targetDomain = options.domain;
   if (!targetDomain) {
     const domainInfo = await getDomainInfo().catch(() => ({}));
-    targetDomain = domainInfo?.hostname || "default";
+    targetDomain = domainInfo?.hostname || "";
   }
   // SQLite is authoritative. Memory/disk snapshots can be stale when a push is
   // handled by another server process, so they are never used to serve requests.

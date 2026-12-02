@@ -24,7 +24,7 @@ async function resolveDomainAndDb(req, body = {}) {
   let targetDomain = extractDomain(req, body);
   if (!targetDomain) {
     const domainInfo = await getDomainInfo().catch(() => ({}));
-    targetDomain = domainInfo?.hostname || "default";
+    targetDomain = domainInfo?.hostname || "";
   }
   const db = getTenantDb(targetDomain);
   return { targetDomain, db };

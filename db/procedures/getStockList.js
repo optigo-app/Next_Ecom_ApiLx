@@ -1,5 +1,5 @@
 import { sanitizeSqlIdentifier } from "../schema/dynamicDesigns.js";
-import { getDynamicStockListTableName, ensureDynamicStockListTable } from "../schema/dynamicStockList.js";
+import { getDynamicStockListTableName } from "../schema/dynamicStockList.js";
 
 /**
  * Queries stock list records with optional filters.
@@ -38,12 +38,12 @@ export function getStockList(db, filters = {}) {
   }
 
   // 2. If no explicit policy params passed, resolve default policy from tenant storeinit table
-  if (!targetTable) {
+  if (!targetTable && !resolvedCandidate) {
     try {
       const storeInitExists = db.prepare("SELECT 1 FROM sqlite_master WHERE type='table' AND name='storeinit'").get();
       if (storeInitExists) {
         const storeInitRow = db.prepare("SELECT * FROM storeinit LIMIT 1").get();
-        if (storeInitRow) {
+        if (storeInitRow && Number(storeInitRow.pricemanagement_laboursetid) > 0 && String(storeInitRow.diamondpricelistname ?? "").trim()) {
           const defaultPolicy = {
             Laboursetid: storeInitRow.pricemanagement_laboursetid,
             diamondpricelistname: storeInitRow.diamondpricelistname,
@@ -54,16 +54,6 @@ export function getStockList(db, filters = {}) {
           const exists = db.prepare("SELECT name FROM sqlite_master WHERE type='table' AND name = ? COLLATE NOCASE").get(resolvedCandidate);
           if (exists) targetTable = exists.name;
         }
-      }
-    } catch (_) {}
-  }
-
-  // 3. Fallback to active dynamic policy table in tenant db if candidate not yet matched
-  if (!targetTable) {
-    try {
-      const dynamicTable = db.prepare("SELECT name FROM sqlite_master WHERE type='table' AND name LIKE 'stock_list_%' ORDER BY name DESC LIMIT 1").get();
-      if (dynamicTable) {
-        targetTable = dynamicTable.name;
       }
     } catch (_) {}
   }

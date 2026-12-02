@@ -57,14 +57,8 @@ export function useProductStock(products = [], options = {}) {
     autoFetch = true,
   } = options;
 
-  // Resolve active domain from options or browser cookie/host
-  const activeDomain = useMemo(() => {
-    if (domain) return String(domain).trim().split(":")[0];
-    if (typeof window !== "undefined") {
-      return window.location.hostname;
-    }
-    return "default";
-  }, [domain]);
+  // Let the same-origin API resolve its request host when no tenant was supplied.
+  const activeDomain = (domain || storeinit?.domain || "").trim().split(":")[0];
 
   // 1. Resolve pricing policy parameters identically to product listing
   const resolvedPolicyParams = useMemo(() => {

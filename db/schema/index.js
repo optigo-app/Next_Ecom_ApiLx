@@ -3,6 +3,7 @@
  * Modularly combines individual table schemas into a unified, scalable catalog.
  */
 
+import { ensurePolicyCategoriesTable } from "./policyCategories.js";
 import { PRAGMAS_SQL } from "./pragmas.js";
 import { DESIGNS_TABLE_SQL } from "./designs.js";
 import { MENU_FILTERS_TABLE_SQL } from "./menuFilters.js";
@@ -80,8 +81,6 @@ export {
 // Unified DDL across all multi-tenant tables
 export const SCHEMA_SQL = [
     PRAGMAS_SQL,
-    DESIGNS_TABLE_SQL,
-    MENU_FILTERS_TABLE_SQL,
     SYNC_LOGS_TABLE_SQL,
     STORE_INIT_TABLE_SQL,
     ACCOUNT_TABLE_SQL,
@@ -94,7 +93,6 @@ export const SCHEMA_SQL = [
     WEBSITE_COLOR_TABLE_SQL,
     METAL_DENSITY_TABLE_SQL,
     METAL_TYPE_MASTER_TABLE_SQL,
-    STOCK_LIST_BASE_TABLE_SQL,
 ].join("\n\n");
 
 /**
@@ -103,9 +101,9 @@ export const SCHEMA_SQL = [
  */
 export function truncateAllData(db) {
     try {
+        const legacyTables = db.prepare("SELECT name FROM sqlite_master WHERE type = 'table' AND name IN ('designs', 'menu_filters')").all();
+        for (const { name } of legacyTables) db.exec(`DELETE FROM "${name}";`);
         db.exec(`
-            DELETE FROM designs;
-            DELETE FROM menu_filters;
             DELETE FROM sync_logs;
             DELETE FROM storeinit;
             DELETE FROM account;
@@ -134,41 +132,7 @@ export function truncateAllData(db) {
  * @param {object} [themeInfo]
  */
 export function initSchema(db, domain, themeInfo = {}) {
-    // Check if designs table exists with old menu_identifier column
     try {
-        const tableExists = db
-            .prepare("SELECT name FROM sqlite_master WHERE type='table' AND name='designs'")
-            .get();
-
-        if (tableExists) {
-            const existingCols = db.prepare("PRAGMA table_info(designs)").all().map((c) => c.name);
-            if (existingCols.includes("menu_identifier")) {
-                // Drop legacy table with old schema to ensure fresh clean schema with unique ArticleNo
-                db.exec("DROP TABLE IF EXISTS designs;");
-            } else {
-                const requiredCols = [
-                    { name: "PackageIdList", type: "TEXT" },
-                    { name: "ExclusiveCustomerId", type: "TEXT" },
-                    { name: "product_typeid", type: "INTEGER" },
-                    { name: "collectionid", type: "INTEGER" },
-                    { name: "categoryid", type: "INTEGER" },
-                    { name: "sub_categoryid", type: "INTEGER" },
-                    { name: "brandid", type: "INTEGER" },
-                    { name: "genderid", type: "INTEGER" },
-                    { name: "occasionid", type: "INTEGER" },
-                    { name: "Styleid", type: "INTEGER" },
-                    { name: "make_typeid", type: "INTEGER" },
-                ];
-                for (const col of requiredCols) {
-                    if (!existingCols.includes(col.name)) {
-                        try {
-                            db.exec(`ALTER TABLE designs ADD COLUMN "${col.name}" ${col.type};`);
-                        } catch (_) {}
-                    }
-                }
-            }
-        }
-
         const pkgExists = db
             .prepare("SELECT name FROM sqlite_master WHERE type='table' AND name='packagemaster'")
             .get();
@@ -190,12 +154,10 @@ export function initSchema(db, domain, themeInfo = {}) {
     ensureWebsiteColorTable(db);
     ensureMetalDensityTable(db);
     ensureMetalTypeMasterTable(db);
-    ensureDesignTableColumns(db, "designs");
-    ensureDynamicStockListTable(db, "stock_list");
 
     try {
         const allDesignTables = db
-            .prepare("SELECT name FROM sqlite_master WHERE type='table' AND name LIKE 'design%'")
+            .prepare("SELECT name FROM sqlite_master WHERE type='table' AND name LIKE 'design%' AND name <> 'designs'")
             .all();
         for (const tbl of allDesignTables) {
             ensureDesignTableColumns(db, tbl.name);

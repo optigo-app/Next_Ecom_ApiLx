@@ -98,6 +98,7 @@ export default function QuantityStepper({
         sx={{
           position: "relative",
           minWidth: isSquare ? 44 : 22,
+          flex: sx?.width === "100%" ? 1 : "0 1 auto",
           alignSelf: "stretch",
           display: "flex",
           alignItems: "center",

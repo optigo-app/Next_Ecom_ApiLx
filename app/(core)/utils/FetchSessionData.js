@@ -1,5 +1,6 @@
 import { AUTH_COOKIE_OPTIONS, SESSION_BASED_LOGIN } from "@/app/(core)/utils/authConfig";
 import Cookies from "js-cookie";
+import { getAuthSessionState, parseLoginUserDetail } from "./authSessionState";
 import {
     syncUserDetailToCookies,
     clearPolicyCookies,
@@ -34,7 +35,8 @@ export const getSession = (key, defaultValue = null) => {
         if (key === "loginUserDetail" && window.__LOGIN_USER_DETAIL__) return window.__LOGIN_USER_DETAIL__;
         if (key === "LoginUser" && typeof window.__LOGIN_USER__ !== "undefined") return window.__LOGIN_USER__;
 
-        const value = sessionStorage.getItem(key);
+        let value = null;
+        try { value = sessionStorage.getItem(key); } catch (_) {}
         if (value !== null) return parseValue(value);
 
         // LocalStorage Fallback (cross-tab / new tab / browser reload)
@@ -42,7 +44,12 @@ export const getSession = (key, defaultValue = null) => {
             // localStorage backup is only honoured while the (expiring) login cookie is still valid,
             // so the login really ends LOGIN_EXPIRY_DAYS after the last visit.
             if (!SESSION_BASED_LOGIN) try {
-                if (!Cookies.get("userLoginCookie")) throw new Error("login cookie expired");
+                const savedAuth = getAuthSessionState({
+                    loginFlag: Cookies.get("LoginUser"),
+                    userDetail: Cookies.get("loginUserDetail"),
+                    loginToken: Cookies.get("userLoginCookie"),
+                });
+                if (!savedAuth.isLoggedIn) throw new Error("login cookie expired");
                 const lsVal = localStorage.getItem(key);
                 if (lsVal !== null) {
                     const parsed = parseValue(lsVal);
@@ -58,7 +65,7 @@ export const getSession = (key, defaultValue = null) => {
             if (cookieVal !== undefined && cookieVal !== null) {
                 let raw = cookieVal;
                 try { raw = decodeURIComponent(cookieVal); } catch (_) {}
-                const parsed = parseValue(raw);
+                const parsed = key === "loginUserDetail" ? parseLoginUserDetail(cookieVal) : parseValue(raw);
                 try {
                     sessionStorage.setItem(key, typeof parsed === "object" ? JSON.stringify(parsed) : parsed);
                 } catch (e) {}
@@ -82,7 +89,7 @@ export const setSession = (key, value) => {
     try {
         const valueToStore =
             typeof value === "object" ? JSON.stringify(value) : value;
-        sessionStorage.setItem(key, valueToStore);
+        try { sessionStorage.setItem(key, valueToStore); } catch (_) {}
 
         // Backup auth session keys into Cookies and localStorage with 7 day expiry
         if (key === "loginUserDetail") {
@@ -109,7 +116,7 @@ export const setSession = (key, value) => {
 
         // Sync to Window Globals for easy access
         if (key === "storeInit") window.__STORE_INIT__ = value;
-        if (key === "loginUserDetail") window.__LOGIN_USER_DETAIL__ = value;
+        if (key === "loginUserDetail") window.__LOGIN_USER_DETAIL__ = parseLoginUserDetail(value);
         if (key === "LoginUser") window.__LOGIN_USER__ = value;
 
     } catch (err) {
@@ -121,7 +128,7 @@ export const setSession = (key, value) => {
 export const removeSession = (key) => {
     if (!isBrowser()) return;
 
-    sessionStorage.removeItem(key);
+    try { sessionStorage.removeItem(key); } catch (_) {}
 
     if (key === "loginUserDetail" || key === "LoginUser") {
         clearPolicyCookies(window.__STORE_INIT__);
