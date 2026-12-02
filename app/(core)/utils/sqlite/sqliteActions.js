@@ -164,23 +164,6 @@ export async function getSqliteProducts(filtersOrMenu = {}, filters = {}, domain
       } catch (_) {}
     }
 
-    const hasLabour = queryFilters.Laboursetid || queryFilters.laboursetid || queryFilters.pricemanagement_laboursetid;
-    const hasDia = queryFilters.diamondpricelistName || queryFilters.diamondpricelistname;
-
-    logger.info("PRODUCT_QUERY", `Executing getSqliteProducts for tenant '${targetDomain}'`, {
-      domain: targetDomain,
-      tableName: queryFilters.tableName || null,
-      policy: {
-        Laboursetid: hasLabour || null,
-        diamondpricelistName: hasDia || null,
-        colorstonepricelistName: queryFilters.colorstonepricelistName || queryFilters.colorstonepricelistname || null,
-        SettingPriceUniqueNo: queryFilters.SettingPriceUniqueNo || queryFilters.settingpriceuniqueno || null,
-      },
-      activeFilters: Object.fromEntries(
-        Object.entries(queryFilters).filter(([k, v]) => v != null && v !== "" && !k.startsWith("FilterKey") && !k.startsWith("FilterVal"))
-      ),
-    });
-
     const db = getTenantDb(targetDomain);
     if (queryFilters.album || queryFilters.Album) {
       applyAlbumScope(db, queryFilters, await resolveViewerCustomerId());
@@ -188,15 +171,6 @@ export async function getSqliteProducts(filtersOrMenu = {}, filters = {}, domain
     const result = getDesigns(db, queryFilters);
     const rows = result.rd || [];
     const totalCount = result.totalCount || 0;
-
-    logger.info("PRODUCT_QUERY", `[TABLE PICKED] Tenant '${targetDomain}' → Queried Table: '${result.targetTable}' (Candidate: '${result.candidateTable || "none"}') | Results: ${totalCount} total, ${rows.length} returned`, {
-      domain: targetDomain,
-      pickedTable: result.targetTable,
-      candidateTable: result.candidateTable || "none",
-      tableMatched: result.candidateTable ? result.targetTable === result.candidateTable : true,
-      totalCount,
-      returned: rows.length,
-    });
 
     return {
       success: true,
@@ -281,12 +255,6 @@ export async function getSqliteFilters(filtersOrMenu = {}, extraFilters = {}, do
       applyAlbumScope(db, finalFilters, await resolveViewerCustomerId());
     }
     const filterList = getFilterList(db, finalFilters);
-
-    logger.info("FILTERS_QUERY", `[FILTERS GENERATED] Tenant '${targetDomain}' → ${filterList?.length || 0} filter sections returned`, {
-      domain: targetDomain,
-      sectionsCount: filterList?.length || 0,
-      sections: filterList?.map(f => f.Name) || [],
-    });
 
     return {
       success: true,
@@ -851,12 +819,6 @@ export async function getSqliteHomeBestseller(options = {}, domain) {
     const rows = result.rd || [];
     const totalCount = result.totalCount || rows.length;
 
-    logger.info("HOME_BESTSELLER", `[BESTSELLER ACTION] Tenant '${targetDomain}' → ${rows.length} items from table '${result.targetTable}'`, {
-      domain: targetDomain,
-      table: result.targetTable,
-      count: rows.length,
-    });
-
     return {
       success: true,
       domain: targetDomain,
@@ -952,12 +914,6 @@ export async function getSqliteHomeNewArrival(options = {}, domain) {
     const result = getHomeNewArrivals(db, queryFilters);
     const rows = result.rd || [];
     const totalCount = result.totalCount || rows.length;
-
-    logger.info("HOME_NEWARRIVAL", `[NEW ARRIVAL ACTION] Tenant '${targetDomain}' → ${rows.length} items from table '${result.targetTable}'`, {
-      domain: targetDomain,
-      table: result.targetTable,
-      count: rows.length,
-    });
 
     return {
       success: true,
@@ -1055,12 +1011,6 @@ export async function getSqliteHomeTrending(options = {}, domain) {
     const rows = result.rd || [];
     const totalCount = result.totalCount || rows.length;
 
-    logger.info("HOME_TRENDING", `[TRENDING ACTION] Tenant '${targetDomain}' → ${rows.length} items from table '${result.targetTable}'`, {
-      domain: targetDomain,
-      table: result.targetTable,
-      count: rows.length,
-    });
-
     return {
       success: true,
       domain: targetDomain,
@@ -1155,12 +1105,6 @@ export async function getSqliteHomeCategory(options = {}, domain) {
     const result = getHomeCategories(db, queryFilters);
     const rows = result.rd || [];
     const totalCount = result.totalCount || rows.length;
-
-    logger.info("HOME_CATEGORY", `[CATEGORY ACTION] Tenant '${targetDomain}' → ${rows.length} categories from table '${result.targetTable}'`, {
-      domain: targetDomain,
-      table: result.targetTable,
-      count: rows.length,
-    });
 
     return {
       success: true,

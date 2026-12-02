@@ -12,6 +12,7 @@ import { fetchPayMaster } from "@/app/(core)/utils/API/OrderFlow/Paymaster";
 import Cookies from "js-cookie";
 
 import { getSession, setSession } from "../utils/FetchSessionData";
+import { CURRENCY_CHANGE_EVENT } from "../utils/Glob_Functions/Currency";
 // import { GetCacheList } from "../utils/API/Cache/CacheApi";
 // import { fetchStoreInitData } from "../utils/fetchStoreInit";
 
@@ -132,7 +133,13 @@ export const MasterProvider = ({
       if (dia?.Data?.rd) setSession("diamondQualityColorCombo", dia.Data.rd);
       if (mc?.Data?.rd) setSession("MetalColorCombo", mc.Data.rd);
       if (cs?.Data?.rd) setSession("ColorStoneQualityColorCombo", cs.Data.rd);
-      if (curr?.Data?.rd) setSession("CurrencyCombo", curr.Data.rd);
+      if (curr?.Data?.rd) {
+        setSession("CurrencyCombo", curr.Data.rd);
+        // sessionStorage writes don't fire "storage" in this tab — notify
+        // useCurrency subscribers so the header chip resolves the
+        // IsDefault currency (e.g. INR flag) without a user click.
+        window.dispatchEvent(new CustomEvent(CURRENCY_CHANGE_EVENT));
+      }
       if (country?.Data?.rd) setSession("CountryCodeListApi", country.Data.rd);
       if (b2bMaster?.Data?.rd) setSession("B2BRegisterMasterApi", b2bMaster.Data.rd);
 

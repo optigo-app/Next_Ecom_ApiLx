@@ -252,11 +252,6 @@ export async function GET(req) {
       isActive,
     });
 
-    logger.info("API_WEBSITE_CONTENT", `GET /api/sqlite/website-content query served for '${targetDomain}'`, {
-      domain: targetDomain,
-      filters: { contentType, pageKey, websiteId, id, isActive },
-      returnedCount: result?.Data?.rd?.length || 0,
-    });
 
     return NextResponse.json(result, { status: 200, headers: NO_STORE_HEADERS });
   } catch (error) {

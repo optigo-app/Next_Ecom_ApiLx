@@ -27,10 +27,9 @@ export async function POST(req) {
       targetDomain = domainInfo?.hostname || "";
     }
 
-    logger.logApiRequest(req, { domain: targetDomain, category: "API_PRODUCTS", body });
-
     // 1. Dynamic Policy-Based Sync mode (when Config array is provided)
     if (body?.Config || body?.config) {
+      logger.logApiRequest(req, { domain: targetDomain, category: "API_PRODUCTS", body });
       const configArray = body.Config || body.config;
       const syncResult = await syncDynamicPolicyProducts({
         domain: targetDomain,
@@ -69,6 +68,7 @@ export async function POST(req) {
       
 
     if (Array.isArray(rawProducts)) {
+      logger.logApiRequest(req, { domain: targetDomain, category: "API_PRODUCTS", body });
       if (!targetTable || targetTable.toLowerCase() === "designs") {
         return NextResponse.json({ success: false, error: "A policy or product tableName is required." }, { status: 400 });
       }

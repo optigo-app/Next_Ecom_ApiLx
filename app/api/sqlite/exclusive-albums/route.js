@@ -64,7 +64,6 @@ export async function GET(req) {
       statusOnly: searchParams.get("statusOnly") === "1" || searchParams.get("statusOnly") === "true",
     };
 
-    logger.info("API_EXCLUSIVE_ALBUMS", `Reading exclusive albums for customer ${customerId} on domain '${targetDomain}'`);
 
     const db = getTenantDb(targetDomain);
     const result = getExclusiveAlbumsWithDesigns(db, options);

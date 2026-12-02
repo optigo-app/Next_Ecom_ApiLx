@@ -18,7 +18,7 @@ import ProductSkeleton from "./Skeleton";
 import { useTheme } from "@emotion/react";
 import "./index.scss";
 import { formatTitleLine } from "@/app/(core)/utils/Glob_Functions/GlobalFunction";
-import { useCurrency } from "@/app/(core)/hooks/useCurrency";
+import DetailPrice from "@/app/(core)/components/product/DetailPrice";
 import CartToggleButton from "./CartToggleButton";
 import WishToggleButton from "./WishToggleButton";
 import MobileCartToggleButton from "./MobileCartButton";
@@ -380,7 +380,6 @@ const ProductCard = ({
   VideoCount,
   isMobile,
 }) => {
-  const { format: formatCurrency, symbol: currencySymbol } = useCurrency();
   const cardVariants = {
     hidden: {
       opacity: 0,
@@ -745,28 +744,12 @@ const ProductCard = ({
             : " "}
         </Typography>
 
-        {/* Price (Single clean price, no discount price) */}
         {!isPriceHidden(StoreInit) && (
-          <Typography
-            variant="body1"
-            sx={{
-              fontWeight: 700,
-              fontSize: { xs: "0.85rem", sm: "0.92rem", md: "0.98rem" },
-              color: "#000000",
-              textAlign: "left",
-              mt: 0.1,
-            }}
-          >
-            <span
-              dangerouslySetInnerHTML={{
-                __html: decodeEntities(
-                  currencySymbol ?? loginCurrency?.CurrencyCode ?? StoreInit?.CurrencyCode,
-                ),
-              }}
-              style={{ paddingRight: "0.25rem" }}
-            />
-            {formatCurrency(productData?.UnitCostWithMarkUp)}
-          </Typography>
+          <DetailPrice
+            singleProd={productData}
+            currencyCode={loginCurrency?.CurrencyCode || StoreInit?.CurrencyCode}
+            compact
+          />
         )}
 
         {/* Meta Details — Article & Squared Weight Chips */}
