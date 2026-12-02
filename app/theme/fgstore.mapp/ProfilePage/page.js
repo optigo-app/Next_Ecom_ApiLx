@@ -1,6 +1,6 @@
 "use client";
 import React from "react";
-import { Box, Typography, Avatar, Grid, Paper, List, ListItem, ListItemButton, ListItemIcon, ListItemText, Divider } from "@mui/material";
+import { Box, Typography, Avatar } from "@mui/material";
 import Link from "next/link";
 import { useRouter, useSearchParams, usePathname } from "next/navigation";
 
@@ -12,7 +12,18 @@ import PersonOutlineOutlinedIcon from "@mui/icons-material/PersonOutlineOutlined
 import LocationOnOutlinedIcon from "@mui/icons-material/LocationOnOutlined";
 import PowerSettingsNewIcon from "@mui/icons-material/PowerSettingsNew";
 import ChevronRightIcon from "@mui/icons-material/ChevronRight";
+import InfoIcon from "@mui/icons-material/Info";
+import MailOutlineIcon from "@mui/icons-material/MailOutline";
+import ChatBubbleOutlineIcon from "@mui/icons-material/ChatBubbleOutline";
+import PolicyOutlinedIcon from "@mui/icons-material/PolicyOutlined";
+import CopyrightOutlinedIcon from "@mui/icons-material/CopyrightOutlined";
+import DescriptionOutlinedIcon from "@mui/icons-material/DescriptionOutlined";
+import AutoAwesomeOutlinedIcon from "@mui/icons-material/AutoAwesomeOutlined";
+import EventAvailableOutlinedIcon from "@mui/icons-material/EventAvailableOutlined";
+import LocalPostOfficeOutlinedIcon from "@mui/icons-material/LocalPostOfficeOutlined";
+import SupportAgentOutlinedIcon from "@mui/icons-material/SupportAgentOutlined";
 import { useStore } from "@/app/(core)/contexts/StoreProvider";
+import { useAuth } from "@/app/(core)/contexts/AuthProvider";
 import LogOutModal from "@/app/components/ui/LogOut";
 import BespokeTabScreen from "./staticTabs/Bespoke/Bespoke";
 import AppointmentTabScreen from "./staticTabs/Appointment/Appointment";
@@ -21,8 +32,7 @@ import Newsletter from "./staticTabs/Newsletter/Newsletter";
 import AboutUs from "./staticTabs/AboutUs/AboutUs";
 import ContactUs from "./staticTabs/ContactUs/ContactUs";
 import DeleteAccountTabScreen from "./staticTabs/DeleteAccount/DeleteAccount";
-import { COLORS } from "@/app/(core)/constants/MobileAppTheme";
-import Cookie from "js-cookie";
+import { logoutUser } from "@/app/(core)/utils/authLogout";
 
 // -----------------------------------------------------------------
 // Drawer keys (used in ?drawer=<KEY> URL query param)
@@ -46,7 +56,8 @@ const DRAWER = {
 };
 
 const ProfilePage = () => {
-  const { loginUserDetail } = useStore();
+  const { loginUserDetail, islogin, setislogin, setLoginUserDetail, storeInit } = useStore();
+  const { isRestoring, authError, retryAuth, loginUrl, nativeLogin } = useAuth();
   const router = useRouter();
   const pathname = usePathname();
   const searchParams = useSearchParams();
@@ -72,19 +83,13 @@ const ProfilePage = () => {
 
 
   const HandleLogout = () => {
-    Cookie.remove("isUserLoggedIn");
-    Cookie.remove("visiterId");
-    sessionStorage.removeItem('token');
-    sessionStorage.setItem('LoginUser', JSON.stringify(false));
-    sessionStorage.setItem('loginUserDetail', JSON.stringify({}));
-    sessionStorage.setItem('myAccountFlags', JSON.stringify([]));
-    // router.push("/logout");
-    window.location.href = "/logout";
+    logoutUser({ redirectUrl: "/", setislogin, setLoginUserDetail, storeInit });
   };
 
-  const isUserAvailable = loginUserDetail && Object.keys(loginUserDetail).length > 0;
-  const userName = loginUserDetail?.firstname
-    ? `${loginUserDetail.firstname} ${loginUserDetail.lastname}`
+  const isUserAvailable = islogin === true && Boolean(loginUserDetail?.id || loginUserDetail?.userid);
+  const restoringAccount = !isUserAvailable && isRestoring;
+  const userName = isUserAvailable && loginUserDetail?.firstname
+    ? [loginUserDetail.firstname, loginUserDetail.lastname].filter(Boolean).join(" ")
     : null;
 
   const staticPageDrawers = [DRAWER.FEEDBACK, DRAWER.PRIVACY, DRAWER.COPYRIGHT, DRAWER.SUPPORT, DRAWER.TERMS];
@@ -144,227 +149,156 @@ const ProfilePage = () => {
       />
 
       {/* --- Page Body --- */}
-      <Box sx={{ minHeight: "100vh", backgroundColor: "#f1f3f6", pb: 10 }}>
+      <Box sx={{ minHeight: "100dvh", backgroundColor: "#faf5f8", pb: "calc(100px + env(safe-area-inset-bottom))" }}>
         {/* Header */}
         <Box
           sx={{
-            backgroundColor: COLORS.primary,
+            background: "linear-gradient(160deg, var(--catalog-accent, #78266b) 0%, var(--catalog-accent-deep, #59194f) 100%)",
+            borderRadius: "0 0 28px 28px",
             color: "white",
-            p: 3,
+            px: 2.5,
+            pt: 3.5,
+            pb: 3,
             display: "flex",
             alignItems: "center",
-            gap: 2,
+            gap: 1.75,
           }}
         >
-          {userName && (
-            <Avatar
-              src="https://via.placeholder.com/150"
-              sx={{ width: 40, height: 40, border: "2px solid white" }}
-            />
-          )}
-          <Box>
-            <Typography
-              variant="h6"
-              fontWeight="bold"
-              sx={{ ...(!userName && { fontSize: "18px" }) }}
-            >
-              {userName ? `Hey! ${userName}` : "Log in to get exclusive offers"}
+          <Avatar
+            sx={{ width: 52, height: 52, bgcolor: "rgba(255,255,255,0.18)", border: "2px solid rgba(255,255,255,0.5)", fontWeight: 700, fontSize: 18 }}
+          >
+            {isUserAvailable ? (userName || "U").trim().charAt(0).toUpperCase() : ""}
+          </Avatar>
+          <Box sx={{ flex: 1, minWidth: 0 }}>
+            <Typography sx={{ fontSize: 10, letterSpacing: 2, fontWeight: 700, opacity: 0.85, textTransform: "uppercase" }}>
+              {isUserAvailable ? "Welcome back" : "My Account"}
+            </Typography>
+            <Typography sx={{ fontFamily: "Georgia, serif", fontSize: 20, lineHeight: 1.2, mt: 0.4 }} noWrap>
+              {isUserAvailable ? (userName ? `Hey, ${userName}!` : "Welcome back!") : restoringAccount ? "Restoring your account…" : authError ? "We couldn’t restore your account." : "Log in to get exclusive offers"}
             </Typography>
           </Box>
+          {!isUserAvailable && !restoringAccount && (
+            <Box
+              component={authError ? "button" : nativeLogin ? "a" : Link}
+              href={authError ? undefined : loginUrl("/profile")}
+              type={authError ? "button" : undefined}
+              onClick={authError ? retryAuth : undefined}
+              sx={{ flexShrink: 0, bgcolor: "#fff", color: "var(--catalog-accent-deep,#59194f)", px: 2.5, py: 1, borderRadius: "999px", border: 0, cursor: "pointer", fontSize: 12.5, fontWeight: 700, textDecoration: "none" }}
+            >
+              {authError ? "Try again" : "Log In"}
+            </Box>
+          )}
         </Box>
 
         {/* Quick-access cards */}
         {isUserAvailable && (
-          <Box sx={{ p: 2 }}>
-            <Grid container spacing={2}>
-              <Grid
-                item
-                size={{ xs: 6 }}
+          <Box sx={{ display: "flex", gap: 1.25, px: 2, mt: -2.25, position: "relative", zIndex: 1 }}>
+            {[
+              { label: "Orders", icon: <Inventory2OutlinedIcon sx={{ fontSize: 20 }} />, href: `/account?id=${btoa("1")}` },
+              { label: "Wishlist", icon: <FavoriteBorderOutlinedIcon sx={{ fontSize: 20 }} />, href: "/myWishList" },
+              { label: "Cart", icon: <CardGiftcardOutlinedIcon sx={{ fontSize: 20 }} />, href: "/cartPage" },
+            ].map((it) => (
+              <Box
+                key={it.label}
                 component={Link}
-                href={`/account?id=${btoa("1")}`}
-                sx={{ textDecoration: "none", color: "#ccc" }}
+                href={it.href}
+                sx={{
+                  flex: 1,
+                  display: "flex",
+                  flexDirection: "column",
+                  alignItems: "center",
+                  gap: 0.75,
+                  py: 1.5,
+                  bgcolor: "#fff",
+                  borderRadius: "14px",
+                  boxShadow: "0 6px 18px rgba(89,25,79,0.10)",
+                  textDecoration: "none",
+                  color: "var(--catalog-ink, #2b1727)",
+                  fontSize: 11.5,
+                  fontWeight: 700,
+                }}
               >
-                <Paper elevation={0} sx={{ p: 2, display: "flex", alignItems: "center", gap: 1.5, borderRadius: 2, cursor: "pointer" }}>
-                  <Inventory2OutlinedIcon sx={{ color: COLORS.primary }} />
-                  <Typography variant="subtitle2" fontWeight="bold">Orders</Typography>
-                </Paper>
-              </Grid>
-
-              <Grid
-                item
-                size={{ xs: 6 }}
-                component={Link}
-                href="/myWishList"
-                sx={{ textDecoration: "none", color: "#ccc" }}
-              >
-                <Paper elevation={0} sx={{ p: 2, display: "flex", alignItems: "center", gap: 1.5, borderRadius: 2, cursor: "pointer" }}>
-                  <FavoriteBorderOutlinedIcon sx={{ color: COLORS.primary }} />
-                  <Typography variant="subtitle2" fontWeight="bold">Wishlist</Typography>
-                </Paper>
-              </Grid>
-
-              <Grid
-                item
-                size={{ xs: 6 }}
-                component={Link}
-                href="/cartPage"
-                sx={{ textDecoration: "none", color: "#ccc" }}
-              >
-                <Paper elevation={0} sx={{ p: 2, display: "flex", alignItems: "center", gap: 1.5, borderRadius: 2, cursor: "pointer" }}>
-                  <CardGiftcardOutlinedIcon sx={{ color: COLORS.primary }} />
-                  <Typography variant="subtitle2" fontWeight="bold">Cart</Typography>
-                </Paper>
-              </Grid>
-            </Grid>
+                <Box sx={{ color: "var(--catalog-accent, #78266b)" }}>{it.icon}</Box>
+                {it.label}
+              </Box>
+            ))}
           </Box>
         )}
 
-        {/* Account links */}
-        <Box sx={{ backgroundColor: "white" }}>
-          <List disablePadding>
-            {isUserAvailable && (
-              <>
-                <ListItem
-                  disablePadding
-                  component={Link}
-                  href={`/account?id=${btoa("0")}`}
-                  sx={{ textDecoration: "none", color: "currentcolor" }}
+        {(() => {
+          const accountRows = [
+            { label: "Account Settings", icon: <PersonOutlineOutlinedIcon sx={{ fontSize: 19 }} />, href: `/account?id=${btoa("0")}` },
+            { label: "Saved Addresses", icon: <LocationOnOutlinedIcon sx={{ fontSize: 19 }} />, href: `/account?id=${btoa("2")}` },
+          ];
+          const moreRows = [
+            { label: "About Us", icon: <InfoIcon sx={{ fontSize: 19 }} />, drawer: DRAWER.ABOUT_US },
+            { label: "Contact Us", icon: <MailOutlineIcon sx={{ fontSize: 19 }} />, drawer: DRAWER.CONTACT_US },
+            { label: "Feedback & Information", icon: <ChatBubbleOutlineIcon sx={{ fontSize: 19 }} />, drawer: DRAWER.FEEDBACK },
+            { label: "Privacy Policy", icon: <PolicyOutlinedIcon sx={{ fontSize: 19 }} />, drawer: DRAWER.PRIVACY },
+            { label: "Copyright", icon: <CopyrightOutlinedIcon sx={{ fontSize: 19 }} />, drawer: DRAWER.COPYRIGHT },
+            { label: "Terms & Conditions", icon: <DescriptionOutlinedIcon sx={{ fontSize: 19 }} />, drawer: DRAWER.TERMS },
+            { label: "Bespoke Jewellery", icon: <AutoAwesomeOutlinedIcon sx={{ fontSize: 19 }} />, drawer: DRAWER.BESPOKE },
+            { label: "Book an Appointment", icon: <EventAvailableOutlinedIcon sx={{ fontSize: 19 }} />, drawer: DRAWER.APPOINTMENT },
+            { label: "Newsletter", icon: <LocalPostOfficeOutlinedIcon sx={{ fontSize: 19 }} />, drawer: DRAWER.NEWSLETTER },
+            { label: "Support", icon: <SupportAgentOutlinedIcon sx={{ fontSize: 19 }} />, drawer: DRAWER.SUPPORT },
+          ];
+          const Group = ({ rows, mt = 1.5 }) => (
+            <Box sx={{ mx: 2, mt, bgcolor: "#fff", borderRadius: "16px", overflow: "hidden", boxShadow: "0 2px 10px rgba(89,25,79,0.05)" }}>
+              {rows.map((r, i2) => (
+                <Box
+                  key={r.label}
+                  component={r.href ? Link : "div"}
+                  href={r.href}
+                  onClick={r.drawer ? () => openDrawer(r.drawer) : undefined}
+                  sx={{
+                    display: "flex",
+                    alignItems: "center",
+                    gap: 1.5,
+                    px: 1.75,
+                    py: 1.5,
+                    cursor: "pointer",
+                    textDecoration: "none",
+                    color: "var(--catalog-ink, #2b1727)",
+                    borderTop: i2 === 0 ? 0 : "1px solid #f4eaf2",
+                    "&:active": { bgcolor: "#faf3f8" },
+                  }}
                 >
-                  <ListItemButton sx={{ py: 1.5 }}>
-                    <ListItemIcon sx={{ color: COLORS.primary }}>
-                      <PersonOutlineOutlinedIcon />
-                    </ListItemIcon>
-                    <ListItemText primary="Account Settings" />
-                    <ChevronRightIcon color="action" />
-                  </ListItemButton>
-                </ListItem>
-                <Divider />
-
-                <ListItem
-                  disablePadding
-                  component={Link}
-                  href={`/account?id=${btoa("2")}`}
-                  sx={{ textDecoration: "none", color: "currentcolor" }}
-                >
-                  <ListItemButton sx={{ py: 1.5 }}>
-                    <ListItemIcon sx={{ color: COLORS.primary }}>
-                      <LocationOnOutlinedIcon />
-                    </ListItemIcon>
-                    <ListItemText primary="Saved Addresses" />
-                    <ChevronRightIcon color="action" />
-                  </ListItemButton>
-                </ListItem>
-                <Divider />
-              </>
-            )}
-          </List>
-        </Box>
-
-        {/* More options */}
-        <Box sx={{ backgroundColor: "white" }}>
-          <List disablePadding>
-            <ListItem disablePadding onClick={() => openDrawer(DRAWER.ABOUT_US)}>
-              <ListItemButton sx={{ py: 1.5 }}>
-                <ListItemText primary="About Us" />
-                <ChevronRightIcon color="action" />
-              </ListItemButton>
-            </ListItem>
-            <Divider />
-
-            <ListItem disablePadding onClick={() => openDrawer(DRAWER.CONTACT_US)}>
-              <ListItemButton sx={{ py: 1.5 }}>
-                <ListItemText primary="Contact Us" />
-                <ChevronRightIcon color="action" />
-              </ListItemButton>
-            </ListItem>
-            <Divider />
-
-            <ListItem disablePadding onClick={() => openDrawer(DRAWER.FEEDBACK)}>
-              <ListItemButton sx={{ py: 1.5 }}>
-                <ListItemText primary="Feedback & Information" />
-                <ChevronRightIcon color="action" />
-              </ListItemButton>
-            </ListItem>
-            <Divider />
-
-            <ListItem disablePadding onClick={() => openDrawer(DRAWER.PRIVACY)}>
-              <ListItemButton sx={{ py: 1.5 }}>
-                <ListItemText primary="Privacy Policy" />
-                <ChevronRightIcon color="action" />
-              </ListItemButton>
-            </ListItem>
-            <Divider />
-
-            <ListItem disablePadding onClick={() => openDrawer(DRAWER.COPYRIGHT)}>
-              <ListItemButton sx={{ py: 1.5 }}>
-                <ListItemText primary="Copyright" />
-                <ChevronRightIcon color="action" />
-              </ListItemButton>
-            </ListItem>
-            <Divider />
-
-            <ListItem disablePadding onClick={() => openDrawer(DRAWER.TERMS)}>
-              <ListItemButton sx={{ py: 1.5 }}>
-                <ListItemText primary="Terms & Conditions" />
-                <ChevronRightIcon color="action" />
-              </ListItemButton>
-            </ListItem>
-            <Divider />
-
-            <ListItem disablePadding onClick={() => openDrawer(DRAWER.BESPOKE)}>
-              <ListItemButton sx={{ py: 1.5 }}>
-                <ListItemText primary="Bespoke Jewellery" />
-                <ChevronRightIcon color="action" />
-              </ListItemButton>
-            </ListItem>
-            <Divider />
-
-            <ListItem disablePadding onClick={() => openDrawer(DRAWER.APPOINTMENT)}>
-              <ListItemButton sx={{ py: 1.5 }}>
-                <ListItemText primary="Book an Appointment" />
-                <ChevronRightIcon color="action" />
-              </ListItemButton>
-            </ListItem>
-            <Divider />
-
-            <ListItem disablePadding onClick={() => openDrawer(DRAWER.NEWSLETTER)}>
-              <ListItemButton sx={{ py: 1.5 }}>
-                <ListItemText primary="Newsletter" />
-                <ChevronRightIcon color="action" />
-              </ListItemButton>
-            </ListItem>
-            <Divider />
-
-            <ListItem disablePadding onClick={() => openDrawer(DRAWER.SUPPORT)}>
-              <ListItemButton sx={{ py: 1.5 }}>
-                <ListItemText primary="Support" />
-                <ChevronRightIcon color="action" />
-              </ListItemButton>
-            </ListItem>
-            <Divider />
-
-            {isUserAvailable && (
-              <>
-                <ListItem disablePadding onClick={() => openDrawer(DRAWER.DELETE_ACCOUNT)}>
-                  <ListItemButton sx={{ py: 1.5 }}>
-                    <ListItemText primary="Delete Account" />
-                    <ChevronRightIcon color="action" />
-                  </ListItemButton>
-                </ListItem>
-                <Divider />
-
-                <ListItem disablePadding>
-                  <ListItemButton sx={{ py: 1.5 }} onClick={() => openDrawer(DRAWER.LOGOUT)}>
-                    <ListItemIcon sx={{ color: "error.main" }}>
-                      <PowerSettingsNewIcon />
-                    </ListItemIcon>
-                    <ListItemText primary="Logout" sx={{ color: "error.main" }} />
-                  </ListItemButton>
-                </ListItem>
-              </>
-            )}
-          </List>
-        </Box>
+                  <Box sx={{ width: 34, height: 34, borderRadius: "10px", bgcolor: "var(--catalog-pale, #f6eef8)", display: "flex", alignItems: "center", justifyContent: "center", color: "var(--catalog-accent, #78266b)", flexShrink: 0 }}>
+                    {r.icon}
+                  </Box>
+                  <Typography sx={{ flex: 1, fontSize: 13.5, fontWeight: 600 }}>{r.label}</Typography>
+                  <ChevronRightIcon sx={{ fontSize: 20, color: "#c9b3c7" }} />
+                </Box>
+              ))}
+            </Box>
+          );
+          return (
+            <>
+              {isUserAvailable && <Group rows={accountRows} />}
+              <Group rows={moreRows} />
+              {isUserAvailable && (
+                <Box sx={{ mx: 2, mt: 1.5, bgcolor: "#fff", borderRadius: "16px", overflow: "hidden", boxShadow: "0 2px 10px rgba(89,25,79,0.05)" }}>
+                  <Box
+                    onClick={() => openDrawer(DRAWER.DELETE_ACCOUNT)}
+                    sx={{ display: "flex", alignItems: "center", gap: 1.5, px: 1.75, py: 1.5, cursor: "pointer", color: "#b03232", "&:active": { bgcolor: "#faf3f8" } }}
+                  >
+                    <Typography sx={{ flex: 1, fontSize: 13.5, fontWeight: 600 }}>Delete Account</Typography>
+                    <ChevronRightIcon sx={{ fontSize: 20, color: "#d8a9a9" }} />
+                  </Box>
+                  <Box
+                    onClick={() => openDrawer(DRAWER.LOGOUT)}
+                    sx={{ display: "flex", alignItems: "center", gap: 1.5, px: 1.75, py: 1.5, cursor: "pointer", borderTop: "1px solid #f4eaf2", color: "#b03232", "&:active": { bgcolor: "#faf3f8" } }}
+                  >
+                    <Box sx={{ width: 34, height: 34, borderRadius: "10px", bgcolor: "#faeaea", display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0 }}>
+                      <PowerSettingsNewIcon sx={{ fontSize: 19 }} />
+                    </Box>
+                    <Typography sx={{ flex: 1, fontSize: 13.5, fontWeight: 700 }}>Logout</Typography>
+                  </Box>
+                </Box>
+              )}
+            </>
+          );
+        })()}
       </Box>
     </>
   );

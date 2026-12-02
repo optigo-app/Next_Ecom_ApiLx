@@ -16,6 +16,7 @@ import DiamondIcon from "@mui/icons-material/Diamond";
 import { useCurrency } from "@/app/(core)/hooks/useCurrency";
 import { useProductStock } from "@/app/(core)/hooks/useProductStock";
 import { resolveProductStockStatus } from "@/app/(core)/utils/product/stockUtils";
+import { selectCustomizationArticle } from "@/app/(core)/utils/product/articleSelection";
 import QuantityStepper from "@/app/components/testcheckout/components/QuantityStepper";
 
 // ── Brand design tokens ─────────────────────────────────────────────────────
@@ -528,39 +529,10 @@ export default function CustomizerDrawer({
 
   // ── 6. Active article (metal + size + origin) ──────────────────────────────
   const activeArticle = useMemo(() => {
-    const [selectedQuality = "", selectedColor = ""] = String(
-      selectedDiaQc ?? "",
-    ).split("-");
-    const matchesSelectedQuality = (article) => {
-      if (!selectedQuality || !selectedColor) return true;
-      const stone = rd2.find(
-        (row) =>
-          String(row.ArticleId) === String(article.ArticleId) &&
-          Number(row.StoneTypeid) === 1,
-      );
-      return (
-        String(stone?.Quality ?? "").trim().toUpperCase() === selectedQuality.trim().toUpperCase() &&
-        String(stone?.Color ?? "").trim().toUpperCase() === selectedColor.trim().toUpperCase()
-      );
-    };
-    let found = matchingArticlesWithOrigin.find(
-      (r) =>
-        r.Size === selectedSize &&
-        r.MaterialTypeName === selectedOrigin &&
-        matchesSelectedQuality(r),
-    );
-    if (!found) {
-      found = matchingArticlesWithOrigin.find(
-        (r) => r.MaterialTypeName === selectedOrigin && matchesSelectedQuality(r),
-      );
-    }
-    if (!found) {
-      found = matchingArticlesWithOrigin.find(
-        (r) => r.Size === selectedSize && matchesSelectedQuality(r),
-      );
-    }
-    if (!found && !selectedQuality) found = matchingArticlesWithOrigin[0] || null;
-    return found || null;
+    return selectCustomizationArticle({
+      articles: matchingArticlesWithOrigin, stones: rd2,
+      size: selectedSize, origin: selectedOrigin, diamondQuality: selectedDiaQc,
+    });
   }, [matchingArticlesWithOrigin, selectedSize, selectedOrigin, selectedDiaQc, rd2]);
 
   useEffect(() => {

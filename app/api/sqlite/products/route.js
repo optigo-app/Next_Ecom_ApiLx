@@ -7,7 +7,7 @@ import { getDomainInfo } from "@/app/(core)/utils/getDomainInfo";
 import { extractDomain } from "../commonController";
 import { syncDynamicPolicyProducts } from "@/app/(core)/utils/sqlite/syncDynamicProducts";
 import { syncTableViaTemp } from "@/db/procedures/tempTableSync";
-import { ensureDynamicDesignTable } from "@/db/schema/dynamicDesigns";
+import { ensureDynamicDesignTable, sanitizeSqlIdentifier } from "@/db/schema/dynamicDesigns";
 import { rebuildPolicyCategories } from "@/db/procedures/materializePolicyCategories";
 import { logger } from "@/db/logger";
 
@@ -24,7 +24,7 @@ export async function POST(req) {
     let targetDomain = extractDomain(req, body);
     if (!targetDomain) {
       const domainInfo = await getDomainInfo().catch(() => ({}));
-      targetDomain = domainInfo?.hostname || "default";
+      targetDomain = domainInfo?.hostname || "";
     }
 
     logger.logApiRequest(req, { domain: targetDomain, category: "API_PRODUCTS", body });
@@ -60,7 +60,7 @@ export async function POST(req) {
       body?.flush === true;
 
     const db = getTenantDb(targetDomain);
-    const targetTable = body?.tableName || searchParams.get("tableName") || "designs";
+    const targetTable = sanitizeSqlIdentifier(body?.tableName || searchParams.get("tableName"), "");
 
     // 2. Batch Insertion / Sync mode with direct products array
     const rawProducts = Array.isArray(body)
@@ -69,6 +69,12 @@ export async function POST(req) {
       
 
     if (Array.isArray(rawProducts)) {
+      if (!targetTable || targetTable.toLowerCase() === "designs") {
+        return NextResponse.json({ success: false, error: "A policy or product tableName is required." }, { status: 400 });
+      }
+      if (!db) {
+        return NextResponse.json({ success: false, error: "Tenant database not found." }, { status: 404 });
+      }
       const result = syncTableViaTemp(db, {
         mainTable: targetTable,
         keyCols: ["ArticleNo"],
@@ -93,6 +99,9 @@ export async function POST(req) {
 
     // 3. Query / Product Listing Filter mode
     const result = getDesigns(db, body);
+    if (result.stat === 0) {
+      return NextResponse.json({ success: false, error: result.msg, pdList: [], totalCount: 0 }, { status: 404 });
+    }
     const rows = result.rd || [];
     const totalCount = result.totalCount || 0;
 
@@ -130,7 +139,7 @@ export async function GET(req) {
     let targetDomain = extractDomain(req);
     if (!targetDomain) {
       const domainInfo = await getDomainInfo().catch(() => ({}));
-      targetDomain = domainInfo?.hostname || "default";
+      targetDomain = domainInfo?.hostname || "";
     }
 
     logger.logApiRequest(req, { domain: targetDomain, category: "API_PRODUCTS" });
@@ -142,6 +151,9 @@ export async function GET(req) {
 
     const db = getTenantDb(targetDomain);
     const result = getDesigns(db, filters);
+    if (result.stat === 0) {
+      return NextResponse.json({ success: false, error: result.msg, pdList: [], totalCount: 0 }, { status: 404 });
+    }
     const rows = result.rd || [];
     const totalCount = result.totalCount || 0;
 
@@ -183,7 +195,7 @@ export async function DELETE(req) {
     let targetDomain = extractDomain(req, body);
     if (!targetDomain) {
       const domainInfo = await getDomainInfo().catch(() => ({}));
-      targetDomain = domainInfo?.hostname || "default";
+      targetDomain = domainInfo?.hostname || "";
     }
 
     const { searchParams } = new URL(req.url);

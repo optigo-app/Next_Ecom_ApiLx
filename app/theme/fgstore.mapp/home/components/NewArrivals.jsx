@@ -6,6 +6,7 @@ export default function NewArrival({ storeinit, initialData }) {
   return (
     <HomeProductSection
       title="New Arrivals"
+      variant="showcase"
       endpoint="/api/sqlite/home/newarrival"
       viewMoreUrl={`/p/NewArrival/?N=${btoa("NewArrival")}`}
       scrollKey="scrollToProduct1"

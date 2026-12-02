@@ -1,7 +1,7 @@
 import Database from "better-sqlite3";
 import fs from "fs";
 import path from "path";
-import { initSchema, ensureDesignTableColumns, ensureDynamicStockListTable } from "./schema.js";
+import { initSchema } from "./schema.js";
 import { ensureStoreInitColumns } from "./schema/storeInit.js";
 import { ensureMetalDensityTable } from "./schema/metalDensity.js";
 import { ensureAlbumsTable } from "./schema/albums.js";
@@ -19,51 +19,13 @@ const dbPool = globalForDb.__tenantDbPool;
 export const TENANTS_ROOT = path.join(process.cwd(), "db", "tenants");
 
 /**
- * Resolves the default/active domain configured in env.js for local development
- */
-export function getActiveConfigDomain() {
-    try {
-        // 1. Check primary centralized config: config/theme.config.js
-        const configPath = path.join(process.cwd(), "config", "theme.config.js");
-        if (fs.existsSync(configPath)) {
-            const content = fs.readFileSync(configPath, "utf-8");
-            const keyMatch = content.match(/ACTIVE_THEME_KEY\s*=\s*["']([^"']+)["']/);
-            if (keyMatch) {
-                const key = keyMatch[1];
-                const blockRegex = new RegExp(key + "\\s*:\\s*\\{([\\s\\S]*?)\\}");
-                const blockMatch = content.match(blockRegex);
-                if (blockMatch) {
-                    const domainMatch = blockMatch[1].match(/domain\s*:\s*["']([^"']+)["']/);
-                    if (domainMatch) return domainMatch[1];
-                }
-            }
-        }
-
-        // 2. Fallback: app/(core)/utils/env.js
-        const envPath = path.join(process.cwd(), "app", "(core)", "utils", "env.js");
-        if (fs.existsSync(envPath)) {
-            const content = fs.readFileSync(envPath, "utf-8");
-            const domainMatch = content.match(/NEXT_APP_WEB\s*=\s*(?:ACTIVE_THEME\?\.domain\s*\|\|\s*)?["']([^"']+)["']/);
-            if (domainMatch) return domainMatch[1];
-        }
-    } catch (_) {}
-    return "beluxjewel.web";
-}
-
-/**
  * Sanitizes a domain name for safe directory naming on Windows / Linux.
- * Automatically maps localhost, 127.0.0.1, or empty/default domain to the active domain in env.js.
  * @param {string} domain
  * @returns {string}
  */
 export function sanitizeDomainName(domain) {
-    if (!domain || typeof domain !== "string" || domain === "default") {
-        return getActiveConfigDomain();
-    }
+    if (typeof domain !== "string") return "";
     const lower = domain.trim().toLowerCase();
-    if (lower.includes("localhost") || lower.includes("127.0.0.1")) {
-        return getActiveConfigDomain();
-    }
     return lower
         .replace(/^https?:\/\//, "")
         .replace(/^www\./, "") // strip leading www.
@@ -92,9 +54,6 @@ export function getAllowedDomains() {
                 const d = match[1].toLowerCase().replace(/^www\./, "");
                 set.add(d);
             }
-            const activeDomain = getActiveConfigDomain();
-            if (activeDomain) set.add(activeDomain.toLowerCase());
-
             _allowedDomainsSet = set;
             return _allowedDomainsSet;
         }
@@ -126,7 +85,7 @@ export function isDomainAllowed(domain) {
  * @param {object} [options.themeInfo] - Theme metadata if creating
  * @returns {import('better-sqlite3').Database|null}
  */
-export function getTenantDb(domain = "default", options = {}) {
+export function getTenantDb(domain, options = {}) {
     const cleanDomain = sanitizeDomainName(domain);
 
     // Strictly enforce ThemeMap: if domain is NOT in ThemeMap, reject immediately
@@ -168,13 +127,11 @@ export function getTenantDb(domain = "default", options = {}) {
             // Initialize Schema, WAL mode and default metadata only for newly created databases
             initSchema(db, cleanDomain, themeInfo);
         } else {
-            // Self-healing migration for existing databases: ensure storeinit and design columns
+            // Ensure shared tables for existing databases
             try {
                 ensureStoreInitColumns(db);
                 ensureMetalDensityTable(db);
                 ensureAlbumsTable(db);
-                ensureDesignTableColumns(db, "designs");
-                ensureDynamicStockListTable(db, "stock_list");
             } catch (_) {}
         }
 

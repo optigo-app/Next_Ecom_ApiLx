@@ -73,7 +73,7 @@ export async function syncAndRefreshWebsiteColorCache(domain) {
   let targetDomain = domain;
   if (!targetDomain) {
     const domainInfo = await getDomainInfo().catch(() => ({}));
-    targetDomain = domainInfo?.hostname || "default";
+    targetDomain = domainInfo?.hostname || "";
   }
   targetDomain = String(targetDomain).trim().split(":")[0];
 
@@ -111,7 +111,7 @@ export async function getWebsiteColorConfig(options = {}) {
   let targetDomain = options.domain;
   if (!targetDomain) {
     const domainInfo = await getDomainInfo().catch(() => ({}));
-    targetDomain = domainInfo?.hostname || "default";
+    targetDomain = domainInfo?.hostname || "";
   }
   targetDomain = String(targetDomain).trim().split(":")[0];
 

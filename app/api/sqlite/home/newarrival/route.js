@@ -32,7 +32,7 @@ async function handleNewArrival(req) {
     let targetDomain = extractDomain(req, body);
     if (!targetDomain) {
       const domainInfo = await getDomainInfo().catch(() => ({}));
-      targetDomain = domainInfo?.hostname || "default";
+      targetDomain = domainInfo?.hostname || "";
     }
 
     logger.logApiRequest(req, { domain: targetDomain, category: "HOME_NEWARRIVAL", body: req.method === "POST" ? body : undefined });

@@ -16,16 +16,17 @@ import DiamondIcon from "@mui/icons-material/Diamond";
 import { useCurrency } from "@/app/(core)/hooks/useCurrency";
 import { useProductStock } from "@/app/(core)/hooks/useProductStock";
 import { resolveProductStockStatus } from "@/app/(core)/utils/product/stockUtils";
+import { selectCustomizationArticle } from "@/app/(core)/utils/product/articleSelection";
 
 // ── Brand design tokens ─────────────────────────────────────────────────────
 const colors = {
-  primary: "#0B2F83",
-  accentLight: "#F0F4FC",
-  textDark: "#102A43",
-  textMuted: "#627D98",
+  primary: "var(--catalog-accent, #0B2F83)",
+  accentLight: "var(--catalog-pale, #F0F4FC)",
+  textDark: "var(--catalog-ink, #102A43)",
+  textMuted: "var(--catalog-muted, #627D98)",
   alertRed: "#D32F2F",
-  borderLight: "#D9E2EC",
-  btnHover: "#082360",
+  borderLight: "var(--catalog-line, #D9E2EC)",
+  btnHover: "var(--catalog-accent-deep, #082360)",
 };
 
 // Metal color → visual swatch
@@ -62,7 +63,45 @@ const SectionLabel = ({ children }) => (
   </Typography>
 );
 
-const MetalCard = ({ combo, isSelected, onClick }) => {
+const compactBox = (isSelected) => ({
+  cursor: 'pointer',
+  border: `1.5px solid ${isSelected ? colors.primary : colors.borderLight}`,
+  backgroundColor: isSelected ? colors.accentLight : '#fff',
+  borderRadius: '10px',
+  position: 'relative',
+  transition: 'all 0.15s ease',
+  boxShadow: 'none',
+  minWidth: 0,
+});
+
+const stockColor = (label) =>
+  label === 'In Stock' ? '#2e7d32' : label === 'In Memo' ? '#ed6c02' : colors.textMuted;
+
+const CompactCheck = () => (
+  <CheckCircleIcon sx={{ position: 'absolute', top: -6, right: -6, fontSize: '16px', color: colors.primary, bgcolor: '#fff', borderRadius: '50%' }} />
+);
+
+const MetalCard = ({ combo, isSelected, onClick, compact }) => {
+  if (compact) {
+    const sw = METAL_SWATCH[combo.MetalColor] || 'linear-gradient(135deg,#ccc,#999)';
+    return (
+      <Box onClick={onClick} sx={{ ...compactBox(isSelected), px: 1.1, py: 0.9, display: 'flex', alignItems: 'center', gap: 0.9 }}>
+        {isSelected && <CompactCheck />}
+        <Box sx={{ width: 16, height: 16, borderRadius: '50%', background: sw, border: '1px solid rgba(0,0,0,0.15)', flexShrink: 0 }} />
+        <Box sx={{ minWidth: 0 }}>
+          <Typography noWrap sx={{ fontWeight: 700, fontSize: '11.5px', lineHeight: 1.2, textTransform: 'uppercase', color: isSelected ? colors.primary : colors.textDark }}>
+            {combo.MetalType}
+          </Typography>
+          <Typography noWrap sx={{ fontSize: '10px', lineHeight: 1.25, color: colors.textMuted }}>
+            {combo.MetalColor}
+            <Box component='span' sx={{ color: stockColor(combo.inStockLabel), fontWeight: 600 }}>
+              {' · '}{combo.inStockLabel || 'Made to Order'}
+            </Box>
+          </Typography>
+        </Box>
+      </Box>
+    );
+  }
   const swatch =
     METAL_SWATCH[combo.MetalColor] || "linear-gradient(135deg,#ccc,#999)";
   const availabilityColor = combo.inStockLabel === "In Stock"
@@ -214,7 +253,14 @@ const MetalCard = ({ combo, isSelected, onClick }) => {
   );
 };
 
-const SizePill = ({ sizeObj, isSelected, onClick }) => {
+const SizePill = ({ sizeObj, isSelected, onClick, compact }) => {
+  if (compact)
+    return (
+      <Box onClick={onClick} sx={{ ...compactBox(isSelected), minWidth: 52, px: 1.4, py: 0.7, textAlign: 'center' }}>
+        <Typography sx={{ fontWeight: 700, fontSize: '13px', lineHeight: 1.2, color: isSelected ? colors.primary : colors.textDark }}>{sizeObj.size}</Typography>
+        <Typography sx={{ fontSize: '9px', fontWeight: 600, lineHeight: 1.2, color: stockColor(sizeObj.inStockLabel) }}>{sizeObj.inStockLabel || 'Made to Order'}</Typography>
+      </Box>
+    );
   const availabilityColor = sizeObj.inStockLabel === "In Stock"
     ? "#2e7d32"
     : sizeObj.inStockLabel === "In Memo"
@@ -268,7 +314,18 @@ const SizePill = ({ sizeObj, isSelected, onClick }) => {
   );
 };
 
-const QualityCard = ({ combo, isSelected, onClick }) => {
+const QualityCard = ({ combo, isSelected, onClick, compact }) => {
+  if (compact)
+    return (
+      <Box onClick={onClick} sx={{ ...compactBox(isSelected), minWidth: 64, px: 1.4, py: 0.7, textAlign: 'center' }}>
+        {isSelected && <CompactCheck />}
+        <Typography sx={{ fontWeight: 800, fontSize: '13px', lineHeight: 1.2, textTransform: 'uppercase', color: isSelected ? colors.primary : colors.textDark }}>
+          {combo.Quality}
+          <Box component='span' sx={{ fontWeight: 600, fontSize: '11px', color: colors.textMuted }}>{' · '}{combo.Color}</Box>
+        </Typography>
+        <Typography sx={{ fontSize: '9px', fontWeight: 600, lineHeight: 1.25, color: stockColor(combo.inStockLabel) }}>{combo.inStockLabel || 'Made to Order'}</Typography>
+      </Box>
+    );
   const key = `${combo.Quality}-${combo.Color}`;
   const badgeColor = QUALITY_COLOR_MAP[combo.Quality] || colors.textMuted;
   const availabilityColor = combo.inStockLabel === "In Stock"
@@ -364,7 +421,11 @@ export default function CustomizerDrawer({
   onConfirm,
   storeInit,
   loginData,
+  anchor = "right",
+  sheetClassName,
+  onExited,
 }) {
+  const isBottomDrawer = anchor === "bottom";
   const { format: formatCurrency, symbol: currencySymbol } = useCurrency();
   const [selectedMetal, setSelectedMetal] = useState(null);
   const [selectedSize, setSelectedSize] = useState(null);
@@ -582,32 +643,24 @@ export default function CustomizerDrawer({
 
   // ── 6. Active article (metal + size + origin) ──────────────────────────────
   const activeArticle = useMemo(() => {
-    let found = matchingArticlesWithOrigin.find(
-      (r) => r.Size === selectedSize && r.MaterialTypeName === selectedOrigin,
-    );
-    if (!found) {
-      found = matchingArticlesWithOrigin.find(
-        (r) => r.MaterialTypeName === selectedOrigin,
-      );
-    }
-    if (!found) {
-      found = matchingArticlesWithOrigin.find((r) => r.Size === selectedSize);
-    }
-    return found || matchingArticlesWithOrigin[0] || null;
-  }, [matchingArticlesWithOrigin, selectedSize, selectedOrigin]);
+    return selectCustomizationArticle({
+      articles: matchingArticlesWithOrigin, stones: rd2,
+      size: selectedSize, origin: selectedOrigin, diamondQuality: selectedDiaQc,
+    });
+  }, [matchingArticlesWithOrigin, selectedSize, selectedOrigin, selectedDiaQc, rd2]);
 
   // ── 7. Stone Quality options for selected metal & origin ───────────────────
   const stoneQualityCombos = useMemo(() => {
     const matchingIds = new Set(
       matchingArticlesWithOrigin
         .filter((r) => r.MaterialTypeName === selectedOrigin)
-        .map((r) => r.ArticleId),
+        .map((r) => String(r.ArticleId)),
     );
     const seen = new Set();
     return rd2
       .filter((r) => {
-        if (!matchingIds.has(r.ArticleId)) return false;
-        if (r.StoneTypeid !== 1) return false;
+        if (!matchingIds.has(String(r.ArticleId))) return false;
+        if (Number(r.StoneTypeid) !== 1) return false;
         // normalize key to uppercase to dedupe casing variants
         const key = `${r.Quality?.toUpperCase()}-${r.Color?.toUpperCase()}`;
         if (seen.has(key)) return false;
@@ -619,14 +672,14 @@ export default function CustomizerDrawer({
         const articlesWithThisQuality = rd2
           .filter(
             (s) =>
-              s.StoneTypeid === 1 &&
+              Number(s.StoneTypeid) === 1 &&
               s.Quality?.toUpperCase() === r.Quality?.toUpperCase() &&
               s.Color?.toUpperCase() === r.Color?.toUpperCase() &&
-              matchingIds.has(s.ArticleId),
+              matchingIds.has(String(s.ArticleId)),
           )
           .map((s) => s.ArticleId);
         const articlesForQuality = rd1.filter((article) =>
-          articlesWithThisQuality.includes(article.ArticleId),
+          articlesWithThisQuality.some((articleId) => String(articleId) === String(article.ArticleId)),
         );
         const hasStock = articlesForQuality.some(
           (article) => articleStockById.get(article.ArticleId)?.InStock === 1,
@@ -656,7 +709,7 @@ export default function CustomizerDrawer({
     }
     if (defaultArticleId && rd2.length) {
       const defStone = rd2.find(
-        (r) => r.ArticleId == defaultArticleId && r.StoneTypeid === 1,
+        (r) => String(r.ArticleId) === String(defaultArticleId) && Number(r.StoneTypeid) === 1,
       );
       if (defStone) {
         const key = `${defStone.Quality?.toUpperCase()}-${defStone.Color?.toUpperCase()}`;
@@ -697,17 +750,24 @@ export default function CustomizerDrawer({
 
   return (
     <Drawer
-      anchor="right"
+      anchor={anchor}
       open={open}
       onClose={onClose}
+      slotProps={{
+        paper: { "aria-label": "Customize your piece", className: sheetClassName },
+        transition: { onExited },
+      }}
       sx={{
         zIndex: 99999,
         "& .MuiDrawer-paper": {
-          width: { xs: "100%", sm: "600px" },
-          height: "100%",
+          width: isBottomDrawer ? "100%" : { xs: "100%", sm: "600px" },
+          height: isBottomDrawer ? "auto" : "100%",
+          maxHeight: isBottomDrawer ? "min(86dvh, calc(100dvh - 72px))" : undefined,
+          borderRadius: isBottomDrawer ? "20px 20px 0 0" : undefined,
+          overflow: isBottomDrawer ? "visible" : undefined,
           display: "flex",
           flexDirection: "column",
-          bgcolor: "#F8F7F4",
+          bgcolor: "var(--catalog-canvas, #F8F7F4)",
           zIndex: 99999,
           boxShadow: "-12px 0 48px rgba(0,0,0,0.12)",
         },
@@ -767,6 +827,7 @@ export default function CustomizerDrawer({
             )}
           </Box>
           <IconButton
+            aria-label="Close customization"
             onClick={onClose}
             sx={{
               color: colors.textDark,
@@ -774,6 +835,11 @@ export default function CustomizerDrawer({
               "&:hover": { bgcolor: "#ececec" },
               width: 36,
               height: 36,
+              ...(isBottomDrawer && {
+                position: "absolute", top: -56, left: "50%", transform: "translateX(-50%)",
+                width: 44, height: 44, bgcolor: "#fff", color: "#222", boxShadow: 3,
+                "&:hover": { bgcolor: "#fff" },
+              }),
             }}
           >
             <CloseIcon sx={{ fontSize: 18 }} />
@@ -872,7 +938,7 @@ export default function CustomizerDrawer({
       </Box>
 
       {/* ── Scrollable Content ────────────────────────────────────────────── */}
-      <Box sx={{ flex: 1, overflowY: "auto", px: 3.5, py: 3 }}>
+      <Box sx={{ flex: 1, minHeight: 0, overflowY: "auto", overscrollBehaviorY: "contain", px: isBottomDrawer ? 2 : 3.5, py: isBottomDrawer ? 2 : 3 }}>
         {!hasData ? (
           <Box
             sx={{
@@ -893,7 +959,7 @@ export default function CustomizerDrawer({
         ) : (
           <>
             {/* ── Section 1: Choice of Metal ────────────────────────────── */}
-            <Box sx={{ mb: 4 }}>
+            <Box sx={{ mb: isBottomDrawer ? 2 : 4 }}>
               <SectionLabel>Choice of Metal</SectionLabel>
               <Box
                 sx={{
@@ -902,7 +968,7 @@ export default function CustomizerDrawer({
                     xs: "repeat(2, minmax(0, 1fr))",
                     md: "repeat(4, minmax(0, 1fr))",
                   },
-                  gap: 1.25,
+                  gap: isBottomDrawer ? 1 : 1.25,
                   alignItems: "stretch",
                 }}
               >
@@ -916,6 +982,7 @@ export default function CustomizerDrawer({
                       combo={combo}
                       isSelected={isSelected}
                       onClick={() => handleMetalSelect(combo)}
+                      compact={isBottomDrawer}
                     />
                   );
                 })}
@@ -924,14 +991,14 @@ export default function CustomizerDrawer({
 
 
             {availableOrigins.length > 0 && (
-              <Divider sx={{ mb: 3.5, borderColor: colors.borderLight }} />
+              <Divider sx={{ mb: isBottomDrawer ? 2 : 3.5, borderColor: colors.borderLight }} />
             )}
 
             {/* ── Section: Diamond Origin ────────────────────────────── */}
             {availableOrigins.length > 0 && (
-              <Box sx={{ mb: 4 }}>
+              <Box sx={{ mb: isBottomDrawer ? 2 : 4 }}>
                 <SectionLabel>Diamond Origin</SectionLabel>
-                <Box sx={{ display: "flex", flexWrap: "wrap", gap: 1.5 }}>
+                <Box sx={{ display: "flex", flexWrap: "wrap", gap: isBottomDrawer ? 1 : 1.5 }}>
                   {availableOrigins.map((origin) => {
                     const isSelected = selectedOrigin === origin;
                     return (
@@ -999,12 +1066,12 @@ export default function CustomizerDrawer({
             )}
 
             {stoneQualityCombos.length > 0 && (
-              <Divider sx={{ mb: 3.5, borderColor: colors.borderLight }} />
+              <Divider sx={{ mb: isBottomDrawer ? 2 : 3.5, borderColor: colors.borderLight }} />
             )}
 
             {/* ── Section 2: Diamond Quality ────────────────────────────── */}
             {stoneQualityCombos.length > 0 && (
-              <Box sx={{ mb: 4 }}>
+              <Box sx={{ mb: isBottomDrawer ? 2 : 4 }}>
                 <Box
                   sx={{
                     display: "flex",
@@ -1014,7 +1081,7 @@ export default function CustomizerDrawer({
                   }}
                 >
                   <SectionLabel>Diamond Quality</SectionLabel>
-                  <Typography
+                  {!isBottomDrawer && (<Typography
                     sx={{
                       fontSize: "10px",
                       color: colors.primary,
@@ -1025,9 +1092,9 @@ export default function CustomizerDrawer({
                     }}
                   >
                     Diamond Guide
-                  </Typography>
+                  </Typography>)}
                 </Box>
-                <Box sx={{ display: "flex", flexWrap: "wrap", gap: 1.5 }}>
+                <Box sx={{ display: "flex", flexWrap: "wrap", gap: isBottomDrawer ? 1 : 1.5 }}>
                   {stoneQualityCombos.map((combo) => {
                     const key = `${combo.Quality}-${combo.Color}`;
                     return (
@@ -1036,6 +1103,7 @@ export default function CustomizerDrawer({
                         combo={combo}
                         isSelected={selectedDiaQc === key}
                         onClick={() => setSelectedDiaQc(key)}
+                        compact={isBottomDrawer}
                       />
                     );
                   })}
@@ -1044,12 +1112,12 @@ export default function CustomizerDrawer({
             )}
 
             {availableSizes.length > 0 && (
-              <Divider sx={{ mb: 3.5, borderColor: colors.borderLight }} />
+              <Divider sx={{ mb: isBottomDrawer ? 2 : 3.5, borderColor: colors.borderLight }} />
             )}
             {/* ── Section 3: Size ───────────────────────────────────────── */}
 
             {availableSizes.length > 0 ? (
-              <Box sx={{ mb: 4 }}>
+              <Box sx={{ mb: isBottomDrawer ? 2 : 4 }}>
                 <Box
                   sx={{
                     display: "flex",
@@ -1059,7 +1127,7 @@ export default function CustomizerDrawer({
                   }}
                 >
                   <SectionLabel>Select Size</SectionLabel>
-                  <Typography
+                  {!isBottomDrawer && (<Typography
                     sx={{
                       fontSize: "10px",
                       color: colors.primary,
@@ -1070,21 +1138,22 @@ export default function CustomizerDrawer({
                     }}
                   >
                     Size Guide
-                  </Typography>
+                  </Typography>)}
                 </Box>
-                <Box sx={{ display: "flex", flexWrap: "wrap", gap: 1.5 }}>
+                <Box sx={{ display: "flex", flexWrap: "wrap", gap: isBottomDrawer ? 1 : 1.5 }}>
                   {availableSizes.map((sizeObj) => (
                     <SizePill
                       key={sizeObj.size}
                       sizeObj={sizeObj}
                       isSelected={selectedSize === sizeObj.size}
                       onClick={() => setSelectedSize(sizeObj.size)}
+                      compact={isBottomDrawer}
                     />
                   ))}
                 </Box>
               </Box>
             ) : (
-              <Box sx={{ mb: 4 }}>
+              <Box sx={{ mb: isBottomDrawer ? 2 : 4 }}>
                 <SectionLabel>Size</SectionLabel>
                 <Typography
                   sx={{
@@ -1107,6 +1176,7 @@ export default function CustomizerDrawer({
       <Box
         sx={{
           p: 3,
+          pb: isBottomDrawer ? "calc(24px + env(safe-area-inset-bottom))" : undefined,
           borderTop: `1px solid ${colors.borderLight}`,
           backgroundColor: "#fff",
           flexShrink: 0,

@@ -36,34 +36,31 @@ const Searchbar = ({ storeinit }) => {
     <Box
       component="form"
       onSubmit={handleSearch}
-      sx={{ display: "flex", gap: 1.5, alignItems: "center", mb: 2, mt: 0.5,px:1 }}
+      sx={{ display: "flex", gap: 1.5, alignItems: "center", mb: 1.5, mt: 0.5, px: 1 }}
     >
       <Box
         sx={{
           flex: 1,
           display: "flex",
           alignItems: "center",
-          bgcolor: "white",
-          borderRadius: "3px",
-          px: 2,
-          boxShadow: "0 2px 10px rgba(0,0,0,0.03)",
-             display: "flex",
-          alignItems: "center",
           height: 42,
-          bgcolor: "#fff",
-          border: "1px solid #E5E7EB",
-          transition: "all .25s ease",
+          bgcolor: "#fdfbf8",
+          border: "1px solid #e9e1d7",
+          borderRadius: "999px",
+          px: 2,
+          boxShadow: "0 2px 10px rgba(115,97,72,0.03)",
+          transition: "border-color .25s ease, box-shadow .25s ease",
           "&:hover": {
-            borderColor: "#CFCFCF",
+            borderColor: "#d8c9b4",
           },
           "&:focus-within": {
-            borderColor: "#0000003b",
-            boxShadow: "0 0 0 3px rgba(32, 31, 29, 0.12)",
+            borderColor: "#b9a382",
+            boxShadow: "0 0 0 3px rgba(185,163,130,0.12)",
           },
         }}
       >
         <SearchRounded
-          sx={{ color: "#9e9e9e", mr: 1, fontSize: 22, cursor: "pointer" }}
+          sx={{ color: "#a18b6b", mr: 1, fontSize: 22, cursor: "pointer" }}
           onClick={handleSearch}
         />
         <InputBase
@@ -74,7 +71,8 @@ const Searchbar = ({ storeinit }) => {
           sx={{
             flex: 1,
             fontSize: "15px",
-            color: "#333",
+            color: "#6b625c",
+            "& input::placeholder": { color: "#92877c", opacity: 1 },
           }}
         />
       </Box>

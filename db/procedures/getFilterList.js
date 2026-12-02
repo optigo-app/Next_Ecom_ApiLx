@@ -343,7 +343,7 @@ ResolvedPackages(package_id) AS (
 
   let articleTable = null;
   try {
-    const candidateArt = resolveArticleTableName(db, filters);
+    const candidateArt = resolveArticleTableName(db, { ...filters, tableName: filters.articleTableName, table: undefined });
     if (candidateArt && db.prepare("SELECT name FROM sqlite_master WHERE type='table' AND name = ? COLLATE NOCASE").get(candidateArt)) {
       articleTable = candidateArt;
     }
@@ -451,8 +451,8 @@ ResolvedPackages(package_id) AS (
     }
   }
 
-  let targetTable = "designs";
-  if (candidateTable && candidateTable !== "designs") {
+  let targetTable = null;
+  if (candidateTable) {
     try {
       const match = db
         .prepare(
@@ -464,6 +464,8 @@ ResolvedPackages(package_id) AS (
       }
     } catch (_) {}
   }
+
+  if (!targetTable) return [];
 
   // Common CTE table alias
   const fromClause = `${ctePrefix} SELECT * FROM "${targetTable}" WHERE ${whereClause}`;

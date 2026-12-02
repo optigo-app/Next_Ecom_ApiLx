@@ -108,7 +108,7 @@ export async function POST(req) {
     let targetDomain = extractDomain(req, body);
     if (!targetDomain) {
       const domainInfo = await getDomainInfo().catch(() => ({}));
-      targetDomain = domainInfo?.hostname || "default";
+      targetDomain = domainInfo?.hostname || "";
     }
 
     logger.logApiRequest(req, { domain: targetDomain, category: "API_ARTICLES", body });
@@ -148,10 +148,7 @@ export async function POST(req) {
       body?.flush === true;
 
     const db = getTenantDb(targetDomain);
-    const targetTable = resolveArticleTableName(db, {
-      ...body,
-      tableName: body?.tableName || searchParams.get("tableName") || body?.table || searchParams.get("table"),
-    });
+    if (!db) return NextResponse.json({ success: false, error: "Tenant database not found." }, { status: 404 });
 
     // 2. Batch Insertion / PUSH mode with direct articles and/or materials
     const rawArticles = Array.isArray(body)
@@ -160,7 +157,19 @@ export async function POST(req) {
 
     const rawMaterials = body?.materials || body?.Data?.rd1 || body?.rd1;
 
+    const writing = Boolean(rawArticles?.length || rawMaterials?.length);
+    const targetTable = resolveArticleTableName(db, {
+      ...body,
+      tableName: body?.tableName || searchParams.get("tableName") || body?.table || searchParams.get("table"),
+    }, { forWrite: writing });
+
     if (Array.isArray(rawArticles) || Array.isArray(rawMaterials)) {
+      const matTable = rawMaterials?.length
+        ? resolveArticleMaterialTableName(db, body, targetTable, { forWrite: true })
+        : null;
+      if ((rawArticles?.length && !targetTable) || (rawMaterials?.length && !matTable)) {
+        return NextResponse.json({ success: false, error: "A policy or article tableName is required." }, { status: 400 });
+      }
       let articleResult = { totalReceived: 0, insertedCount: 0, updatedCount: 0, deletedCount: 0, totalInDatabase: 0 };
       let materialResult = { totalReceived: 0, insertedCount: 0, updatedCount: 0, deletedCount: 0, totalInDatabase: 0 };
 
@@ -175,7 +184,6 @@ export async function POST(req) {
       }
 
       if (Array.isArray(rawMaterials) && rawMaterials.length > 0) {
-        const matTable = resolveArticleMaterialTableName(db, body, targetTable);
         materialResult = syncTableViaTemp(db, {
           mainTable: matTable,
           keyCols: ["id"],
@@ -238,7 +246,7 @@ export async function GET(req) {
     let targetDomain = extractDomain(req);
     if (!targetDomain) {
       const domainInfo = await getDomainInfo().catch(() => ({}));
-      targetDomain = domainInfo?.hostname || "default";
+      targetDomain = domainInfo?.hostname || "";
     }
 
     logger.logApiRequest(req, { domain: targetDomain, category: "API_ARTICLES" });

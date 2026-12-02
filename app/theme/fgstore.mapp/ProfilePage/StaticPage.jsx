@@ -157,7 +157,7 @@ export default function StaticPage({ open, onClose, title = "Page" }) {
     >
       <MobileNavbar title={title} onClose={onClose} />
 
-      <Box sx={{ overflowY: "auto", height: "calc(100% - 64px)", px: 1 }}>
+      <Box sx={{ overflowY: "auto", height: "calc(100% - 64px)", bgcolor: "#fdfbfd" }}>
         {loading ? (
           <Box sx={{ display: "flex", justifyContent: "center", alignItems: "center", height: "100%" }}>
             <CircularProgress size={30} sx={{ color: "#000" }} />
@@ -172,9 +172,63 @@ export default function StaticPage({ open, onClose, title = "Page" }) {
           <Box
             dangerouslySetInnerHTML={{ __html: htmlContent }}
             sx={{
-              "& img": { maxWidth: "100%", height: "auto" },
-              "& a": { color: "primary.main" },
-              p: 0,
+              px: 2.25,
+              py: 3,
+              maxWidth: "100%",
+              overflowWrap: "break-word",
+              fontFamily: "inherit",
+              color: "#3d2c3a",
+              fontSize: 14,
+              lineHeight: 1.7,
+              "& *": { maxWidth: "100%", boxSizing: "border-box" },
+              "& h1, & h2, & h3, & h4": {
+                color: "var(--catalog-accent-deep, #59194f)",
+                fontWeight: 700,
+                lineHeight: 1.3,
+                mt: 2.5,
+                mb: 1,
+              },
+              "& h1, & h2": { fontSize: 19, fontFamily: "Georgia, serif" },
+              "& h3": { fontSize: 16 },
+              "& h4": { fontSize: 14.5 },
+              "& p": { my: 1, fontSize: 14, lineHeight: 1.75, color: "#4a3a47" },
+              "& ul, & ol": { pl: 2.5, my: 1 },
+              "& li": { mb: 0.75, fontSize: 14, lineHeight: 1.65 },
+              "& img": { maxWidth: "100%", height: "auto", borderRadius: "12px", my: 1, display: "block" },
+              "& a": {
+                color: "var(--catalog-accent, #78266b)",
+                fontWeight: 600,
+                textDecoration: "none",
+                borderBottom: "1px dotted var(--catalog-accent, #78266b)",
+              },
+              "& table": { width: "100% !important", borderCollapse: "collapse", fontSize: 13, my: 1.5, display: "block", overflowX: "auto" },
+              "& td, & th": { border: "1px solid #ecdfe9", p: 1 },
+              "& blockquote": {
+                m: 0, my: 2, px: 2, py: 1.5,
+                borderLeft: "3px solid var(--catalog-accent, #78266b)",
+                bgcolor: "var(--catalog-pale, #f6eef8)",
+                borderRadius: "0 10px 10px 0",
+              },
+              "& hr": { border: 0, borderTop: "1px solid #ecdfe9", my: 2.5 },
+              "& :first-of-type": { mt: 0 },
+              "& div[style*='width'], & section[style*='width']": { width: "100% !important" },
+              "& .container, & .container *": { maxWidth: "100% !important" },
+              "& .container": {
+                display: "flex !important",
+                flexDirection: "column !important",
+                width: "100% !important",
+                maxWidth: "100% !important",
+                margin: "0 !important",
+                padding: "0 !important",
+                border: "none !important",
+                gap: 2,
+              },
+              "& .container > div, & .container > section": {
+                width: "100% !important",
+                maxWidth: "100% !important",
+                flexBasis: "auto !important",
+                flex: "0 0 auto !important",
+              },
             }}
           />
         ) : (

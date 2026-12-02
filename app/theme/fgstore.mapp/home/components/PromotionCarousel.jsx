@@ -1,81 +1,53 @@
 'use client'
-import React from "react";
+import React, { useState } from "react";
 import { Box, Typography } from "@mui/material";
 import { Swiper, SwiperSlide } from "swiper/react";
-import { Pagination, Navigation, Autoplay } from "swiper/modules";
+import { Autoplay } from "swiper/modules";
 
 import "swiper/css";
-import "swiper/css/pagination";
-import "swiper/css/navigation";
 
 // --- MOCK DATA ---
 const mockPromotions = [
   {
     id: 1,
-    imageUrl:'/banner/2.jpg',
+    imageUrl: '/banner/2.jpg',
     color: "#FFD700", // Gold accent
   },
   {
     id: 2,
-    imageUrl:'/banner/3.jpg',
+    imageUrl: '/banner/3.jpg',
     color: "#3F88C5", // Blue accent
   },
   {
     id: 3,
-    imageUrl:'/banner/4.jpg',
+    imageUrl: '/banner/4.jpg',
     color: "#B03A2E", // Red accent
   },
   {
     id: 4,
-    imageUrl:'/banner/5.jpg',
+    imageUrl: '/banner/5.jpg',
     color: "#B03A2E", // Red accent
   },
 ];
 
 const PromotionCarousel = () => {
-  const swiperStyles = {
-    '& .swiper-pagination': { bottom: '4px !important' },
-    '& .swiper-pagination-bullet': {
-      bgcolor: 'rgba(255,255,255,0.4)',
-      opacity: 1,
-      width: 6,
-      height: 6,
-      transition: 'all 0.3s ease',
-    },
-    '& .swiper-pagination-bullet-active': {
-      bgcolor: 'white',
-      width: '24px',
-      borderRadius: '8px'
-    }
-  };
+  const [activeIndex, setActiveIndex] = useState(0);
+  const currentSlide = activeIndex + 1;
+  const progress = (currentSlide / mockPromotions.length) * 100;
 
   return (
-    <Box sx={{ width: "100%", maxWidth: "100%", pt: 0, px: 0 }}>
-      <Box sx={swiperStyles}>
+    <Box sx={{ position: "relative", width: "100%", maxWidth: "100%", pt: 0, px: 0 }}>
+      <Box>
         <Swiper
-          modules={[Pagination, Autoplay, Navigation]}
-          slidesPerView={1} // Shows 1.2 slides (a peek of the next one)
-          centeredSlides={true} // Centers the current slide
-          spaceBetween={16} // Gap between slides
+          modules={[Autoplay]}
+          slidesPerView={1}
+          spaceBetween={0}
           loop={true}
           autoplay={{
             delay: 4000,
             disableOnInteraction: false,
           }}
-          pagination={{
-            clickable: true,
-          }}
-          breakpoints={{
-            600: {
-              slidesPerView: 1,
-              spaceBetween: 24,
-            },
-            1024: {
-              // Desktop
-              slidesPerView: 2.5,
-              spaceBetween: 32,
-            },
-          }}
+          onSlideChange={(swiper) => setActiveIndex(swiper.realIndex)}
         >
           {mockPromotions.map((promo) => (
             <SwiperSlide key={promo.id}>
@@ -83,6 +55,33 @@ const PromotionCarousel = () => {
             </SwiperSlide>
           ))}
         </Swiper>
+      </Box>
+      <Box sx={{ position: "absolute", bottom: 12, right: 12, zIndex: 2, pointerEvents: "none" }}>
+        <Box
+          role="progressbar"
+          aria-label="Promotion slides"
+          aria-valuemin={0}
+          aria-valuemax={mockPromotions.length}
+          aria-valuenow={currentSlide}
+          aria-valuetext={`Slide ${currentSlide} of ${mockPromotions.length}`}
+          sx={{ width: 24, height: 24 }}
+        >
+          <Box component="svg" viewBox="0 0 56 56" aria-hidden="true" sx={{ display: "block", width: "100%", height: "100%" }}>
+            <circle cx="28" cy="28" r="24" fill="none" stroke="#eee7dd" strokeWidth="4" />
+            <Box
+              component="circle"
+              cx="28" cy="28" r="24" fill="none"
+              stroke="#f24bf89a" strokeWidth="8" strokeLinecap="round"
+              pathLength="100" strokeDasharray="100"
+              strokeDashoffset={100 - progress}
+              transform="rotate(-90 28 28)"
+              sx={{
+                transition: "stroke-dashoffset .4s ease",
+                "@media (prefers-reduced-motion: reduce)": { transition: "none" },
+              }}
+            />
+          </Box>
+        </Box>
       </Box>
     </Box>
   );
@@ -95,14 +94,10 @@ const SlideContent = ({ promo }) => (
       backgroundImage: `url(${promo.imageUrl})`,
       backgroundSize: "cover",
       backgroundPosition: "center",
-      height: { xs: "200px", sm: "250px", md: "300px" }, // Responsive height
-      borderRadius: 1,
-      // borderRadius: 4,
+      height: { xs: "280px", sm: "340px", md: "400px" },
       position: "relative",
       overflow: "hidden",
       cursor: "pointer",
-      boxShadow: "0 8px 16px rgba(0,0,0,0.1)", // Subtle shadow
-      mx:1
     }}
   >
     {/* TEXT OVERLAY */}

@@ -2200,18 +2200,18 @@ export function useProductDetail({ storeinit, searchParams, params }) {
   };
 
   const ProdCardImageFunc = async () => {
-    const storeInit = storeinit || storeInit;
+    const mediaStoreInit = storeinit || storeInit;
     const pd = (singleProd1 && Object.keys(singleProd1).length > 0) ? singleProd1 : singleProd;
     const imageVideoDetail = pd?.ImageVideoDetail;
 
-    if (!imageVideoDetail) return;
-
     let parsedData = [];
-    try {
-      parsedData = imageVideoDetail === "0" ? [] : (typeof imageVideoDetail === "string" ? JSON.parse(imageVideoDetail) : imageVideoDetail);
-    } catch (err) {
-      console.error("Invalid JSON in ImageVideoDetail:", err);
-      return;
+    if (imageVideoDetail && imageVideoDetail !== "0") {
+      try {
+        const data = typeof imageVideoDetail === "string" ? JSON.parse(imageVideoDetail) : imageVideoDetail;
+        if (Array.isArray(data)) parsedData = data;
+      } catch (err) {
+        console.error("Invalid JSON in ImageVideoDetail:", err);
+      }
     }
 
     const normalImages = parsedData.filter(item => Number(item?.TI) === 1);
@@ -2236,7 +2236,7 @@ export function useProductDetail({ storeinit, searchParams, params }) {
     if (matchedColorImgs.length > 0) {
       matchedColorImgs.forEach(item => {
         pdImgList.push({
-          imageUrl: `${storeInit?.CDNDesignImageFol}${pd.designno}~${item.Nm}~${item.CN}.${item.Ex || "webp"}`,
+          imageUrl: `${mediaStoreInit?.CDNDesignImageFol}${pd.designno}~${item.Nm}~${item.CN}.${item.Ex || "webp"}`,
           extension: item.Ex || "webp",
           cn: item.CN
         });
@@ -2244,7 +2244,7 @@ export function useProductDetail({ storeinit, searchParams, params }) {
     } else if (normalImages.length > 0) {
       normalImages.forEach(item => {
         pdImgList.push({
-          imageUrl: `${storeInit?.CDNDesignImageFol}${pd.designno}~${item.Nm}.${item.Ex || "webp"}`,
+          imageUrl: `${mediaStoreInit?.CDNDesignImageFol}${pd.designno}~${item.Nm}.${item.Ex || "webp"}`,
           extension: item.Ex || "webp",
           cn: ""
         });
@@ -2264,8 +2264,8 @@ export function useProductDetail({ storeinit, searchParams, params }) {
 
       const thumbImagePath = pdImgList.map(item => ({
         thumbImageUrl: item.cn
-          ? `${storeInit?.CDNDesignImageFolThumb}${pd.designno}~${item.imageUrl.split("~")[1]}~${item.cn}.jpg`
-          : `${storeInit?.CDNDesignImageFolThumb}${pd.designno}~${item.imageUrl.split("~")[1]?.split(".")[0]}.jpg`,
+          ? `${mediaStoreInit?.CDNDesignImageFolThumb}${pd.designno}~${item.imageUrl.split("~")[1]}~${item.cn}.jpg`
+          : `${mediaStoreInit?.CDNDesignImageFolThumb}${pd.designno}~${item.imageUrl.split("~")[1]?.split(".")[0]}.jpg`,
         originalImageExtension: item.extension
       }));
       setPdThumbImg(thumbImagePath);
@@ -2275,7 +2275,7 @@ export function useProductDetail({ storeinit, searchParams, params }) {
     }
 
     const buildVideoURL = (video, isColor = false) => {
-      const base = storeInit?.CDNVPath;
+      const base = mediaStoreInit?.CDNVPath;
       return isColor
         ? `${base}${pd.designno}~${video.Nm}~${video.CN}.${video.Ex}`
         : `${base}${pd.designno}~${video.Nm}.${video.Ex}`;

@@ -1,4 +1,4 @@
-import { ensureDynamicDesignTable, ensureDesignTableColumns, sanitizeSqlIdentifier } from "../schema/dynamicDesigns.js";
+import { ensureDynamicDesignTable, ensureDesignTableColumns, sanitizeSqlIdentifier, PRICE_BREAKUP_SQL, extractPriceBreakup } from "../schema/dynamicDesigns.js";
 
 /**
  * Batch inserts or updates design records into SQLite.
@@ -129,6 +129,7 @@ export function batchInsertDesigns(db, rawPayload = [], menuIdentifier = "GLOBAL
             product_type,
             style,
             make_type,
+            ${PRICE_BREAKUP_SQL.cols},
             updated_at
         ) VALUES (
             @id,
@@ -207,6 +208,7 @@ export function batchInsertDesigns(db, rawPayload = [], menuIdentifier = "GLOBAL
             @product_type,
             @style,
             @make_type,
+            ${PRICE_BREAKUP_SQL.params},
             CURRENT_TIMESTAMP
         )
         ON CONFLICT(ArticleNo) DO UPDATE SET
@@ -285,6 +287,7 @@ export function batchInsertDesigns(db, rawPayload = [], menuIdentifier = "GLOBAL
             product_type = COALESCE(excluded.product_type, "${targetTable}".product_type),
             style = COALESCE(excluded.style, "${targetTable}".style),
             make_type = COALESCE(excluded.make_type, "${targetTable}".make_type),
+            ${PRICE_BREAKUP_SQL.update},
             updated_at = CURRENT_TIMESTAMP
     `);
 
@@ -399,6 +402,7 @@ export function batchInsertDesigns(db, rawPayload = [], menuIdentifier = "GLOBAL
                 product_type: getVal(row, "product_type", "ProductType", "producttype") ?? null,
                 style: getVal(row, "style", "Style") ?? null,
                 make_type: getVal(row, "make_type", "MakeType", "maketype") ?? null,
+                ...extractPriceBreakup(row),
             });
         }
     });

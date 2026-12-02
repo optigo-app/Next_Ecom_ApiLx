@@ -6,7 +6,7 @@ import {
   getCompanyInfoData,
   getMyAccountFlags,
   getStoreInit,
-  GetUserLoginCookie,
+  GetInitialAuthState,
   GetVistitorId,
 } from "./(core)/utils/GlobalFunctions/GlobalFunctions";
 import { getActiveTheme } from "./(core)/lib/getActiveTheme";
@@ -64,7 +64,7 @@ export default async function RootLayout({ children }) {
   const storeInit = await getStoreInit();
   const myAccountFlags = await getMyAccountFlags();
   const VistitorId = await GetVistitorId();
-  const UserLoginCookie = await GetUserLoginCookie();
+  const initialAuth = await GetInitialAuthState();
 
   const { siteName, siteUrl } = await getSiteDetails(storeInit);
 
@@ -95,7 +95,8 @@ export default async function RootLayout({ children }) {
           >
             <StoreProvider
               storeInit={storeInit}
-              initialIsLoggedIn={Boolean(UserLoginCookie)}
+              initialIsLoggedIn={initialAuth.isLoggedIn}
+              initialLoginUserDetail={initialAuth.loginUserDetail}
             >
               <BroadcasterProvider>
                 <AuthProvider theme={themeData?.page} storeInit={storeInit}>

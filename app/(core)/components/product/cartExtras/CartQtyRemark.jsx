@@ -28,6 +28,8 @@ export default function CartQtyRemark({
   remark = "",
   onRemarkChange,
   isSaving = false,
+  maxQty = 1000,
+  fullWidth = true,
 }) {
   const [draft, setDraft] = useState(remark ?? "");
   const draftRef = useRef(draft);
@@ -81,6 +83,8 @@ export default function CartQtyRemark({
         <QuantityStepper
           variant="square"
           value={quantity}
+          max={maxQty}
+          sx={fullWidth ? { width: "100%" } : undefined}
           commitOnType
           onChange={(next) => onQuantityChange?.(next, isInCart)}
         />

@@ -1,3 +1,4 @@
+import { getStoreInit } from "../../../../db/procedures/getStoreInit.js";
 
 import { toDomainName } from "../domainName.js";
 import { getTenantDb } from "../../../../db/tenantManager.js";
@@ -255,9 +256,9 @@ export async function syncDynamicPolicyArticles({ domain, Config, ALC, storeInit
       try {
         const { getDomainInfo } = await import("../getDomainInfo.js");
         const domainInfo = await getDomainInfo().catch(() => ({}));
-        targetDomain = domainInfo?.hostname || "default";
+        targetDomain = domainInfo?.hostname || "";
       } catch (_) {
-        targetDomain = "default";
+        targetDomain = "";
       }
     }
     targetDomain = String(targetDomain).trim().split(":")[0];
@@ -270,7 +271,7 @@ export async function syncDynamicPolicyArticles({ domain, Config, ALC, storeInit
     let storeInit = inputStoreInit;
     if (!storeInit || !storeInit.token || !storeInit.YearCode) {
       try {
-        storeInit = db.prepare("SELECT * FROM storeinit LIMIT 1").get();
+        storeInit = getStoreInit(db, { domain: targetDomain })?.Data?.rd?.[0];
       } catch (_) { }
     }
 
@@ -884,7 +885,7 @@ export async function syncDynamicPolicyArticles({ domain, Config, ALC, storeInit
     });
     return {
       success: false,
-      domain: domain || "default",
+      domain: domain || "",
       syncedTables: [],
       totalConfigsProcessed: 0,
       error: error.message,

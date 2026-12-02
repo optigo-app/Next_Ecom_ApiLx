@@ -35,7 +35,7 @@ export async function POST(req) {
     let targetDomain = extractDomain(req, body);
     if (!targetDomain) {
       const domainInfo = await getDomainInfo().catch(() => ({}));
-      targetDomain = domainInfo?.hostname || "default";
+      targetDomain = domainInfo?.hostname || "";
     }
     targetDomain = String(targetDomain).trim().split(":")[0];
 
@@ -199,7 +199,7 @@ export async function GET(req) {
     let targetDomain = extractDomain(req);
     if (!targetDomain) {
       const domainInfo = await getDomainInfo().catch(() => ({}));
-      targetDomain = domainInfo?.hostname || "default";
+      targetDomain = domainInfo?.hostname || "";
     }
     targetDomain = String(targetDomain).trim().split(":")[0];
 

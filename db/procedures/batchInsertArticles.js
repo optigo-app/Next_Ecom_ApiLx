@@ -1,5 +1,5 @@
 import { ensureDynamicArticleTable } from "../schema/dynamicArticles.js";
-import { sanitizeSqlIdentifier } from "../schema/dynamicDesigns.js";
+import { sanitizeSqlIdentifier, PRICE_BREAKUP_SQL, extractPriceBreakup } from "../schema/dynamicDesigns.js";
 
 /**
  * Batch inserts or updates article records into a dynamic article table in SQLite.
@@ -100,6 +100,7 @@ export function batchInsertArticles(db, rawPayload = [], options = {}, tableName
       InStock,
       StockBarcode,
       IsDesignBaseWeb,
+      ${PRICE_BREAKUP_SQL.cols},
       updated_at
     ) VALUES (
       @autocode,
@@ -158,6 +159,7 @@ export function batchInsertArticles(db, rawPayload = [], options = {}, tableName
       @InStock,
       @StockBarcode,
       @IsDesignBaseWeb,
+      ${PRICE_BREAKUP_SQL.params},
       CURRENT_TIMESTAMP
     )
     ON CONFLICT(ArticleNo) DO UPDATE SET
@@ -216,6 +218,7 @@ export function batchInsertArticles(db, rawPayload = [], options = {}, tableName
       InStock = excluded.InStock,
       StockBarcode = excluded.StockBarcode,
       IsDesignBaseWeb = excluded.IsDesignBaseWeb,
+      ${PRICE_BREAKUP_SQL.update},
       updated_at = CURRENT_TIMESTAMP
   `);
 
@@ -282,6 +285,7 @@ export function batchInsertArticles(db, rawPayload = [], options = {}, tableName
         InStock: art.InStock != null ? Number(art.InStock) : 0,
         StockBarcode: art.StockBarcode != null ? String(art.StockBarcode) : "",
         IsDesignBaseWeb: Number(art.IsDesignBaseWeb ?? art.isDesignBaseWeb ?? 0) === 1 ? 1 : 0,
+        ...extractPriceBreakup(art),
       });
     }
   });

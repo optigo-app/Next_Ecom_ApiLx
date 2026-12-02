@@ -6,6 +6,10 @@
  * @returns {Array<object>} - Array matching the GETFILTERLIST 'rd' response structure
  */
 export function getMenuFilters(db, menuIdentifier = "default") {
+    if (!db.prepare("SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = ?").get("menu_filters")) {
+        return [];
+    }
+
     const cleanMenu = String(menuIdentifier || "default").trim();
 
     const sql = `

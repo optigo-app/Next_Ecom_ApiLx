@@ -1,7 +1,7 @@
 import { getSession } from "../../FetchSessionData";
 import { CommonAPI } from "../CommonAPI/CommonAPI";
 
-export const SaveWebsiteAnalytics = async (finalID) => {
+export const SaveWebsiteAnalytics = async (visitorId, autocode, designno) => {
   let response;
   try {
     const storeInit = (typeof window !== 'undefined' && window.__STORE_INIT__) ? window.__STORE_INIT__ : getSession('storeInit');
@@ -9,12 +9,19 @@ export const SaveWebsiteAnalytics = async (finalID) => {
     const email = getSession("registerEmail") ?? "";
     const islogin = getSession("LoginUser");
     const loginUserDetail = getSession("loginUserDetail");
-    let packageId = (storeInit?.IsB2BWebsite == 0 && islogin == false) || islogin == null ? storeInit?.PackageId : loginUserDetail?.PackageId ?? 0;
+    const customerId = islogin
+      ? loginUserDetail?.id
+      : Number(storeInit?.IsB2BWebsite) === 0 ? visitorId : storeInit?.Customerid;
 
     const body = {
-      con: `{\"id\":\"\",\"mode\":\"SaveWebsiteAnalytics\",\"appuserid\":\"${email}\"}`,
+      con: JSON.stringify({ id: "", mode: "SaveWebsiteAnalytics", appuserid: email }),
       f: "onload (GETMENU SETUP)",
-      p: `{\"FrontEnd_RegNo\":\"${storeInit?.FrontEnd_RegNo}\",\"autocode\":\"${finalID}\",\"designno\":\"${packageId}\",\"Customerid\":${storeInit?.Customerid}}`,
+      p: JSON.stringify({
+        FrontEnd_RegNo: String(storeInit?.FrontEnd_RegNo ?? 0),
+        autocode: String(autocode ?? ""),
+        designno: String(designno ?? ""),
+        Customerid: customerId ?? 0,
+      }),
     };
     response = await CommonAPI(body);
   } catch (error) {

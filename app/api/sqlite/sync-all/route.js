@@ -1,5 +1,7 @@
 import { NextResponse } from "next/server";
-import { getStoreInit } from "@/app/(core)/utils/GlobalFunctions/GlobalFunctions";
+import { getTenantDb } from "@/db/tenantManager";
+import { getStoreInit } from "@/db/procedures/getStoreInit";
+import { extractDomain } from "../commonController";
 import { syncAllCatalogProducts } from "@/app/(core)/utils/sqlite/syncAllProducts";
 import { syncMenusAndPackages } from "@/app/(core)/utils/sqlite/syncMenusAndPackages";
 import { getDomainInfo } from "@/app/(core)/utils/getDomainInfo";
@@ -16,8 +18,11 @@ export async function POST(request) {
 
     const { searchParams } = new URL(request.url);
     const domainInfo = await getDomainInfo().catch(() => ({}));
-    const storeInit = await getStoreInit().catch(() => ({}));
-    const targetDomain = body?.domain || searchParams.get("domain") || storeInit?.domain || domainInfo?.hostname || "default";
+    const targetDomain = extractDomain(request, body) || domainInfo?.hostname || "";
+    const storeInit = getStoreInit(getTenantDb(targetDomain), { domain: targetDomain })?.Data?.rd?.[0];
+    if (!storeInit) {
+      return NextResponse.json({ success: false, error: "StoreInit not found for this domain." }, { status: 404 });
+    }
     const force = body?.force === true || searchParams.get("force") === "true";
 
     logger.logApiRequest(request, { domain: targetDomain, category: "API_SYNC_ALL", body });

@@ -1,4 +1,4 @@
-import { sanitizeSqlIdentifier } from "./dynamicDesigns.js";
+import { sanitizeSqlIdentifier, PRICE_BREAKUP_COLUMNS } from "./dynamicDesigns.js";
 
 /**
  * Standard prefixes for dynamic article and material detail tables:
@@ -62,6 +62,17 @@ function ensureArticleIdColumn(db, tableName) {
   }
   if (!columns.has("isdesignbaseweb")) {
     db.exec(`ALTER TABLE "${cleanTable}" ADD COLUMN IsDesignBaseWeb INTEGER DEFAULT 0`);
+  }
+}
+
+function ensureArticlePriceColumns(db, tableName) {
+  const cleanTable = sanitizeSqlIdentifier(tableName, "");
+  if (!cleanTable) throw new Error("Invalid article table name");
+  const columns = new Set(db.prepare(`PRAGMA table_info("${cleanTable}")`).all().map((column) => column.name.toLowerCase()));
+  for (const column of PRICE_BREAKUP_COLUMNS) {
+    if (!columns.has(column.name.toLowerCase())) {
+      db.exec(`ALTER TABLE "${cleanTable}" ADD COLUMN "${column.name}" ${column.type}`);
+    }
   }
 }
 
@@ -179,6 +190,7 @@ export function ensureDynamicArticleTable(db, tableName) {
   // Older tenant databases may have article tables created before ArticleId
   // was part of the schema. Add it before creating indexes that use it.
   ensureArticleIdColumn(db, cleanTable);
+  ensureArticlePriceColumns(db, cleanTable);
   db.exec(indexSql);
 }
 
@@ -276,15 +288,14 @@ export function ensureDynamicArticleMaterialTable(db, tableName) {
  * @param {object} [options={}]
  * @returns {string}
  */
-export function resolveArticleTableName(db, options = {}) {
+export function resolveArticleTableName(db, options = {}, { forWrite = false } = {}) {
+  if (!db) return null;
+  const existingTable = db.prepare("SELECT name FROM sqlite_master WHERE type='table' AND name = ? COLLATE NOCASE");
   // 1. Explicit table name provided
   const rawSpecified = options.tableName || options.table;
   if (rawSpecified) {
     const specified = sanitizeSqlIdentifier(rawSpecified, "");
-    if (specified) {
-      ensureDynamicArticleTable(db, specified);
-      return specified;
-    }
+    return forWrite ? (specified || null) : (existingTable.get(specified)?.name ?? null);
   }
 
   // 2. Policy configuration explicitly passed in options
@@ -310,15 +321,14 @@ export function resolveArticleTableName(db, options = {}) {
       ensureArticleIdColumn(db, existingOld.name);
       return candidateOld;
     }
-    ensureDynamicArticleTable(db, candidateNew);
-    return candidateNew;
+    return forWrite ? candidateNew : null;
   }
 
   // 3. Check storeinit in DB for default policy table
   let storeInitCandidate = null;
   try {
     const sInit = db.prepare("SELECT * FROM storeinit LIMIT 1").get();
-    if (sInit) {
+    if (String(sInit?.pricemanagement_laboursetid ?? "").trim() && String(sInit?.diamondpricelistname ?? "").trim()) {
       storeInitCandidate = getDynamicArticleTableName(sInit, ARTICLE_INFO_PREFIX);
       const exists = db
         .prepare("SELECT name FROM sqlite_master WHERE type='table' AND name = ? COLLATE NOCASE")
@@ -329,6 +339,8 @@ export function resolveArticleTableName(db, options = {}) {
       }
     }
   } catch (_) {}
+
+  if (forWrite) return storeInitCandidate;
 
   // 4. Check for any existing modern dynamic article table in sqlite_master
   try {
@@ -352,10 +364,7 @@ export function resolveArticleTableName(db, options = {}) {
     }
   } catch (_) {}
 
-  // 5. Fallback
-  const fallback = storeInitCandidate || getDynamicArticleTableName({}, ARTICLE_INFO_PREFIX);
-  ensureDynamicArticleTable(db, fallback);
-  return fallback;
+  return null;
 }
 
 /**
@@ -366,13 +375,14 @@ export function resolveArticleTableName(db, options = {}) {
  * @param {string} [infoTableName]
  * @returns {string}
  */
-export function resolveArticleMaterialTableName(db, options = {}, infoTableName = "") {
+export function resolveArticleMaterialTableName(db, options = {}, infoTableName = "", { forWrite = false } = {}) {
+  if (!db) return null;
+  const resolve = (name) => forWrite ? name : db.prepare("SELECT name FROM sqlite_master WHERE type='table' AND name = ? COLLATE NOCASE").get(name)?.name ?? null;
   // If explicitly provided
   if (options.materialTableName || options.matTable) {
     const specified = sanitizeSqlIdentifier(options.materialTableName || options.matTable, "");
     if (specified) {
-      ensureDynamicArticleMaterialTable(db, specified);
-      return specified;
+      return resolve(specified);
     }
   }
 
@@ -380,20 +390,15 @@ export function resolveArticleMaterialTableName(db, options = {}, infoTableName 
   if (infoTableName) {
     if (infoTableName.startsWith(ARTICLE_INFO_PREFIX)) {
       const matName = infoTableName.replace(ARTICLE_INFO_PREFIX, ARTICLE_MATERIAL_PREFIX);
-      ensureDynamicArticleMaterialTable(db, matName);
-      return matName;
+      return resolve(matName);
     }
     if (infoTableName.startsWith("article_DesignInfo_Web_")) {
       const matName = infoTableName.replace("article_DesignInfo_Web_", ARTICLE_MATERIAL_PREFIX);
-      ensureDynamicArticleMaterialTable(db, matName);
-      return matName;
+      return resolve(matName);
     }
   }
 
-  // Compute from options or storeinit
-  const matName = getDynamicArticleMaterialTableName(options, ARTICLE_MATERIAL_PREFIX);
-  ensureDynamicArticleMaterialTable(db, matName);
-  return matName;
+  return null;
 }
 
 export default {
