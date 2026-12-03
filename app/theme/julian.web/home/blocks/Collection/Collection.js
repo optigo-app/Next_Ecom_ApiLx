@@ -27,12 +27,12 @@ export default function LuxuryAngledGrid() {
   const [CollectionList, setCollectionList] = useState([]);
   const [loading, setLoading] = useState(true);
   const syncProductList = useSyncStore((state) => state.syncProductList);
-  
+
   const { push } = useNextRouterLikeRR();
   const Router = useNextRouterLikeRR().push;
   const navigate = url => Router(url);
 
- 
+
   const Fetchcolection = async () => {
     const cacheKey = `julian_home_collection_${finalId}`;
 
@@ -112,9 +112,9 @@ export default function LuxuryAngledGrid() {
 
   const handelMenu = (param, param1, param2, event, isFilterKey2Ignore) => {
     if (
-      event?.ctrlKey || 
-      event?.shiftKey || 
-      event?.metaKey || 
+      event?.ctrlKey ||
+      event?.shiftKey ||
+      event?.metaKey ||
       (event?.button && event?.button === 1)
     ) {
       return;
@@ -133,7 +133,7 @@ export default function LuxuryAngledGrid() {
 
       const queryParameters1 = [finalData?.FilterKey && `${finalData.FilterVal}`, finalData?.FilterKey1 && `${finalData.FilterVal1}`, finalData?.FilterKey2 && `${finalData.FilterVal2}`].filter(Boolean).join("/");
       const queryParameters = [finalData?.FilterKey && `${finalData.FilterVal}`, finalData?.FilterKey1 && `${finalData.FilterVal1}`, finalData?.FilterKey2 && `${finalData.FilterVal2}`].join(",");
-      
+
       const otherparamUrl = Object.entries({
         b: finalData?.FilterKey,
         g: finalData?.FilterKey1,
@@ -143,7 +143,7 @@ export default function LuxuryAngledGrid() {
         .map(([key, value]) => value)
         .filter(Boolean)
         .join(",");
-        
+
       let menuEncoded = `${queryParameters}/${otherparamUrl}`;
       const url = `/p/${finalData?.menuname}/${queryParameters1}/?M=${btoa(menuEncoded)}`;
       navigate(url);
@@ -163,8 +163,6 @@ export default function LuxuryAngledGrid() {
     // Middle elements
     return 'polygon(7% 0%, 100% 0%, 92% 100%, 0% 100%)';
   };
-
-console.log("TCL: LuxuryAngledGrid -> sortedCollection",sortedCollection )
   if (loading) {
     return <CollectionSkeleton />;
   }
@@ -290,7 +288,7 @@ console.log("TCL: LuxuryAngledGrid -> sortedCollection",sortedCollection )
   return (
     <Container maxWidth="xl" sx={{ py: 8 }}>
 
-      
+
       <Swiper
         spaceBetween={8}
         slidesPerView={1}

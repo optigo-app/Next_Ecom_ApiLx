@@ -58,10 +58,6 @@ export default function PaymentComponent({ bgcolor, textColor, top, storeinit })
     const { format: formatCurrency, code: currencyCode } = useCurrency();
 
     const { IsPriceShow } = storeinit;
-
-
-    console.log("TCL: PaymentComponent ->selectedAddrData ", selectedAddrData)
-
     return (
         <ThemeProvider theme={theme}>
             <Box sx={{ bgcolor: 'background.default', minHeight: '100vh', py: 6, marginTop: top ?? "" }}>

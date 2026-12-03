@@ -3,7 +3,7 @@
 import { isPriceHidden } from "@/app/(core)/utils/storeFlags";
 import React, { useEffect, useRef, useState } from 'react'
 import './TrendingView1.scss';
- 
+
 import { formatRedirectTitleLine, formatter, formatTitleLine, storImagePath } from "@/app/(core)/utils/Glob_Functions/GlobalFunction";
 import { Get_Tren_BestS_NewAr_DesigSet_Album } from "@/app/(core)/utils/API/Home/Get_Tren_BestS_NewAr_DesigSet_Album/Get_Tren_BestS_NewAr_DesigSet_Album";
 import { useNextRouterLikeRR } from "@/app/(core)/hooks/useLocationRd";
@@ -14,7 +14,7 @@ import Cookies from 'js-cookie';
 
 
 
-const TrendingView1 = ({ data ,storeData}) => {
+const TrendingView1 = ({ data, storeData }) => {
     const trendingRef = useRef(null);
     const [trandingViewData, setTrandingViewData] = useState([]);
     const [imageUrl, setImageUrl] = useState();
@@ -22,9 +22,9 @@ const TrendingView1 = ({ data ,storeData}) => {
     const [ring1ImageChangeOdd, setRing1ImageChangeOdd] = useState(false);
     const [ring3ImageChange, setRing3ImageChange] = useState(false);
     const [ring4ImageChange, setRing4ImageChange] = useState(false);
- 
-        const { push } = useNextRouterLikeRR();
-          const navigation = push;
+
+    const { push } = useNextRouterLikeRR();
+    const navigation = push;
     const [storeInit, setStoreInit] = useState({});
     const productRefs = useRef({});
 
@@ -32,7 +32,7 @@ const TrendingView1 = ({ data ,storeData}) => {
     const [evenNumberObjects, setEvenNumberObjects] = useState([]);
     const { islogin, loginUserDetail } = useStore();
     const [hoveredItem, setHoveredItem] = useState(null);
-   
+
     const isOdd = (num) => num % 2 !== 0;
 
     const settings = {
@@ -42,39 +42,37 @@ const TrendingView1 = ({ data ,storeData}) => {
         slidesToShow: 1,
         slidesToScroll: 1,
         arrows: false,
- 
+
     };
 
-  
 
-   useEffect(() => {
-          setImageUrl(storeInit?.CDNDesignImageFolThumb);
-          const { IsB2BWebsite } = storeInit;
-          const visiterID = Cookies.get('visiterId');
-          let finalID;
-          if (IsB2BWebsite == 0) {
-              finalID = islogin === false ? visiterID : (loginUserDetail?.id || '0');
-          } else {
-              finalID = loginUserDetail?.id || '0';
-          }
-  
-  
-          Get_Tren_BestS_NewAr_DesigSet_Album(storeInit, "GETTrending", finalID).then((response) => {
-              if (response?.Data?.rd) {
-                
-                console.log("TCL: tranding data ", response?.Data?.rd)
-                  setTrandingViewData(response?.Data?.rd);
-  
-                  const oddNumbers = response.Data.rd.filter(obj => isOdd(obj.SrNo));
-                  const evenNumbers = response.Data.rd.filter(obj => !isOdd(obj.SrNo));
-  
-                  // Setting states with the separated objects
-                  setOddNumberObjects(oddNumbers);
-                  setEvenNumberObjects(evenNumbers);
-              }
-          }).catch((err) => console.log(err))
-      }, [])
-  
+
+    useEffect(() => {
+        setImageUrl(storeInit?.CDNDesignImageFolThumb);
+        const { IsB2BWebsite } = storeInit;
+        const visiterID = Cookies.get('visiterId');
+        let finalID;
+        if (IsB2BWebsite == 0) {
+            finalID = islogin === false ? visiterID : (loginUserDetail?.id || '0');
+        } else {
+            finalID = loginUserDetail?.id || '0';
+        }
+
+
+        Get_Tren_BestS_NewAr_DesigSet_Album(storeInit, "GETTrending", finalID).then((response) => {
+            if (response?.Data?.rd) {
+                setTrandingViewData(response?.Data?.rd);
+
+                const oddNumbers = response.Data.rd.filter(obj => isOdd(obj.SrNo));
+                const evenNumbers = response.Data.rd.filter(obj => !isOdd(obj.SrNo));
+
+                // Setting states with the separated objects
+                setOddNumberObjects(oddNumbers);
+                setEvenNumberObjects(evenNumbers);
+            }
+        }).catch((err) => console.log(err))
+    }, [])
+
     const ProdCardImageFunc = (pd) => {
         let finalprodListimg;
         if (pd?.ImageCount > 0) {
@@ -165,7 +163,7 @@ const TrendingView1 = ({ data ,storeData}) => {
                     </div>
                     <div className="smr_trendingProduct-grid">
                         <div className='smr_leftSideBestTR'>
-                          
+
                             <img src={data?.image?.[0]} alt="modalimages"
                                 onContextMenu={(e) => e.preventDefault()}
                                 draggable={true}
@@ -200,7 +198,7 @@ const TrendingView1 = ({ data ,storeData}) => {
                                     </div>
                                     <div className="trending_ifno_web_product_info">
                                         <h3>{formatTitleLine(data?.TitleLine) && data?.TitleLine}</h3>
-                                        
+
                                         {!isPriceHidden(storeInit) && <p>
                                             <span
                                                 className="smr_currencyFont"
@@ -215,7 +213,7 @@ const TrendingView1 = ({ data ,storeData}) => {
 
                                     <div className="trending_ifno_mobile_product_info">
                                         <h3>{data?.designno}</h3>
-                                         
+
                                         {!isPriceHidden(storeInit) && <p>
                                             <span
                                                 className="smr_currencyFont"

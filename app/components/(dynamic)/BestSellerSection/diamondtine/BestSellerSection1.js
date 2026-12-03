@@ -10,16 +10,16 @@ import { useStore } from "@/app/(core)/contexts/StoreProvider";
 import { useRouter } from 'next/navigation';
 import Pako from 'pako';
 import Cookies from 'js-cookie';
- 
+
 import GoogleAnalytics from 'react-ga4';
 
 const BestSellerSection1 = ({ data, storeData }) => {
-  
+
     const bestSallerRef = useRef(null);
     const [imageUrl, setImageUrl] = useState();
     const [bestSellerData, setBestSellerData] = useState('')
     const [storeInit, setStoreInit] = useState({});
- 
+
     const router = useRouter();
     const { islogin, loginUserDetail } = useStore();
     const [hoveredItem, setHoveredItem] = useState(null);
@@ -38,47 +38,45 @@ const BestSellerSection1 = ({ data, storeData }) => {
     };
 
     useEffect(() => {
-       const storeInit = JSON.parse(sessionStorage.getItem("storeInit"));
-       const { IsB2BWebsite } = storeInit;
-       const visiterID = Cookies.get("visiterId");
-       let finalID;
-       if (IsB2BWebsite == 0) {
-         finalID = islogin === false ? visiterID : loginUserDetail?.id || "0";
-       } else {
-         finalID = loginUserDetail?.id || "0";
-       }
-   
-       let storeinit = JSON.parse(sessionStorage.getItem("storeInit"));
-       setStoreInit(storeinit);
-   
-       let data = JSON.parse(sessionStorage.getItem("storeInit"));
-     
-       setImageUrl(data?.DesignImageFolThumb);
-   
-       Get_Tren_BestS_NewAr_DesigSet_Album(storeData, "GETBestSeller", finalID)
-         .then((response) => {
-           if (response?.Data?.rd) {
-            
-            console.log("TCL: response?.Data?.rd", response?.Data)
-             setBestSellerData(response?.Data?.rd);
-           }
-         })
-         .catch((err) => console.log(err));
-     }, []);
-   
-     const compressAndEncode = (inputString) => {
-       try {
-         const uint8Array = new TextEncoder().encode(inputString);
-         const compressed = Pako.deflate(uint8Array, { to: "string" });
-         return btoa(String.fromCharCode.apply(null, compressed));
-       } catch (error) {
-         console.error("Error compressing and encoding:", error);
-         return null;
-       }
-     };
-   
+        const storeInit = JSON.parse(sessionStorage.getItem("storeInit"));
+        const { IsB2BWebsite } = storeInit;
+        const visiterID = Cookies.get("visiterId");
+        let finalID;
+        if (IsB2BWebsite == 0) {
+            finalID = islogin === false ? visiterID : loginUserDetail?.id || "0";
+        } else {
+            finalID = loginUserDetail?.id || "0";
+        }
 
- 
+        let storeinit = JSON.parse(sessionStorage.getItem("storeInit"));
+        setStoreInit(storeinit);
+
+        let data = JSON.parse(sessionStorage.getItem("storeInit"));
+
+        setImageUrl(data?.DesignImageFolThumb);
+
+        Get_Tren_BestS_NewAr_DesigSet_Album(storeData, "GETBestSeller", finalID)
+            .then((response) => {
+                if (response?.Data?.rd) {
+                    setBestSellerData(response?.Data?.rd);
+                }
+            })
+            .catch((err) => console.log(err));
+    }, []);
+
+    const compressAndEncode = (inputString) => {
+        try {
+            const uint8Array = new TextEncoder().encode(inputString);
+            const compressed = Pako.deflate(uint8Array, { to: "string" });
+            return btoa(String.fromCharCode.apply(null, compressed));
+        } catch (error) {
+            console.error("Error compressing and encoding:", error);
+            return null;
+        }
+    };
+
+
+
     const handleNavigation = (designNo, autoCode, titleLine, index) => {
         GoogleAnalytics.event({
             action: "Navigate to Product Detail",
@@ -150,7 +148,7 @@ const BestSellerSection1 = ({ data, storeData }) => {
             {bestSellerData?.length != 0 &&
                 <div className='dt_mainBestSeler1Div' >
                     <div className='smr_bestseler1TitleDiv' >
-                        <span className='smr_bestseler1Title' >Best Seller</span>  
+                        <span className='smr_bestseler1Title' >Best Seller</span>
                     </div>
                     <div className="product-grid">
                         <div className='smr_leftSideBestSeler'>
@@ -177,7 +175,7 @@ const BestSellerSection1 = ({ data, storeData }) => {
                                     </div>
                                     <div className="dt_bestSaller_product_info_Web">
                                         <h3>{formatTitleLine(data?.TitleLine) && data?.TitleLine}</h3>
-                                      
+
                                         {!isPriceHidden(storeInit) && <p>
                                             <span
                                                 className="smr_currencyFont"
@@ -191,7 +189,7 @@ const BestSellerSection1 = ({ data, storeData }) => {
 
                                     <div className="dt_bestSaller_product_info_mobile">
                                         <h3>{data?.designno}</h3>
-                                      
+
                                         <p>
                                             <span
                                                 className="smr_currencyFont"
@@ -206,7 +204,7 @@ const BestSellerSection1 = ({ data, storeData }) => {
                             ))}
                         </div>
                         <div className='smr_rightSideBestSeler'>
-                        
+
                             <img src={data?.image?.[0]} alt="modalimages" />
                             <div className="smr_lookbookImageRightDT">
                                 <p>SHORESIDE COLLECTION</p>
