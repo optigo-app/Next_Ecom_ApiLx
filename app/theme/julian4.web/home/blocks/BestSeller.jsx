@@ -17,17 +17,17 @@ import { Swiper, SwiperSlide } from "swiper/react";
 import { Navigation } from "swiper/modules";
 import "swiper/css";
 import "swiper/css/navigation";
- 
+
 import { useStore } from "@/app/(core)/contexts/StoreProvider";
 import { useNextRouterLikeRR } from "@/app/(core)/hooks/useLocationRd";
-import { formatRedirectTitleLine, formatter,  formatTitleLine, } from "@/app/(core)/utils/Glob_Functions/GlobalFunction";
+import { formatRedirectTitleLine, formatter, formatTitleLine, } from "@/app/(core)/utils/Glob_Functions/GlobalFunction";
 import { Get_Tren_BestS_NewAr_DesigSet_Album } from "@/app/(core)/utils/API/Home/Get_Tren_BestS_NewAr_DesigSet_Album/Get_Tren_BestS_NewAr_DesigSet_Album";
 import Cookies from "js-cookie";
 import Pako from "pako";
 import MaxHeader from "./Header";
 
 
-const imageNotFound="/image-not-found.jpg"
+const imageNotFound = "/image-not-found.jpg"
 const SectionHeader = styled(Box)(({ theme }) => ({
   paddingBlock: theme.spacing(1),
 }));
@@ -46,24 +46,22 @@ const MaxBestSeller = ({ storeInit }) => {
   const swiperRef = useRef(null);
   const [imageUrl, setImageUrl] = useState();
   const [bestSellerData, setBestSellerData] = useState("");
- 
+
   const { finalId, loginUserDetail, islogin } = useStore();
-   const navigation = useNextRouterLikeRR();
- 
- 
+  const navigation = useNextRouterLikeRR();
+
+
   const [validatedData, setValidatedData] = useState([]);
 
   const callAllApi = () => {
-    
- 
-    let data =  storeInit;
+
+
+    let data = storeInit;
     setImageUrl(data?.CDNDesignImageFol);
- 
+
     Get_Tren_BestS_NewAr_DesigSet_Album("GETBestSeller", finalId)
       .then((response) => {
         if (response?.Data?.rd) {
-          
-          console.log("TCL: callAllApi BestSaller ->response?.Data?.rd ", response?.Data?.rd)
           setBestSellerData(response?.Data?.rd);
         }
       })

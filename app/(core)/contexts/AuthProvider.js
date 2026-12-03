@@ -77,7 +77,7 @@ const publicPages = [
   "/blogs/:id",
   "/customer-service",
   "/faq",
-  "/push", 
+  "/push",
   ...restrictedPaths
 ];
 
@@ -188,7 +188,7 @@ export function AuthProvider({ children, storeInit, theme }) {
         removeSession("LoginUser");
         removeSession("loginUserDetail");
         removeSession("token");
-        try { localStorage.removeItem("token"); } catch (_) {}
+        try { localStorage.removeItem("token"); } catch (_) { }
         setislogin(false);
         setLoginUserDetail(null);
       };
@@ -227,7 +227,7 @@ export function AuthProvider({ children, storeInit, theme }) {
             if (mobileToken) {
               setSession("token", mobileToken);
               if (!SESSION_BASED_LOGIN) {
-                try { localStorage.setItem("token", mobileToken); } catch (_) {}
+                try { localStorage.setItem("token", mobileToken); } catch (_) { }
               }
             }
             setSession("LoginUser", true);
@@ -235,7 +235,7 @@ export function AuthProvider({ children, storeInit, theme }) {
             setislogin(true);
             setLoginUserDetail(detail);
             if (detail.Token) {
-              try { Cookies.set("userLoginCookie", detail.Token, AUTH_COOKIE_OPTIONS); } catch (_) {}
+              try { Cookies.set("userLoginCookie", detail.Token, AUTH_COOKIE_OPTIONS); } catch (_) { }
             }
             const current = locationRef.current;
             if (source === "url" && current.token === mobileToken) {
@@ -391,7 +391,6 @@ export function AuthProvider({ children, storeInit, theme }) {
 
           return;
         } else if (!isPublicPage) {
-          console.log(islogin, "islogin 190")
           router.replace("/");
           console.log(hasInitializedAuth, "hasInitializedAuth");
 
@@ -414,11 +413,9 @@ export function AuthProvider({ children, storeInit, theme }) {
         return pathLower === pLower || pathLower.startsWith(pLower + "/");
       })) {
         if (redirectEmailUrl) {
-          console.log(islogin, "islogin 212")
           console.log(hasInitializedAuth, "hasInitializedAuth");
           router.replace(redirectEmailUrl);
         } else {
-          console.log(islogin, "islogin 216")
           console.log(hasInitializedAuth, "hasInitializedAuth");
           router.replace(MOBILE_APP_REDIRECT_PATH);
         }

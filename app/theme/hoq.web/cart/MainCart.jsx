@@ -7,7 +7,6 @@ import CartPage3 from "./CartPage3/Cart";
 import PrintPageCard from './PrintCartPage';
 
 const MainCart = ({ params, searchParams, storeinit, visiterId }) => {
-    console.log("TCL: MainCart -> storeinit", storeinit)
     const [cartComponent, setCartComponent] = useState(null);
 
     useEffect(() => {

@@ -18,7 +18,6 @@ const useCountdown = () => {
     // const storedData = JSON.parse(sessionStorage.getItem('loginUserDetail')) || {};
     const storedData = loginUserDetail || {};
     
-    console.log("TCL: useCountdown -> loginUserDetail", loginUserDetail)
     const timerStatus = storedData?.IsTimeShow
     const entryDate = storedData.adhoc_startdate1;
     const expiryDate = storedData.adhoc_enddate1;

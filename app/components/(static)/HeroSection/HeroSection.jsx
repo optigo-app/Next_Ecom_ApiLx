@@ -54,7 +54,7 @@ export default async function TopSection() {
     );
   }
 
-}
+  }
 
-return null;
+  return null;
 }

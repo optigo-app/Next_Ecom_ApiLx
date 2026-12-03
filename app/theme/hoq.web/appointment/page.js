@@ -42,7 +42,6 @@ export const services = [
 ];
 
 const AppointmentPage = ({ assetBase }) => {
-    console.log("TCL: AppointmentPage -> assetBase", assetBase)
     const [selectedItem, setSelectedItem] = useState({});
     const items = [
         { id: 1, title: 'Engagement Ring', image: '/Appointment/appointment-jewel-1.png' },

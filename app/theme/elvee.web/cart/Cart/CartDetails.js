@@ -30,11 +30,6 @@ const CartDetails = ({
   handleMoveToDetail }) => {
 
   const { storeInit } = useStore();
-
-  // useEffect(() => {
-  //   console.log("TCL: selectedItem", selectedItem)
-  // }, [selectedItem])
-
   const noImageFound = "/image-not-found.jpg";
   const CDNDesignImageFolThumb = storeInit?.CDNDesignImageFolThumb;
   const fullImagePath = `${CDNDesignImageFolThumb}${selectedItem?.designno}~1.jpg`;

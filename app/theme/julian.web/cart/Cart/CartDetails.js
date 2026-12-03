@@ -31,10 +31,6 @@ const CartDetails = ({
 
   const { storeInit } = useStore();
 
-  // useEffect(() => {
-  //   console.log("TCL: selectedItem", selectedItem)
-  // }, [selectedItem])
-
   const noImageFound = "/image-not-found.jpg";
   const CDNDesignImageFolThumb = storeInit?.CDNDesignImageFolThumb;
   const fullImagePath = `${CDNDesignImageFolThumb}${selectedItem?.designno}~1.jpg`;
@@ -82,7 +78,7 @@ const CartDetails = ({
         boxSizing: 'border-box'
       }}
     >
-      <Box sx={{ display: "flex", alignItems: "center", gap: 1, bgcolor: '#fff', py: 2, width: '100%', borderRadius: 4, mb: 1.6,justifyContent: 'center' }}>
+      <Box sx={{ display: "flex", alignItems: "center", gap: 1, bgcolor: '#fff', py: 2, width: '100%', borderRadius: 4, mb: 1.6, justifyContent: 'center' }}>
         <Box>
           <Typography
             component="h1"

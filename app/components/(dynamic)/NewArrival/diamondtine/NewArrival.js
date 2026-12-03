@@ -10,50 +10,48 @@ import { formatRedirectTitleLine, formatter, formatTitleLine, storImagePath } fr
 import Pako from 'pako';
 import { useRouter } from 'next/navigation';
 import Cookies from 'js-cookie';
- 
- 
 
-const NewArrival = ({storeData}) => {
+
+
+const NewArrival = ({ storeData }) => {
     const newArrivalRef = useRef(null);
     const [newArrivalData, setNewArrivalData] = useState([]);
     const [imageUrl, setImageUrl] = useState();
     const { islogin, loginUserDetail } = useStore();
     const [storeInit, setStoreInit] = useState({});
     const router = useRouter();
- 
+
     const productRefs = useRef({});
 
-  
+
 
     useEffect(() => {
         setStoreInit(storeData);
-      }, [storeData]);
-    
-      useEffect(() => {
+    }, [storeData]);
+
+    useEffect(() => {
         const IsB2BWebsite = storeInit?.IsB2BWebsite;
         const visiterID = Cookies.get("visiterId");
         let finalID;
         if (IsB2BWebsite == 0) {
-          finalID = islogin === false ? visiterID : loginUserDetail?.id || "0";
+            finalID = islogin === false ? visiterID : loginUserDetail?.id || "0";
         } else {
-          finalID = loginUserDetail?.id || "0";
+            finalID = loginUserDetail?.id || "0";
         }
-    
+
         setImageUrl(storeInit?.DesignImageFol);
-    
-        Get_Tren_BestS_NewAr_DesigSet_Album(storeData ,"GETNewArrival", finalID)
-          .then((response) => {
-            if (response?.Data?.rd) {
-                
-                console.log("TCL: NewArrival -> ",response?.Data?.rd )
-              setNewArrivalData(response?.Data?.rd);
-            }
-          })
-          .catch((err) => console.log(err));
-      }, []);
-    
-    
-    
+
+        Get_Tren_BestS_NewAr_DesigSet_Album(storeData, "GETNewArrival", finalID)
+            .then((response) => {
+                if (response?.Data?.rd) {
+                    setNewArrivalData(response?.Data?.rd);
+                }
+            })
+            .catch((err) => console.log(err));
+    }, []);
+
+
+
 
     const decodeEntities = (html) => {
         var txt = document.createElement("textarea");
