@@ -13,6 +13,7 @@ import {
 } from "lucide-react";
 import "./SocialMedia.scss";
 import PlayArrowRoundedIcon from "@mui/icons-material/PlayArrowRounded";
+import PinterestIcon from "@mui/icons-material/Pinterest";
 /* ---------------- helpers ---------------- */
 const parseContentJson = (raw) => {
   if (!raw) return null;
@@ -53,6 +54,37 @@ const ICONS = {
   x: Twitter,
   tiktok: Music2,
   linkedin: Linkedin,
+  pinterest: PinterestIcon,
+};
+
+/* ---------------- shared: social link ---------------- */
+const PLATFORM_URLS = {
+  instagram: "https://www.instagram.com",
+  facebook: "https://www.facebook.com",
+  youtube: "https://www.youtube.com",
+  twitter: "https://twitter.com",
+  x: "https://x.com",
+  tiktok: "https://www.tiktok.com",
+  linkedin: "https://www.linkedin.com",
+  pinterest: "https://www.pinterest.com",
+};
+
+const getSocialLink = (item) => {
+  const props = item?.props || {};
+
+  // 1) custom url given in data wins
+  const custom = item?.socialUrl || props.socialUrl;
+  if (custom) return custom;
+
+  // 2) otherwise fall back to the platform's official site
+  const name = (
+    props.socialmedianame ||
+    props.socialMediaName ||
+    props.platform ||
+    "instagram"
+  ).toLowerCase();
+
+  return PLATFORM_URLS[name] || null;
 };
 
 function SocialIcon({ props = {} }) {
@@ -63,10 +95,17 @@ function SocialIcon({ props = {} }) {
     "instagram"
   ).toLowerCase();
 
-  const Icon = ICONS[name] || Instagram;
-  return <Icon size={props.iconSize || 20} style={{ color: props.iconColor || "#374151" }} />;
-}
+  const size = props.iconSize || 20;
+  const color = props.iconColor || "#374151";
 
+  // MUI icons use fontSize/sx instead of a size prop
+  if (name === "pinterest") {
+    return <PinterestIcon sx={{ fontSize: size, color }} />;
+  }
+
+  const Icon = ICONS[name] || Instagram;
+  return <Icon size={size} style={{ color }} />;
+}
 /* ---------------- shared: post image / video ---------------- */
 function PostMedia({ item }) {
   const props = item?.props || {};
@@ -236,13 +275,21 @@ function SocialMedia2({ data }) {
             );
           }
 
+          const link = getSocialLink(item);
+
           return (
-            <div
+            <a
               key={item?.id}
+              href={link || "#"}
+              target={link ? "_blank" : "_self"}
+              rel="noopener noreferrer"
               className="sm2-post-card"
               style={{
                 borderRadius: `${props.borderRadius || 0}px`,
                 aspectRatio: props.aspectRatio || "1/1",
+                textDecoration: "none",
+                color: "inherit",
+                display: "block",
               }}
             >
               <div
@@ -261,7 +308,7 @@ function SocialMedia2({ data }) {
               <div className="sm2-social-icon">
                 <SocialIcon props={props} />
               </div>
-            </div>
+            </a>
           );
         })}
       </div>
@@ -300,12 +347,21 @@ function SocialMedia3({ data }) {
         <div className="sm3-posts-grid">
           {posts.map((item) => {
             const props = item?.props || {};
+            const link = getSocialLink(item);
 
             return (
-              <div
+              <a
                 key={item?.id}
+                href={link || "#"}
+                target={link ? "_blank" : "_self"}
+                rel="noopener noreferrer"
                 className="sm3-post-card"
-                style={{ borderRadius: `${props.borderRadius || 0}px` }}
+                style={{
+                  borderRadius: `${props.borderRadius || 0}px`,
+                  textDecoration: "none",
+                  color: "inherit",
+                  display: "block",
+                }}
               >
                 <div
                   className="sm3-post-image-wrapper"
@@ -335,7 +391,7 @@ function SocialMedia3({ data }) {
                     <SocialIcon props={props} />
                   </div>
                 </div>
-              </div>
+              </a>
             );
           })}
         </div>
