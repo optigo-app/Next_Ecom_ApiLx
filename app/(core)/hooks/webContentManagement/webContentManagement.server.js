@@ -27,6 +27,7 @@ import { normalizeWebContent } from "./normalizeWebContent";
  *   seo: object|null,
  *   announcement: object|null,
  *   showroom: object|null,
+ *   marquee: object|null,
  *   craftsmanship: object|null,
  *   exhibitionconfig: object|null,
  *   designlibrary: object|null,
@@ -60,14 +61,33 @@ console.log("TCL: getWebContentManagement -> result", result)
 
     const normalized = normalizeWebContent(result.data);
 
-    return {
-      success: true,
-      isError: false,
-      error: null,
-      domain: result.domain,
-      source: result.source,
-      ...normalized,
-    };
+    const rawBanner = result.data?.banner || {};
+const banners = Array.isArray(rawBanner.banners) ? rawBanner.banners : [];
+
+const bannersByType =
+  rawBanner.byType && Object.keys(rawBanner.byType).length
+    ? rawBanner.byType
+    : banners.reduce((acc, b) => {
+        const key = b?.TypeKey;
+        if (!key) return acc;
+        (acc[key] ||= []).push(b);
+        return acc;
+      }, {});
+
+const getBannersByType = (typeKey) => bannersByType?.[typeKey] || [];
+
+return {
+  success: true,
+  isError: false,
+  error: null,
+  domain: result.domain,
+  source: result.source,
+  ...normalized,
+  banners,
+  bannersByType,
+  bannerConfig: rawBanner.config || null,
+  getBannersByType,
+};
   } catch (err) {
     const emptyNormalized = normalizeWebContent({});
     return {

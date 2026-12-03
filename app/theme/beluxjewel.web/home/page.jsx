@@ -30,6 +30,8 @@ import { cookies } from "next/headers";
 import { isB2BWebsite } from "@/app/(core)/utils/isB2B";
 import { isHomeSectionEnabled } from "@/app/(core)/utils/storeFlags";
 import PhysicalStore from "@/app/components/(static)/PhysicalStore/PhysicalStore";
+import Marquee from "@/app/components/(static)/Marquee/Marquee";
+
 import ExhibitionConfig from "@/app/components/(static)/ExhibitionConfig/ExhibitionConfig";
 import CraftsmanshipPage from "@/app/components/(static)/CraftsmanshipPage/CraftsmanshipPage";
 import DesignLibrary from "@/app/components/(static)/DesignLibrary/DesignLibrary";
@@ -84,7 +86,8 @@ const BeluxJewelHome = async () => {
  
   /* ---------- section registry: sequenceconfig key -> component ---------- */
   const sectionRenderers = {
-    marquee: () => <BrandInfoMarquee assetBase={assetBase} />,
+    // marquee: () => <BrandInfoMarquee assetBase={assetBase} />,
+    marquee: () => <Marquee />,
 
     categories: () => (
       <B2BContent>

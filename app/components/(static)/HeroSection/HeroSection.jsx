@@ -12,6 +12,9 @@ export default async function TopSection() {
   const fileBase = apiBase && storeData?.ukey
     ? `${apiBase}/files/${encodeURIComponent(String(storeData.ukey))}/`
     : "";
+
+
+ 
  
  
   if (isError) {
@@ -19,9 +22,10 @@ export default async function TopSection() {
   }
 
   if (BELUX_JEWEL) {
-    const sliderBanners = getBannersByType("HomepageSlider")
-      .filter((b) => b?.IsActive)
-      .sort((a, b) => (a.SortOrder ?? 0) - (b.SortOrder ?? 0))
+    // const sliderBanners = getBannersByType("HomepageSlider")
+    const sliderBanners = getBannersByType("HomeMainBanner")
+  .filter((b) => b?.IsActive)
+  .sort((a, b) => (a.SortOrder ?? 0) - (b.SortOrder ?? 0));
       
       console.log("TCL: TopSection ->sliderBanners ",sliderBanners )
 

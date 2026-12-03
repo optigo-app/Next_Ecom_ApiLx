@@ -13,6 +13,7 @@ export default async function TopSection() {
 
   if (BELUX_JEWEL) {
    
+   console.log("TCL: TopSection -> showroom",showroom )
   if (showroom&&showroom?.visible) {
     return (
       <>

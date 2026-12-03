@@ -7,7 +7,6 @@ import Page from "./Page"
 export default async function Announcement() {
   const { announcement, isError, error } = await getWebContentManagement();
   
-  console.log("TCL: Announcement -> announcement", announcement)
  
   if (isError) {
     console.error("[Announcement] Error loading Announcement:", error);
