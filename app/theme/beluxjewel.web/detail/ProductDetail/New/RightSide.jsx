@@ -1,3 +1,6 @@
+import PriceBreakup from "@/app/(core)/components/product/PriceBreakup";
+import { getPriceBreakup } from "@/app/(core)/utils/product/priceBreakup";
+import DetailPrice from "@/app/(core)/components/product/DetailPrice";
 import { isPriceHidden } from "@/app/(core)/utils/storeFlags";
 import { useMemo, useState } from "react";
 import {
@@ -10,19 +13,12 @@ import {
   MenuItem,
   Skeleton,
   Checkbox,
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableRow,
-  TableContainer,
   CircularProgress,
 } from "@mui/material";
 
 import { LableField, MenuItemSx, SelectSx } from "../New/CustomField";
 import ProductCustomizationSection from "@/app/(core)/components/product/customization/ProductCustomizationSection";
 import useCustomizationMode from "@/app/(core)/components/product/customization/useCustomizationMode";
-import { useCurrency } from "@/app/(core)/hooks/useCurrency";
 import FavoriteBorderIcon from "@mui/icons-material/FavoriteBorder";
 import FavoriteIcon from "@mui/icons-material/Favorite";
 import { motion } from "framer-motion";
@@ -100,16 +96,11 @@ const RightSide = ({
   storeWishArr,
   showColorStoneCustomization = true,
 }) => {
-  const { format: formatCurrency, symbol: currencySymbol } = useCurrency();
   const [isExpanded, setIsExpanded] = useState(false);
   const [activeTab, setActiveTab] = useState("details");
 
   const toggleText = () => {
     setIsExpanded((prevState) => !prevState);
-  };
-  const getCost = (val) => {
-    const num = parseFloat(val);
-    return isNaN(num) ? 0 : num;
   };
 
   const defaultArticle =
@@ -241,7 +232,6 @@ const RightSide = ({
   // hydrated so the UI never flashes "Add to cart" -> "In cart".
   const isCartWishReady = Boolean(storeCartArr?.__hydrated);
 
-  const CurrencyCode = currencySymbol ?? loginData?.loginData ?? storeInit?.CurrencyCode;
   const stockLookupProducts = useMemo(
     () => [activeArticle, singleProd1, singleProd].filter(Boolean),
     [activeArticle, singleProd1, singleProd],
@@ -276,80 +266,14 @@ const RightSide = ({
         ? 2
         : 0;
 
-  const priceBreakupItems = [
-    {
-      label: "Metal",
-      cost: getCost(
-        activeArticle
-          ? activeArticle?.TotalMetalCost
-          : singleProd1?.Metal_Cost ?? singleProd?.Metal_Cost,
-      ),
-    },
-    {
-      label: "Diamond",
-      cost: getCost(
-        activeArticle
-          ? activeArticle?.TotalDiamondCost
-          : singleProd1?.Diamond_Cost ?? singleProd?.Diamond_Cost,
-      ),
-    },
-    {
-      label: "Stone",
-      cost: getCost(
-        activeArticle
-          ? activeArticle?.TotalColorStoneCost
-          : singleProd1?.ColorStone_Cost ?? singleProd?.ColorStone_Cost,
-      ),
-    },
-    {
-      label: "MISC",
-      cost: getCost(
-        activeArticle
-          ? activeArticle?.TotalMiscCost
-          : singleProd1?.Misc_Cost ?? singleProd?.Misc_Cost,
-      ),
-    },
-    {
-      label: "Labour",
-      cost: getCost(
-        activeArticle
-          ? activeArticle?.TotalMakingCost
-          : singleProd1?.Labour_Cost ?? singleProd?.Labour_Cost,
-      ),
-    },
-    {
-      label: "Other",
-      cost: activeArticle
-        ? getCost(activeArticle?.TotalOtherCost) +
-        getCost(activeArticle?.TotalSettingCost) +
-        getCost(activeArticle?.TotalDiamondhandlingCost) +
-        getCost(activeArticle?.TotalCSSettingCost) +
-        getCost(activeArticle?.TotalDiaSettingCost)
-        : getCost(singleProd1?.Other_Cost ?? singleProd?.Other_Cost) +
-        getCost(singleProd1?.Size_MarkUp ?? singleProd?.Size_MarkUp) +
-        getCost(
-          singleProd1?.DesignMarkUpAmount ?? singleProd?.DesignMarkUpAmount,
-        ) +
-        getCost(
-          singleProd1?.ColorStone_SettingCost ??
-          singleProd?.ColorStone_SettingCost,
-        ) +
-        getCost(
-          singleProd1?.Diamond_SettingCost ??
-          singleProd?.Diamond_SettingCost,
-        ) +
-        getCost(
-          singleProd1?.Misc_SettingCost ?? singleProd?.Misc_SettingCost,
-        ),
-    },
-  ].filter((item) => isLoading || item.cost !== 0);
+  const breakup = getPriceBreakup({ activeArticle, singleProd, singleProd1, displayArticle });
   const showPriceBreakup =
     !isPriceHidden(storeInit) &&
     storeInit?.IsPriceBreakUp == 1 &&
     (activeArticle
       ? activeArticle?.IsMrpBase != 1
       : (singleProd ?? singleProd1)?.IsMrpBase != 1) &&
-    priceBreakupItems.length > 0;
+    (isLoading || breakup.rows.length > 0);
 
   return (
     <>
@@ -490,41 +414,16 @@ const RightSide = ({
             )}
           </Typography>
 
-          {/* Price */}
           {!isPriceHidden(storeInit) && (
-            <Typography
-              variant="h5"
-              sx={{
-                fontWeight: 700,
-                fontSize: "28px",
-                mb: 3,
-                color: "#1a1a1a",
-                display: "flex",
-                alignItems: "center",
-                gap: 1,
-              }}
-            >
-              <span>{currencySymbol ?? CurrencyCode}</span>
-
-              {isPriceLoadingState ? (
-                <Skeleton
-                  variant="rounded"
-                  width={140}
-                  height={30}
-                  sx={{ display: "inline-block" }}
-                />
-              ) : (
-                <span>
-                  {formatCurrency(
-                    activeArticle?.UnitCostWithmarkup ??
-                    activeArticle?.TotalUnitCost ??
-                    singleProd?.UnitCostWithmarkup ??
-                    singleProd?.UnitCostWithMarkUp ??
-                    0,
-                  )}
-                </span>
-              )}
-            </Typography>
+            <DetailPrice
+              activeArticle={activeArticle}
+              singleProd={singleProd}
+              singleProd1={singleProd1}
+              displayArticle={displayArticle}
+              currencyCode={loginData?.CurrencyCode || storeInit?.CurrencyCode}
+              loading={isPriceLoadingState}
+              sx={{ mb: 3 }}
+            />
           )}
 
           <Box sx={{ mb: 3, mt: 2 }}>
@@ -1513,98 +1412,11 @@ const RightSide = ({
                     (activeTab === "pricebreakup" && showPriceBreakup)) && (
                       <Box>
                         {activeTab === "pricebreakup" && showPriceBreakup && (
-                          <TableContainer
-                            sx={{
-                              border: "1px solid #E5E5E5",
-                              borderRadius: 0,
-                              overflow: "hidden",
-                              bgcolor: "#FFFFFF",
-                            }}
-                          >
-                            <Table size="small">
-                              <TableHead>
-                                <TableRow sx={{ bgcolor: "#FAFAFA" }}>
-                                  <TableCell
-                                    sx={{
-                                      fontWeight: 700,
-                                      color: "#666666",
-                                      fontSize: "11px",
-                                      py: 1,
-                                      px: 2,
-                                      textTransform: "uppercase",
-                                      letterSpacing: "0.5px",
-                                    }}
-                                  >
-                                    Component
-                                  </TableCell>
-                                  <TableCell
-                                    align="right"
-                                    sx={{
-                                      fontWeight: 700,
-                                      color: "#666666",
-                                      fontSize: "11px",
-                                      py: 1,
-                                      px: 2,
-                                      textTransform: "uppercase",
-                                      letterSpacing: "0.5px",
-                                    }}
-                                  >
-                                    Amount
-                                  </TableCell>
-                                </TableRow>
-                              </TableHead>
-                              <TableBody>
-                                {priceBreakupItems.map((item, index) => (
-                                  <TableRow
-                                    key={index}
-                                    sx={{
-                                      "&:hover": { bgcolor: "#FAF9F6" },
-                                      "&:last-child td": { borderBottom: 0 },
-                                    }}
-                                  >
-                                    <TableCell
-                                      sx={{
-                                        color: "#333333",
-                                        fontSize: "12px",
-                                        fontWeight: 600,
-                                        py: 1.2,
-                                        px: 2,
-                                      }}
-                                    >
-                                      {item.label}
-                                    </TableCell>
-                                    <TableCell
-                                      align="right"
-                                      sx={{
-                                        color: "#111111",
-                                        fontSize: "12px",
-                                        fontWeight: 600,
-                                        py: 1.2,
-                                        px: 2,
-                                      }}
-                                    >
-                                      {isLoading ? (
-                                        <Skeleton
-                                          variant="rounded"
-                                          width={80}
-                                          height={18}
-                                          sx={{ ml: "auto" }}
-                                        />
-                                      ) : (
-                                        <>
-                                          <span className="elv_currencyFont">
-                                            {currencySymbol ?? loginData?.CurrencyCode ??
-                                              storeInit?.CurrencyCode}
-                                          </span>{" "}
-                                          {formatCurrency(item.cost)}
-                                        </>
-                                      )}
-                                    </TableCell>
-                                  </TableRow>
-                                ))}
-                              </TableBody>
-                            </Table>
-                          </TableContainer>
+                          <PriceBreakup
+                            breakup={breakup}
+                            currencyCode={loginData?.CurrencyCode || storeInit?.CurrencyCode}
+                            loading={isLoading}
+                          />
                         )}
                       </Box>
                     )}

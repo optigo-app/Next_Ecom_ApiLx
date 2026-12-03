@@ -4,6 +4,7 @@ import { Box, Chip, Skeleton } from "@mui/material";
 import DiamondOutlinedIcon from "@mui/icons-material/DiamondOutlined";
 import { GETProductType } from "@/app/(core)/utils/API/GETProductType/GETProductType";
 import { useStore } from "@/app/(core)/contexts/StoreProvider";
+import { useNextRouterLikeRR } from "@/app/(core)/hooks/useLocationRd";
 import Cookies from "js-cookie";
 // import { GetCacheList, BookCache } from "@/app/(core)/utils/API/Cache/CacheApi";
 // import { normalizeALC, buildAlbumCacheKey, findMatchingCacheEntry, getPricingContext, processAlbumImages } from "@/app/(core)/cache_utility/CacheBuilder";
@@ -28,6 +29,7 @@ const getProductTypeCached = async (finalID) => {
 
 function ProductTypeBar({ storeinit }) {
   const { loginUserDetail, islogin } = useStore();
+  const navigate = useNextRouterLikeRR().push;
   const [types, setTypes] = useState([]);
   const [isLoading, setIsLoading] = useState(true);
   const visiterID = Cookies.get("visiterId");
@@ -39,7 +41,7 @@ function ProductTypeBar({ storeinit }) {
       setIsLoading(true);
       try {
         const data = await getProductTypeCached(finalID);
-        if (active) setTypes(data || []);
+        if (active) setTypes(Array.isArray(data) ? data : []);
       } catch (error) {
         console.error("Unable to load product types:", error);
         if (active) setTypes([]);
@@ -95,6 +97,32 @@ function ProductTypeBar({ storeinit }) {
       hover: "#FCEBDD",
     },
   ];
+
+  const handleChipClick = (item) => {
+    const typeId = item?.ProductTypeId;
+    const typeName = item?.ProductTypeName?.trim();
+    if (!typeName || typeId == null) return;
+    const finalData = {
+      menuname: typeName,
+      FilterKey: "Producttypeid",
+      FilterVal: typeId,
+      FilterKey1: "",
+      FilterVal1: "",
+      FilterKey2: "",
+      FilterVal2: "",
+    };
+    sessionStorage.setItem("menuparams", JSON.stringify(finalData));
+    const menuEncoded = `${typeId}/${finalData.FilterKey}`;
+    navigate(
+      `/p/${encodeURIComponent(typeName)}/${encodeURIComponent(typeId)}/?M=${btoa(menuEncoded)}`
+    );
+  };
+
+  const namedTypes = types.filter(
+    (t) => typeof t?.ProductTypeName === "string" && t.ProductTypeName.trim()
+  );
+
+  if (!isLoading && namedTypes.length === 0) return null;
 
   return (
     <Box
@@ -156,7 +184,7 @@ function ProductTypeBar({ storeinit }) {
             //     }}
             //   />
             // ))
-            types
+            namedTypes
               .map((item, index) => ({ item, index }))
               .filter(({ index }) => index % 2 === row)
               .map(({ item, index }) => {
@@ -167,6 +195,7 @@ function ProductTypeBar({ storeinit }) {
                     key={item.ProductTypeId}
                     label={item.ProductTypeName}
                     clickable
+                    onClick={() => handleChipClick(item)}
                     variant="outlined"
                     icon={<DiamondOutlinedIcon />}
                     sx={{

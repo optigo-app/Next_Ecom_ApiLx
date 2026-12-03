@@ -1,3 +1,4 @@
+import { getDetailPriceAmounts } from "../../(core)/utils/product/detailPrice.js";
 import { getProductPrice } from "./productPrice";
 
 const normalize = (value) => String(value ?? "").trim().toLowerCase();
@@ -30,11 +31,7 @@ export function resolveDetailSelection({
 }
 
 export function getDetailPrice({ activeArticle, singleProd, singleProd1, displayArticle }) {
-  if (activeArticle) {
-    // Article totals follow Procatalog's selected-article price precedence.
-    return getProductPrice({ UnitCostWithMarkUp: activeArticle.UnitCostWithmarkup ?? activeArticle.TotalUnitCost ?? activeArticle.UnitCostWithMarkUp });
-  }
-  return getProductPrice(singleProd1) ?? getProductPrice(singleProd) ?? getProductPrice(displayArticle);
+  return getDetailPriceAmounts({ activeArticle, singleProd, singleProd1, displayArticle }).selling;
 }
 
 export function getDetailNetWeight({ isCartRestore, hasUserChangedCartMetal, initialDecodeUrl, calculatedNetWeight, displayArticle, singleProd1, singleProd }) {

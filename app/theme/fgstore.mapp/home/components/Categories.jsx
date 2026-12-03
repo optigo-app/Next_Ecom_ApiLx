@@ -98,10 +98,9 @@ const Categories = ({ initialWebContent }) => {
                   boxShadow: "0 4px 10px rgba(0,0,0,0.08)",
                   border: "1px solid rgba(0,0,0,0.04)",
                   "& img": {
-                    objectFit: "contain",
-                    width: "85%",
-                    height: "85%",
-                    mixBlendMode: "multiply",
+                    objectFit: "cover",
+                    width: "100%",
+                    height: "100%",
                   },
                 }}
               />

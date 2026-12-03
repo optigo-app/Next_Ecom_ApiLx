@@ -111,11 +111,10 @@ export async function POST(req) {
       targetDomain = domainInfo?.hostname || "";
     }
 
-    logger.logApiRequest(req, { domain: targetDomain, category: "API_ARTICLES", body });
-
     // 1. Dynamic Policy-Based ERP Sync mode (when Config array or list of policies is provided)
     const policyConfigs = extractPolicyConfigList(body);
     if (policyConfigs && policyConfigs.length > 0) {
+      logger.logApiRequest(req, { domain: targetDomain, category: "API_ARTICLES", body });
       const syncResult = await syncDynamicPolicyArticles({
         domain: targetDomain,
         Config: policyConfigs,
@@ -164,6 +163,7 @@ export async function POST(req) {
     }, { forWrite: writing });
 
     if (Array.isArray(rawArticles) || Array.isArray(rawMaterials)) {
+      logger.logApiRequest(req, { domain: targetDomain, category: "API_ARTICLES", body });
       const matTable = rawMaterials?.length
         ? resolveArticleMaterialTableName(db, body, targetTable, { forWrite: true })
         : null;

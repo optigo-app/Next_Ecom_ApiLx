@@ -307,6 +307,7 @@ button.heroMedia {
   position: relative;
   z-index: 1;
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 16px;
   margin-top: -18px;
   padding: 4px clamp(14px, 3.8vw, 34px) 14px;

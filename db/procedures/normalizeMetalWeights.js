@@ -112,13 +112,6 @@ function convertWeight(weight, fromName, toName, densities) {
 
 class RollbackSignal extends Error { }
 
-// Verbose step logging — shows exactly why rows are skipped on live.
-function mlog(scope, msg, extra) {
-  const line = `[METAL_NORMALIZE][${scope}] ${msg}`;
-  console.log(line, extra ?? "");
-  logger.info("METAL_NORMALIZE", `[${scope}] ${msg}`, extra);
-}
-
 /**
  * Parts 1+2 of the flow: material rows (StoneTypeid 4,5) then the Info table.
  * @returns {{ success: boolean, skipped?: string, metalRowsScanned: number, metalRowsFixed: number,
@@ -133,18 +126,14 @@ export function normalizeArticleMetals(db, materialTable, infoTable, { dryRun = 
   };
 
   try {
-    mlog(mat, `start normalizeArticleMetals (mat=${mat}, info=${info}, dryRun=${dryRun}, articleNos=${JSON.stringify(articleNos)})`);
     if (!tableExists(db, mat) || !tableExists(db, info)) {
-      mlog(mat, `SKIPPED: tables missing (mat exists=${tableExists(db, mat)}, info exists=${tableExists(db, info)})`);
       return { ...result, skipped: "tables missing" };
     }
     const master = loadMaster(db);
     if (master.length === 0) {
-      mlog(mat, `SKIPPED: metal_type_master is empty — run store-init sync first`);
       return { ...result, skipped: "metal_type_master is empty" };
     }
     const densities = loadDensities(db);
-    mlog(mat, `loaded master: ${master.length} rows [${master.map((m) => m.metal_type).join(", ")}], densities: ${densities.length} rows`);
 
     const run = db.transaction(() => {
       // Step 1: read only the metal (4) and finding (5) material rows of web designs. The flag
@@ -163,9 +152,6 @@ export function normalizeArticleMetals(db, materialTable, infoTable, { dryRun = 
           ${articleFilter}
       `).all(...articleParams);
       result.metalRowsScanned = rows.length;
-      const totalMetalRows = db.prepare(`SELECT COUNT(*) AS c FROM "${mat}" WHERE StoneTypeid IN (4,5)`).get()?.c || 0;
-      const flaggedArticles = db.prepare(`SELECT COUNT(*) AS c FROM "${info}" WHERE IsDesignBaseWeb = 1`).get()?.c || 0;
-      mlog(mat, `material rows with StoneTypeid 4,5: ${totalMetalRows} | info rows with IsDesignBaseWeb=1: ${flaggedArticles} | rows passing filter: ${rows.length}`);
 
       const update = db.prepare(`
         UPDATE "${mat}" SET Shapeid = @shapeid, Shape = @shape, QualityId = @qualityId, Quality = @quality,
@@ -180,14 +166,12 @@ export function normalizeArticleMetals(db, materialTable, infoTable, { dryRun = 
         // Step 2: already in the master? then leave the row alone.
         const matched = matchMaster(master, { name, family, purity: row.Quality, metalId: Number(row.QualityId), metalTypeId: Number(row.Shapeid) });
         if (matched) {
-          mlog(mat, `row ${row.row_id} (${row.ArticleNo}): metal '${name}' already in master as '${matched.metal_type}' — skipped`);
           continue;
         }
 
         // Step 3: pick the replacement metal (first silver / first gold).
         const target = pickFallback(master, family);
         if (!target) {
-          mlog(mat, `row ${row.row_id} (${row.ArticleNo}): no fallback metal found in master — skipped`);
           continue;
         }
 
@@ -197,7 +181,6 @@ export function normalizeArticleMetals(db, materialTable, infoTable, { dryRun = 
         const weight = convertWeight(row.Weight, fromName, toName, densities);
         const gross = convertWeight(row.GrossDiamondWeight, fromName, toName, densities);
         if (!fromName || !toName) result.rowsWithoutDensity += 1;
-        mlog(mat, `row ${row.row_id} (${row.ArticleNo}): '${name || "(empty)"}' -> '${target.metal_type}' | density ${fromName || "MISSING(=0)"} -> ${toName || "MISSING(=0)"} | gross ${row.GrossDiamondWeight} -> ${gross}`);
 
         // Step 5: rewrite the 6 columns: Shapeid, Shape, QualityId, Quality, Weight, GrossDiamondWeight.
         update.run({
@@ -248,7 +231,6 @@ export function normalizeArticleMetals(db, materialTable, infoTable, { dryRun = 
           WHERE a.ArticleNo = b.ArticleNo
         `);
         result.articlesUpdated = infoUpdate.run().changes;
-        mlog(mat, `info update: ${result.articlesUpdated} rows updated for ${fixedArticles.size} article(s)`);
         const after = db.prepare(previewSql).all();
         result.infoPreview = before.map((b) => ({ before: b, after: after.find((a) => a.ArticleNo === b.ArticleNo) }));
         db.exec(`DROP TABLE IF EXISTS _metal_fix_articles`);
@@ -258,7 +240,6 @@ export function normalizeArticleMetals(db, materialTable, infoTable, { dryRun = 
     });
 
     try { run(); } catch (err) { if (!(err instanceof RollbackSignal)) throw err; }
-    mlog(mat, `done: fixed=${result.metalRowsFixed}, infoUpdated=${result.articlesUpdated}, noDensity=${result.rowsWithoutDensity}${dryRun ? " (dry run, rolled back)" : ""}`);
     return result;
   } catch (error) {
     logger.error("METAL_NORMALIZE", `[${mat}] failed, rolled back: ${error.message}`);
@@ -276,18 +257,14 @@ export function normalizeListingMetals(db, listingTable, { dryRun = false } = {}
   const result = { success: true, dryRun, rowsScanned: 0, rowsFixed: 0, rowsWithoutDensity: 0, changes: [] };
 
   try {
-    mlog(table, `start normalizeListingMetals (dryRun=${dryRun})`);
     if (!tableExists(db, table)) {
-      mlog(table, `SKIPPED: table missing`);
       return { ...result, skipped: "table missing" };
     }
     const master = loadMaster(db);
     if (master.length === 0) {
-      mlog(table, `SKIPPED: metal_type_master is empty — run store-init sync first`);
       return { ...result, skipped: "metal_type_master is empty" };
     }
     const densities = loadDensities(db);
-    mlog(table, `loaded master: ${master.length} rows, densities: ${densities.length} rows`);
 
     const run = db.transaction(() => {
       const rows = db.prepare(`
@@ -295,7 +272,6 @@ export function normalizeListingMetals(db, listingTable, { dryRun = false } = {}
         WHERE TRIM(COALESCE(MetalTypePurity, '')) <> ''
       `).all();
       result.rowsScanned = rows.length;
-      mlog(table, `listing rows scanned: ${rows.length}`);
       const update = db.prepare(`
         UPDATE "${table}" SET MetalPurityid = @purityId, MetalTypeid = @typeId, MetalTypePurity = @name,
           Nwt = @nwt, Gwt = @gwt WHERE rowid = @rid
@@ -307,7 +283,6 @@ export function normalizeListingMetals(db, listingTable, { dryRun = false } = {}
         const purity = name.replace(/^\S+\s*/, "");
         const matched = matchMaster(master, { name, family, purity, metalId: Number(row.MetalPurityid), metalTypeId: Number(row.MetalTypeid) });
         if (matched) {
-          mlog(table, `row ${row.rid} (${row.ArticleNo}): metal '${name}' already in master as '${matched.metal_type}' — skipped`);
           continue;
         }
 
@@ -318,7 +293,6 @@ export function normalizeListingMetals(db, listingTable, { dryRun = false } = {}
         const nwt = convertWeight(row.Nwt, fromName, toName, densities);
         const gwt = row.Gwt == null || row.Nwt == null || nwt == null ? row.Gwt : round3(Number(row.Gwt) - Number(row.Nwt) + Number(nwt));
         if (!fromName || !toName) result.rowsWithoutDensity += 1;
-        mlog(table, `row ${row.rid} (${row.ArticleNo}): '${name}' -> '${target.metal_type}' | nwt ${row.Nwt} -> ${nwt}, gwt ${row.Gwt} -> ${gwt}`);
 
         update.run({ rid: row.rid, purityId: target.metal_id, typeId: target.metal_type_id, name: target.metal_type, nwt, gwt });
         result.rowsFixed += 1;
@@ -328,7 +302,6 @@ export function normalizeListingMetals(db, listingTable, { dryRun = false } = {}
     });
 
     try { run(); } catch (err) { if (!(err instanceof RollbackSignal)) throw err; }
-    mlog(table, `done: fixed=${result.rowsFixed}, noDensity=${result.rowsWithoutDensity}${dryRun ? " (dry run, rolled back)" : ""}`);
     return result;
   } catch (error) {
     logger.error("METAL_NORMALIZE", `[${table}] failed, rolled back: ${error.message}`);

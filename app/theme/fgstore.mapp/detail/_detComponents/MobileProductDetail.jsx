@@ -1,6 +1,9 @@
 "use client";
+import PriceBreakup from "@/app/(core)/components/product/PriceBreakup";
+import { getPriceBreakup } from "@/app/(core)/utils/product/priceBreakup";
+import DetailPrice from "@/app/(core)/components/product/DetailPrice";
 import React, { useMemo, useState } from "react";
-import { Box, Button, CircularProgress, Divider, IconButton, Skeleton, Tab, Tabs, Typography } from "@mui/material";
+import { Box, Button, CircularProgress, IconButton, Skeleton, Tab, Tabs, Typography } from "@mui/material";
 import { Swiper, SwiperSlide } from "swiper/react";
 import { Pagination } from "swiper/modules";
 import "swiper/css";
@@ -54,19 +57,6 @@ function ProductShelf({ label, eyebrow, products, storeInit, loginData, onSelect
     </Box>
   );
 }
-
-const Row = ({ label, children }) =>
-  children ? (
-    <Box sx={{ display: "flex", justifyContent: "space-between", py: 0.9, fontSize: 14 }}>
-      <Typography sx={{ fontSize: 14, color: "#666" }}>{label}</Typography>
-      <Typography sx={{ fontSize: 14, fontWeight: 600, textAlign: "right" }}>{children}</Typography>
-    </Box>
-  ) : null;
-
-const num = (v) => {
-  const n = parseFloat(v);
-  return Number.isNaN(n) ? 0 : n;
-};
 
 const MobileProductDetail = ({ storeinit, searchParams, params }) => {
   const pd = useProductDetail({ storeinit, searchParams, params });
@@ -145,20 +135,9 @@ const MobileProductDetail = ({ storeinit, searchParams, params }) => {
     ? metalOpt?.metaltype || metalType || displayArticle?.MetalType || singleProd?.MetalTypePurity
     : activeArticle?.MetalType || metalOpt?.metaltype || displayArticle?.MetalType || metalType || singleProd?.MetalTypePurity;
 
-  const pick = (a, b) => (activeArticle ? activeArticle?.[a] : singleProd1?.[b] ?? singleProd?.[b]);
-  const breakup = [
-    ["Metal", num(pick("TotalMetalCost", "Metal_Cost"))],
-    ["Diamond", num(pick("TotalDiamondCost", "Diamond_Cost"))],
-    ["Stone", num(pick("TotalColorStoneCost", "ColorStone_Cost"))],
-    ["MISC", num(pick("TotalMiscCost", "Misc_Cost"))],
-    ["Labour", num(pick("TotalMakingCost", "Labour_Cost"))],
-    ["Other", activeArticle
-      ? num(activeArticle.TotalOtherCost) + num(activeArticle.TotalSettingCost) + num(activeArticle.TotalDiamondhandlingCost) + num(activeArticle.TotalCSSettingCost) + num(activeArticle.TotalDiaSettingCost)
-      : num(singleProd1?.Other_Cost ?? singleProd?.Other_Cost) + num(singleProd1?.Size_MarkUp ?? singleProd?.Size_MarkUp) + num(singleProd1?.DesignMarkUpAmount ?? singleProd?.DesignMarkUpAmount)
-        + num(singleProd1?.ColorStone_SettingCost ?? singleProd?.ColorStone_SettingCost) + num(singleProd1?.Diamond_SettingCost ?? singleProd?.Diamond_SettingCost) + num(singleProd1?.Misc_SettingCost ?? singleProd?.Misc_SettingCost)],
-  ].filter(([, c]) => c !== 0);
+  const breakup = getPriceBreakup({ activeArticle, singleProd, singleProd1, displayArticle });
   const showBreakup = priceVisible && storeInit?.IsPriceBreakUp == 1
-    && (activeArticle ? activeArticle?.IsMrpBase != 1 : (singleProd ?? singleProd1)?.IsMrpBase != 1) && breakup.length > 0;
+    && (activeArticle ? activeArticle?.IsMrpBase != 1 : (singleProd ?? singleProd1)?.IsMrpBase != 1) && breakup.rows.length > 0;
 
   if (loadingdata && !(decodeUrl?.b || decodeUrl?.title || decodeUrl?.a || decodeUrl?.img)) {
     return <DetailPageSkeleton showNavigation={false} />;
@@ -234,8 +213,14 @@ const MobileProductDetail = ({ storeinit, searchParams, params }) => {
           <header className={styles.summary}>
             <div className={styles.priceRow}>
               <div>
-                {priceVisible && priceLoading && <Skeleton variant="rounded" width={112} height={25} />}
-                {displayPrice && <Typography className={styles.detailPrice}>{displayPrice}</Typography>}
+                {priceVisible && <DetailPrice
+                  activeArticle={activeArticle}
+                  singleProd={singleProd}
+                  singleProd1={singleProd1}
+                  displayArticle={displayArticle}
+                  currencyCode={loginData?.CurrencyCode || storeInit?.CurrencyCode}
+                  loading={priceLoading}
+                />}
               </div>
               <div className={styles.priceActions}>
                 <IconButton aria-label="Share" onClick={handleShare}>
@@ -354,10 +339,7 @@ const MobileProductDetail = ({ storeinit, searchParams, params }) => {
                   </ul>
                 ) : (
                   <div className={styles.panelContent}>
-                    {breakup.map(([label, cost]) => (
-                      <Row key={label} label={label}>{[currencySymbol, formatCurrency(cost)].filter(Boolean).join(" ")}</Row>
-                    ))}
-                    {displayPrice && <><Divider sx={{ my: 1 }} /><Row label="Total">{displayPrice}</Row></>}
+                    <PriceBreakup breakup={breakup} currencyCode={loginData?.CurrencyCode || storeInit?.CurrencyCode} />
                   </div>
                 )}
               </div>

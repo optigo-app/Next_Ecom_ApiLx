@@ -2,7 +2,36 @@ import {
   resolveArticleTableName,
   resolveArticleMaterialTableName,
 } from "../schema/dynamicArticles.js";
-import { getDynamicDesignTableName } from "../schema/dynamicDesigns.js";
+import { getDynamicDesignTableName, PRICE_BREAKUP_COLUMNS } from "../schema/dynamicDesigns.js";
+
+const DISCOUNTED_COMPONENT_FIELDS = PRICE_BREAKUP_COLUMNS.map(({ name }) => name)
+  .filter((name) => /^Total.*CostWith(?:Discount|MarkUp)$/.test(name));
+
+const DESIGN_PRICE_BREAKUP_FIELDS = [
+  "FinalAmount",
+  "UnitCostWithMarkUp",
+  "IsMrpBase",
+  "Metal_Cost",
+  "Diamond_Cost",
+  "ColorStone_Cost",
+  "Misc_Cost",
+  "Labour_Cost",
+  "Other_Cost",
+  "Diamond_SettingCost",
+  "TotalDiamondhandlingCostWithMarkUp",
+  "ColorStone_SettingCost",
+  "Misc_SettingCost",
+  "Size_MarkUp",
+  "DesignMarkUpAmount",
+  ...DISCOUNTED_COMPONENT_FIELDS.filter((name) => name !== "TotalDiamondhandlingCostWithMarkUp"),
+];
+
+function optionalPriceColumns(columns, fields, prefix = "") {
+  return fields.map((name) => {
+    const value = columns.has(name.toLowerCase()) ? `${prefix}"${name}"` : "NULL";
+    return `${value} AS "${name}"`;
+  }).join(", ");
+}
 
 /**
  * Builds the tightest single-condition WHERE clause for article/material lookup.
@@ -96,10 +125,14 @@ export function getProductArticle(db, options = {}) {
     } catch (_) {}
     candidates.push("designs");
 
+    const tableColumns = db.prepare("SELECT lower(name) FROM pragma_table_info(?)").pluck();
     for (const candidate of [...new Set(candidates)]) {
       const hasAnyDesignTable = tableExists.get(candidate);
       if (!hasAnyDesignTable) continue;
       const targetDesignTable = hasAnyDesignTable.name;
+      // Older design tables can lack pricing columns. Keep their headers usable.
+      const columns = new Set(tableColumns.all(targetDesignTable));
+      const priceBreakupColumns = optionalPriceColumns(columns, DESIGN_PRICE_BREAKUP_FIELDS);
       // Single targeted WHERE — uses (designno COLLATE NOCASE) or (autocode) index directly
       const designSql = `
         SELECT
@@ -118,7 +151,8 @@ export function getProductArticle(db, options = {}) {
           COALESCE("360ImageExtension", '') AS "360ImageExtension",
           COALESCE(VideoExtension, 'mp4') AS VideoExtension,
           COALESCE(IsImageNameWithRandNo, 0) AS IsImageNameWithRandNo,
-          COALESCE(ImageVideoDetail, '') AS ImageVideoDetail
+          COALESCE(ImageVideoDetail, '') AS ImageVideoDetail,
+          ${priceBreakupColumns}
         FROM "${targetDesignTable}"
         WHERE ${condition.whereClause}
         LIMIT 1
@@ -146,6 +180,8 @@ export function getProductArticle(db, options = {}) {
       .get(articleTable);
 
     if (hasArtTable) {
+      const columns = new Set(db.prepare("SELECT lower(name) FROM pragma_table_info(?)").pluck().all(articleTable));
+      const articlePriceFields = ["FinalAmount", ...DISCOUNTED_COMPONENT_FIELDS];
       const hasMatTable = db
         .prepare("SELECT name FROM sqlite_master WHERE type='table' AND name = ? COLLATE NOCASE")
         .get(matTable);
@@ -215,6 +251,7 @@ export function getProductArticle(db, options = {}) {
             a.TotalUnitCost,
             a.MarkUp,
             a.UnitCostWithmarkup,
+            ${optionalPriceColumns(columns, articlePriceFields, "a.")},
             a.Discount,
             a.MRP,
             a.ToolItemId,
@@ -282,6 +319,7 @@ export function getProductArticle(db, options = {}) {
             TotalUnitCost,
             MarkUp,
             UnitCostWithmarkup,
+            ${optionalPriceColumns(columns, articlePriceFields)},
             Discount,
             MRP,
             ToolItemId,

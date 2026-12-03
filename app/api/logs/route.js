@@ -40,8 +40,10 @@ export async function GET(req) {
     // Default: Return human-readable plain text
     const textOutput = logs
       .map((l) => {
-        const metaStr = l.meta ? ` | data: ${JSON.stringify(l.meta)}` : "";
-        return `[${l.timestamp}] [${l.level}] [${l.domain}] [${l.category}] ${l.message}${metaStr}`;
+        const { curl, replayNote, ...meta } = l.meta || {};
+        const metaStr = Object.keys(meta).length ? ` | data: ${JSON.stringify(meta)}` : "";
+        const replay = curl ? `\n${curl}${replayNote ? `\n${replayNote}` : ""}` : "";
+        return `[${l.timestamp}] [${l.level}] [${l.domain}] [${l.category}] ${l.message}${metaStr}${replay}`;
       })
       .join("\n");
 

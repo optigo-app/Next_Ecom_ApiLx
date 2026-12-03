@@ -81,6 +81,7 @@ export {
 // Unified DDL across all multi-tenant tables
 export const SCHEMA_SQL = [
     PRAGMAS_SQL,
+    MENU_FILTERS_TABLE_SQL,
     SYNC_LOGS_TABLE_SQL,
     STORE_INIT_TABLE_SQL,
     ACCOUNT_TABLE_SQL,
