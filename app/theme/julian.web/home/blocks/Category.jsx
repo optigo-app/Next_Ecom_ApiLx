@@ -269,9 +269,6 @@ const CategoryBlock = ({ assetBase, storeInit }) => {
     const normalized = normalizeKey(key);
     return map[normalized] || `/fallback.jpg`;
   };
-
-   
-   console.log("TCL: CategoryBlock -> assetBase", `${assetBase}/images/Category/Bangle.webp`)
   const images = {
     collectionImages: buildNormalizedMap({
       Duometrik: `${assetBase}/images/Collection/Duometrik.jpg`,

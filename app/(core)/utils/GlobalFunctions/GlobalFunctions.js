@@ -81,8 +81,6 @@ export const IsUserLoggedIn = async () => {
 export const getAboutUsContent = async () => {
   try {
     const filePath = path.join(process.cwd(), "public", "WebSiteStaticImage", "html", ActiveTheme.aboutus.omjiyas);
-    
-    console.log("TCL: getAboutUsContent ->filePath ", filePath)
     const htmlContent = await fs.promises.readFile(filePath, "utf-8");
     return htmlContent;
   } catch (error) {

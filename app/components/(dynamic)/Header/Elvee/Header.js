@@ -146,7 +146,7 @@ const ElveeBaseHeader = ({ hidden, storeInit, logos }) => {
     const isB2C = storeInit?.IsB2BWebsite === 0;
     const isB2B = storeInit?.IsB2BWebsite === 1;
     const isUserLogin = islogin || (typeof window !== "undefined" && Cookies.get("userLoginCookie"));
-  
+
     if (isB2C && !hasFetched.current) {
       hasFetched.current = true;
       getMenuApi();
@@ -249,19 +249,17 @@ const ElveeBaseHeader = ({ hidden, storeInit, logos }) => {
     const { IsB2BWebsite } = storeInit;
     const visiterID = Cookies.get("visiterId");
     let finalId;
-    
-    
-    console.log("TCL: getMenuApi -> loginUserDetail", loginUserDetail)
+
     if (IsB2BWebsite === 0) {
       finalId = islogin === false ? visiterID : loginUserDetail?.id || "0";
     } else {
       finalId = loginUserDetail?.id || "0";
     }
 
-    
-   
 
-  
+
+
+
 
     const pricingContext = getPricingContext(loginUserDetail, storeInit, islogin);
     let cacheKey = "";
@@ -397,10 +395,10 @@ const ElveeBaseHeader = ({ hidden, storeInit, logos }) => {
   useEffect(() => {
     if (location === "/") {
       const scrollTarget = searchParams.get("scroll");
-  
+
       if (scrollTarget) {
         window.history.replaceState(null, "", "/");
-  
+
         setTimeout(() => {
           setMenuId(scrollTarget);
         }, 100);
@@ -429,7 +427,7 @@ const ElveeBaseHeader = ({ hidden, storeInit, logos }) => {
     if (targetElement) {
       const rect = targetElement.getBoundingClientRect();
       const offsetTop = window.pageYOffset + rect.top;
-      console.log(rect,offsetTop,"tt")
+      console.log(rect, offsetTop, "tt")
       let top = 135;
       if (Menu === "elveeGiftMainId") {
         top = 70;
@@ -445,12 +443,12 @@ const ElveeBaseHeader = ({ hidden, storeInit, logos }) => {
 
   useEffect(() => {
     if (!Menu) return;
-  
+
     let attempts = 0;
     const intervalId = setInterval(() => {
       const targetElement = document.querySelector(`[name='${Menu}']`) || document.getElementById(Menu);
       attempts++;
-  
+
       if (targetElement) {
         clearInterval(intervalId);
         setTimeout(() => {
@@ -470,35 +468,35 @@ const ElveeBaseHeader = ({ hidden, storeInit, logos }) => {
         setMenuId("");
       }
     }, 50);
-  
+
     return () => clearInterval(intervalId);
   }, [Menu]);
 
   // const handleLoginSuccess = () => {
   //   const redirect = searchParams.get("redirect");
-  
+
   //   navigate(redirect || "/");
   // };
 
   const handleProductClick = () => {
     const LoginUser = JSON.parse(sessionStorage.getItem("LoginUser"));
-  
+
     if (!LoginUser) {
       const redirectUrl = `/LoginOption?LoginRedirect=${encodeURIComponent(
         "/#ShopeByCategory"
       )}`;
-  
+
       navigate(redirectUrl, { replace: true });
       return;
     }
-  
+
     navigate("/#ShopeByCategory", { replace: true });
   };
 
-  
+
   if (hidden) return null;
-  
- 
+
+
 
   return (
     <>
@@ -924,7 +922,7 @@ const ElveeBaseHeader = ({ hidden, storeInit, logos }) => {
 
         <div className={`el_shop_dropdown ${expandedMenu !== null ? "open" : ""}`} onMouseEnter={() => handleMouseEnter(hoveredIndex)} onMouseLeave={handleMouseLeave} onClick={() => handleMouseLeave()}>
           <div className={`el_shop_dropdown_1 ${expandedMenu !== null ? "open" : ""}`} draggable={false} onContextMenu={(e) => e.preventDefault()}>
-            <img src={`WebSiteStaticImage/images/Menu/menu1.webp`}  alt="Image 1" className="dropdown-image-1" draggable={false} onContextMenu={(e) => e.preventDefault()} />
+            <img src={`WebSiteStaticImage/images/Menu/menu1.webp`} alt="Image 1" className="dropdown-image-1" draggable={false} onContextMenu={(e) => e.preventDefault()} />
             <img src={`WebSiteStaticImage/images/Menu/menu2.webp`} alt="Image 2" className="dropdown-image-2" draggable={false} onContextMenu={(e) => e.preventDefault()} />
           </div>
           <div

@@ -8,7 +8,7 @@ import "./Header.scss";
 import { IoCallOutline } from 'react-icons/io5'
 import { VscSearch } from "react-icons/vsc";
 import { useStore } from "@/app/(core)/contexts/StoreProvider";
- import { useNextRouterLikeRR } from "@/app/(core)/hooks/useLocationRd";
+import { useNextRouterLikeRR } from "@/app/(core)/hooks/useLocationRd";
 import { GoHeart } from "react-icons/go";
 import { FaAngleUp, FaChevronDown, FaChevronUp, FaFacebookF, FaPowerOff } from "react-icons/fa";
 import { IoPersonOutline } from "react-icons/io5";
@@ -16,7 +16,7 @@ import { HiOutlineShoppingBag } from "react-icons/hi2";
 import { GetMenuAPI } from "@/app/(core)/utils/API/GetMenuAPI/GetMenuAPI";
 import Cookies from "js-cookie";
 import Pako from 'pako';
- 
+
 
 const Header = ({ hidden, storeinit, logos }) => {
 
@@ -24,28 +24,28 @@ const Header = ({ hidden, storeinit, logos }) => {
     const titleImg = logos?.web;
     const titleImgM = logos?.mobile;
 
- 
-     
+
+
     // const [islogin, setislogin] = useRecoilState(dt_loginState);
     const { islogin, loginUserDetail, setislogin, cartCountNum, wishCountNum } = useStore();
     const [menuItems, setMenuItems] = useState([]);
     const [menuData, setMenuData] = useState([]);
     // const navigation = useNavigate();
     const Router = useNextRouterLikeRR().push;
-      const navigation = url => Router(url);
+    const navigation = url => Router(url);
     const [expandedMenu, setExpandedMenu] = useState(null);
     const [hoveredIndex, setHoveredIndex] = useState(null);
     const [selectedData, setSelectedData] = useState([]);
     const [isHeaderFixed, setIsHeaderFixed] = useState(false);
     const [drawerOpen, setDrawerOpen] = useState(false);
     const [leval1menu, setLeval1menu] = useState();
-   
+
     const IsB2BWebsiteChek = storeinit?.IsB2BWebsite;
     const [socialMediaData, setSocialMediaData] = useState([]);
     const [dropdownPosition, setDropdownPosition] = useState({ top: 0, left: 0 });
     const [dropdownVisible, setDropdownVisible] = useState(false);
 
- 
+
     const fetchData = () => {
         const value = JSON.parse(sessionStorage.getItem('LoginUser'));
         // setislogin(value);
@@ -65,7 +65,7 @@ const Header = ({ hidden, storeinit, logos }) => {
             }
         }
 
-      
+
     }, []);
 
 
@@ -421,8 +421,6 @@ const Header = ({ hidden, storeinit, logos }) => {
             setSearchText("");
         }
     }
-    // console.log("TCL: Header ->islogin ", islogin)
-
     return (
         <div className='dai_headerMain' draggable={false} onContextMenu={(e) => e.preventDefault()}>
             <div className="dai_headerMainTop">
@@ -617,33 +615,33 @@ const Header = ({ hidden, storeinit, logos }) => {
                             </span>
                         </li>
 
-                        
+
                         {
-                        
-                         islogin == true &&
-                        menuItems.map((item, index) => (
-                            <li
-                                className="dt_menu_li"
-                                style={{ height: '100%', display: 'flex', alignItems: 'center', cursor: "pointer", textTransform: 'uppercase' }}
-                                key={index}
-                                label={item.menuname}
-                                onMouseEnter={(event) => handleMouseEnterMenu(index, event)}
-                                onMouseLeave={handleMouseLeaveMenu}
-                                onClick={() =>
-                                    handelMenu({
-                                        menuname: item?.menuname,
-                                        key: item?.param0name,
-                                        value: item?.param0dataname,
-                                    })}
 
-                            >
-                                <span className="nav_li_sminingSpan_Menu" style={{ textDecoration: hoveredIndex == index && 'underline' }}>
-                                    {item.menuname}
-                                </span>
-                            </li>
-                        )
+                            islogin == true &&
+                            menuItems.map((item, index) => (
+                                <li
+                                    className="dt_menu_li"
+                                    style={{ height: '100%', display: 'flex', alignItems: 'center', cursor: "pointer", textTransform: 'uppercase' }}
+                                    key={index}
+                                    label={item.menuname}
+                                    onMouseEnter={(event) => handleMouseEnterMenu(index, event)}
+                                    onMouseLeave={handleMouseLeaveMenu}
+                                    onClick={() =>
+                                        handelMenu({
+                                            menuname: item?.menuname,
+                                            key: item?.param0name,
+                                            value: item?.param0dataname,
+                                        })}
 
-                        )
+                                >
+                                    <span className="nav_li_sminingSpan_Menu" style={{ textDecoration: hoveredIndex == index && 'underline' }}>
+                                        {item.menuname}
+                                    </span>
+                                </li>
+                            )
+
+                            )
 
                         }
                         {/* <li
@@ -1165,7 +1163,7 @@ const Header = ({ hidden, storeinit, logos }) => {
                                     )}
                                 </div>
                             ))}
-                           
+
                         </List>
                     </Drawer>
                 </>

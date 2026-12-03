@@ -68,8 +68,6 @@ const CartDetails = ({
         : selectedItem?.ImageCount > 1
           ? `${storeinitData?.CDNDesignImageFol}${selectedItem?.designno}~1~${fetchColorCode?.colorcode}.${selectedItem?.ImageExtension}`
           : `${storeinitData?.CDNDesignImageFol}${selectedItem?.designno}~1.${selectedItem?.ImageExtension}`;
-      console.log("TCL: imageURL", imageURL)
-
       const img = new Image();
 
       img.onload = () => {

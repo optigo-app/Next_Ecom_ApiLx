@@ -13,8 +13,6 @@ export default async function TopSection() {
     (t) => t?.PageKey === "terms-condition"
   );
 
-  
-  console.log("TCL: TopSection -> termsTemplates",termsTemplates )
 
   return <TermsAndCondition templates={termsTemplates} />;
 }

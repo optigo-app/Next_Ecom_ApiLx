@@ -938,7 +938,6 @@ const ProductPage = ({ params, searchParams, storeInit }) => {
         if (maxColorCount > 0) {
             for (let i = 1; i <= maxColorCount; i++) {
                 const img = buildColorImageList()[i - 1];
-                console.log("TCL: ProdCardImageFunc -> img", img);
                 const isAvailable = await checkImageAvailability(img.imageUrl);
                 if (isAvailable) pdImgListCol.push(img);
             }
@@ -983,7 +982,6 @@ const ProductPage = ({ params, searchParams, storeInit }) => {
                 type: "img",
                 extension: img.originalImageExtension,
             }));
-            console.log("TCL: ProdCardImageFunc -> imageMap", imageMap);
             setPdImageArr(imageMap);
         } else {
             // No images found fallback
@@ -1188,14 +1186,14 @@ const ProductPage = ({ params, searchParams, storeInit }) => {
                                                     />
                                                 ) : (
                                                     <div className="video_box" style={{ position: "relative" }}>
-                                                        <video 
+                                                        <video
                                                             key={val?.src}
-                                                            src={val?.src} 
-                                                            className="hoq_prod_thumb_img" 
-                                                            autoPlay 
-                                                            muted 
-                                                            loop 
-                                                            playsInline 
+                                                            src={val?.src}
+                                                            className="hoq_prod_thumb_img"
+                                                            autoPlay
+                                                            muted
+                                                            loop
+                                                            playsInline
                                                             preload="auto"
                                                         />
                                                         <IoIosPlayCircle className="play_io_icon" />
