@@ -1,0 +1,80 @@
+.marquee {
+    width: 100%;
+    overflow: hidden;
+    padding: 14px 0;
+  
+    &__track {
+      display: flex;
+      width: max-content;
+      animation: marquee-scroll var(--marquee-duration, 20s) linear infinite;
+      will-change: transform;
+    }
+  
+    // pause when the user hovers
+    &:hover &__track {
+      animation-play-state: paused;
+    }
+  
+    &__group {
+      display: flex;
+      align-items: center;
+      flex: 0 0 auto;
+    }
+  
+    &__item {
+      display: inline-flex;
+      align-items: center;
+      gap: 16px;
+      padding-right: 48px;
+      flex: 0 0 auto;
+    }
+  
+    &__text {
+      font-size: 14px;
+      font-weight: 500;
+      line-height: 1.4;
+      white-space: nowrap;
+      color: inherit;
+    }
+  
+    &__icon {
+      width: 28px;
+      height: 28px;
+      object-fit: contain;
+      display: block;
+    }
+  
+    @media (max-width: 768px) {
+      padding: 10px 0;
+  
+      &__item {
+        gap: 12px;
+        padding-right: 32px;
+      }
+  
+      &__text {
+        font-size: 12px;
+      }
+  
+      &__icon {
+        width: 22px;
+        height: 22px;
+      }
+    }
+  
+    // accessibility: no motion if the user asked for it
+    @media (prefers-reduced-motion: reduce) {
+      &__track {
+        animation: none;
+      }
+    }
+  }
+  
+  @keyframes marquee-scroll {
+    from {
+      transform: translateX(0);
+    }
+    to {
+      transform: translateX(-50%);
+    }
+  }

@@ -40,6 +40,9 @@ export function normalizeWebContent(rawGroupedData = {}) {
   const  showroomData = data?.showroom?.[0] || null;
   const showroom = showroomData?.ContentJson || null;
 
+  const  marqueeItem = data?.marquee?.[0] || null;
+  const marquee = marqueeItem?.ContentJson || null;
+
 
   const  craftsmanshipItem = data?.craftsmanship?.[0] || null;
   const craftsmanship = craftsmanshipItem?.ContentJson || null;
@@ -49,6 +52,9 @@ export function normalizeWebContent(rawGroupedData = {}) {
 
   const  designlibraryItem = data?.designlibrary?.[0] || null;
   const designlibrary = designlibraryItem?.ContentJson || null;
+
+  const  sequenceconfigItem = data?.sequenceconfig?.[0] || null;
+  const sequenceconfig = sequenceconfigItem?.ContentJson || null;
 
 
   // Banner Configuration & Grouped Banners
@@ -84,9 +90,11 @@ export function normalizeWebContent(rawGroupedData = {}) {
     seo,
     announcement,
     showroom,
+    marquee,
     craftsmanship,
     exhibitionconfig,
     designlibrary,
+    sequenceconfig,
     banners,
     bannersByType,
     bannerConfig,

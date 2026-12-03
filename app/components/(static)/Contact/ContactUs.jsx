@@ -1,7 +1,14 @@
 "use client";
 
-import React from "react";
+import React, { useState } from "react";
+import { toast } from "react-toastify";
 import { Mail, Phone, MapPin, User } from "lucide-react";
+import { wesbiteDomainName } from "@/app/(core)/utils/Glob_Functions/GlobalFunction";
+import { ContactUsAPI } from "@/app/(core)/utils/API/ContactUs/ContactUsAPI";
+import {
+  buildContactPayload,
+  validateContactFields,
+} from "@/app/(core)/utils/Glob_Functions/contactFormMapper";
 import "./contact.scss";
 
 /* ---------------- helpers ---------------- */
@@ -61,12 +68,86 @@ const pickContactTemplate = (templates = []) => {
   return title ? { title, data } : null;
 };
 
+/* ---------------- shared submit logic ---------------- */
+function useContactForm(formSection, themeno = "1") {
+  const fields = formSection?.props?.fields || [];
+  const [values, setValues] = useState({});
+  const [errors, setErrors] = useState({});
+  const [loading, setLoading] = useState(false);
+
+  const handleChange = (id, value) => {
+    setValues((p) => ({ ...p, [id]: value }));
+    setErrors((p) => ({ ...p, [id]: "" }));
+  };
+
+  const handleSubmit = async (e) => {
+    e?.preventDefault();
+    if (loading) return;
+
+    const newErrors = validateContactFields(fields, values);
+    if (Object.keys(newErrors).length) {
+      setErrors(newErrors);
+      return;
+    }
+
+    setLoading(true);
+    try {
+      const payload = {
+        ...buildContactPayload(fields, values),
+        Themeno: themeno,
+        domainname: wesbiteDomainName,
+      };
+      const res = await ContactUsAPI(payload);
+      if (res?.stat_msg === "success") {
+        toast.success("Got it! We've received your query. We'll be in touch shortly.");
+        setValues({});
+        setErrors({});
+      } else {
+        toast.error("Something went wrong");
+      }
+    } catch {
+      toast.error("Server error. Try again later.");
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  return { values, errors, loading, handleChange, handleSubmit };
+}
+
+/* One controlled field for every template */
+function DynamicField({ field, form, className, placeholder, rows = 4, style, showError = true }) {
+  const common = {
+    name: field.id,
+    className,
+    style,
+    placeholder: placeholder ?? field.placeholder ?? field.label,
+    value: form.values[field.id] || "",
+    onChange: (e) => form.handleChange(field.id, e.target.value),
+  };
+  return (
+    <>
+      {field.type === "textarea" ? (
+        <textarea {...common} rows={rows} />
+      ) : (
+        <input {...common} type={field.type || "text"} />
+      )}
+      {showError && form.errors[field.id] && (
+        <p className="ct-field-error">{form.errors[field.id]}</p>
+      )}
+    </>
+  );
+}
+
+const SubmitText = ({ form, text }) => (form.loading ? "SUBMITTING..." : text);
+
 /* ================= Contact1 — heading + form / info list / map ================= */
 function Contact1({ data }) {
   const heading = findById(data?.components, "main-heading-contact");
   const formSection = findByType(data?.components, "form");
   const contentSection = findByType(data?.components, "content-group");
   const mapSection = findByType(data?.components, "map");
+  const form = useContactForm(formSection, "1");
 
   return (
     <div className="ct-c1-page">
@@ -94,31 +175,29 @@ function Contact1({ data }) {
       <div className="ct-c1-grid">
         {formSection && (
           <div className="ct-c1-form-col">
-            <form className="ct-c1-form">
+            <form className="ct-c1-form" onSubmit={form.handleSubmit} noValidate>
               {formSection.props?.fields?.map((field) => (
                 <div key={field.id} className="ct-c1-field">
                   <label className="ct-c1-label">{field.label}</label>
-                  {field.type === "textarea" ? (
-                    <textarea className="ct-c1-textarea" placeholder={field.placeholder} />
-                  ) : (
-                    <input
-                      type={field.type}
-                      className="ct-c1-input"
-                      placeholder={field.placeholder}
-                    />
-                  )}
+                  <DynamicField
+                    field={field}
+                    form={form}
+                    placeholder={field.placeholder}
+                    className={field.type === "textarea" ? "ct-c1-textarea" : "ct-c1-input"}
+                  />
                 </div>
               ))}
               <div className="ct-c1-btn-wrap">
                 <button
-                  type="button"
+                  type="submit"
+                  disabled={form.loading}
                   className="ct-c1-btn"
                   style={{
                     backgroundColor: formSection.props?.buttonColor,
                     color: formSection.props?.buttonTextColor,
                   }}
                 >
-                  {formSection.props?.buttonText}
+                  <SubmitText form={form} text={formSection.props?.buttonText} />
                 </button>
               </div>
             </form>
@@ -174,6 +253,7 @@ function Contact2({ data }) {
   const heading = findById(data?.components, "main-heading-contact");
   const formSection = findByType(data?.components, "form");
   const infoSection = findByType(data?.components, "content-group");
+  const form = useContactForm(formSection, "2");
 
   return (
     <div className="ct-c2-page">
@@ -246,27 +326,28 @@ function Contact2({ data }) {
               <p className="ct-c2-form-desc">{formSection.props?.formDescription}</p>
             </div>
 
-            <form className="ct-c2-form">
+            <form className="ct-c2-form" onSubmit={form.handleSubmit} noValidate>
               {formSection.props?.fields?.map((field) => (
                 <div key={field.id} className="ct-c2-field" style={{ width: field.width }}>
-                  {field.type === "textarea" ? (
-                    <textarea className="ct-c2-textarea" placeholder={field.label} />
-                  ) : (
-                    <input type={field.type} className="ct-c2-input" placeholder={field.label} />
-                  )}
+                  <DynamicField
+                    field={field}
+                    form={form}
+                    placeholder={field.label}
+                    className={field.type === "textarea" ? "ct-c2-textarea" : "ct-c2-input"}
+                  />
                 </div>
               ))}
-
               <div className="ct-c2-btn-wrap">
                 <button
-                  type="button"
+                  type="submit"
+                  disabled={form.loading}
                   className="ct-c2-btn"
                   style={{
                     backgroundColor: formSection.props?.buttonColor,
                     color: formSection.props?.buttonTextColor,
                   }}
                 >
-                  {formSection.props?.buttonText}
+                  <SubmitText form={form} text={formSection.props?.buttonText} />
                 </button>
               </div>
             </form>
@@ -282,6 +363,7 @@ function Contact3({ data }) {
   const heading = findById(data?.components, "main-heading-contact");
   const formSection = findByType(data?.components, "form");
   const infoSection = findByType(data?.components, "content-group");
+  const form = useContactForm(formSection, "3");
 
   return (
     <div className="ct-c3-page">
@@ -307,27 +389,29 @@ function Contact3({ data }) {
 
       <div className="ct-c3-grid">
         <div className="ct-c3-form-card">
-          <div className="ct-c3-form-fields">
+          <form className="ct-c3-form-fields" onSubmit={form.handleSubmit} noValidate>
             {formSection?.props?.fields?.map((field) => (
               <div key={field.id} className="ct-c3-field">
-                {field.type === "textarea" ? (
-                  <textarea rows={4} className="ct-c3-textarea" placeholder={field.label} />
-                ) : (
-                  <input className="ct-c3-input" placeholder={field.label} />
-                )}
+                <DynamicField
+                  field={field}
+                  form={form}
+                  placeholder={field.label}
+                  className={field.type === "textarea" ? "ct-c3-textarea" : "ct-c3-input"}
+                />
               </div>
             ))}
             <button
-              type="button"
+              type="submit"
+              disabled={form.loading}
               className="ct-c3-btn"
               style={{
                 backgroundColor: formSection?.props?.buttonColor,
                 color: formSection?.props?.buttonTextColor,
               }}
             >
-              {formSection?.props?.buttonText}
+              <SubmitText form={form} text={formSection?.props?.buttonText} />
             </button>
-          </div>
+          </form>
         </div>
 
         <div className="ct-c3-info-card">
@@ -390,6 +474,7 @@ function Contact3({ data }) {
 function Contact4({ data }) {
   const leftInfo = findById(data?.components, "section-left-info");
   const rightForm = findById(data?.components, "section-right-form");
+  const form = useContactForm(rightForm, "4");
 
   return (
     <div className="ct-c4-page" style={{ backgroundColor: data?.backgroundColor || "#4c3e72" }}>
@@ -439,7 +524,7 @@ function Contact4({ data }) {
             <p className="ct-c4-form-sub">{rightForm?.props?.formSubheading}</p>
           </div>
 
-          <div className="ct-c4-form-body">
+          <form className="ct-c4-form-body" onSubmit={form.handleSubmit} noValidate>
             <div className="ct-c4-form-fields">
               {rightForm?.props?.fields?.map((field) => (
                 <div
@@ -448,29 +533,27 @@ function Contact4({ data }) {
                   style={{ width: `calc(${field.width} - 8px)` }}
                 >
                   <label className="ct-c4-label">{field.label}</label>
-                  {field.type === "textarea" ? (
-                    <textarea rows={4} placeholder={field.placeholder} className="ct-c4-textarea" />
-                  ) : (
-                    <input
-                      type={field.type || "text"}
-                      placeholder={field.placeholder}
-                      className="ct-c4-input"
-                    />
-                  )}
+                  <DynamicField
+                    field={field}
+                    form={form}
+                    placeholder={field.placeholder}
+                    className={field.type === "textarea" ? "ct-c4-textarea" : "ct-c4-input"}
+                  />
                 </div>
               ))}
             </div>
             <button
-              type="button"
+              type="submit"
+              disabled={form.loading}
               className="ct-c4-btn"
               style={{
                 backgroundColor: rightForm?.props?.buttonColor,
                 color: rightForm?.props?.buttonTextColor,
               }}
             >
-              {rightForm?.props?.buttonText}
+              <SubmitText form={form} text={rightForm?.props?.buttonText} />
             </button>
-          </div>
+          </form>
         </div>
       </div>
     </div>
@@ -508,6 +591,7 @@ function Contact5({ data }) {
   const heroSection = findById(data?.components, "section-1-hero");
   const infoSection = findById(data?.components, "section-2-info");
   const formSection = findById(data?.components, "section-3-form");
+  const form = useContactForm(formSection, "5");
 
   return (
     <div className="ct-c5-page" style={{ backgroundColor: data?.backgroundColor || "#f0f9f4" }}>
@@ -583,8 +667,10 @@ function Contact5({ data }) {
           </div>
         </div>
 
-        <div
+        <form
           className="ct-c5-form"
+          onSubmit={form.handleSubmit}
+          noValidate
           style={{
             backgroundColor: formSection?.props?.backgroundColor,
             borderRadius: `${formSection?.props?.borderRadius}px`,
@@ -593,29 +679,33 @@ function Contact5({ data }) {
         >
           <div className="ct-c5-form-fields">
             {formSection?.props?.fields?.map((field) => (
-              <div key={field.id} className="ct-c5-field" style={c5FieldStyle}>
-                <span className="ct-c5-field-icon" style={c5IconStyle}>
-                  {renderFieldIcon(field.icon)}
-                </span>
-                {field.type === "textarea" ? (
-                  <textarea
-                    placeholder={field.placeholder}
+              <div key={field.id}>
+                <div className="ct-c5-field" style={c5FieldStyle}>
+                  <span className="ct-c5-field-icon" style={c5IconStyle}>
+                    {renderFieldIcon(field.icon)}
+                  </span>
+                  <DynamicField
+                    field={field}
+                    form={form}
+                    showError={false}
                     className="ct-c5-input"
-                    style={{ ...c5InputStyle, resize: "none" }}
+                    style={
+                      field.type === "textarea"
+                        ? { ...c5InputStyle, resize: "none" }
+                        : c5InputStyle
+                    }
                     rows={1}
                   />
-                ) : (
-                  <input
-                    placeholder={field.placeholder}
-                    className="ct-c5-input"
-                    style={c5InputStyle}
-                  />
+                </div>
+                {form.errors[field.id] && (
+                  <p className="ct-field-error">{form.errors[field.id]}</p>
                 )}
               </div>
             ))}
           </div>
           <button
-            type="button"
+            type="submit"
+            disabled={form.loading}
             className="ct-c5-btn"
             style={{
               backgroundColor: formSection?.props?.buttonColor,
@@ -623,9 +713,9 @@ function Contact5({ data }) {
               borderRadius: `${formSection?.props?.buttonBorderRadius}px`,
             }}
           >
-            {formSection?.props?.buttonText}
+            <SubmitText form={form} text={formSection?.props?.buttonText} />
           </button>
-        </div>
+        </form>
       </div>
     </div>
   );
