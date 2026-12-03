@@ -162,6 +162,7 @@ const BeluxJewelHome = async () => {
       }}
     >
       <TopSection />
+      <BrandInfoMarquee />
 
       {orderedSections.map(({ key }) => {
         const render = sectionRenderers[key];

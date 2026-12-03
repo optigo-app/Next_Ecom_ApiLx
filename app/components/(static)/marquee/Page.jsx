@@ -4,7 +4,7 @@ import React, { useMemo } from "react";
 import { Box, Typography } from "@mui/material";
 import "./Marquee.scss";
 
-const MIN_ITEMS_PER_GROUP = 8; // repeat items until one group is wide enough to fill the screen
+const MIN_ITEMS_PER_GROUP = 8;  
 
 export default function Marquee({ Marquee: marquee }) {
   // The prop is the parsed ContentJson object
