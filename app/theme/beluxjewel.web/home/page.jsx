@@ -3,7 +3,7 @@ import { getStoreInit } from "@/app/(core)/utils/GlobalFunctions/GlobalFunctions
 import { generatePageMetadata } from "@/app/(core)/utils/HeadMeta";
 import { pages } from "@/app/(core)/utils/pages";
 import { Box } from "@mui/material";
-import TopSection from "@/app/components/(static)/HeroSection/HeroSection";
+// import TopSection from "@/app/components/(static)/HeroSection/HeroSection";
 
 
 // import useHomeBannerImages from "@/app/(core)/utils/Glob_Functions/ThemesBanner/ThemesBanner";
@@ -161,8 +161,8 @@ const BeluxJewelHome = async () => {
         mt: { xs: "-64px", sm: "-84px" },
       }}
     >
-      <TopSection />
-      <BrandInfoMarquee />
+      {/* <TopSection />
+      <BrandInfoMarquee /> */}
 
       {orderedSections.map(({ key }) => {
         const render = sectionRenderers[key];
