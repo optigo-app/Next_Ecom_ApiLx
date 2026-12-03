@@ -529,6 +529,7 @@ export async function syncDynamicPolicyArticles({ domain, Config, ALC, storeInit
           const pageLabel = useSingleFetch ? "[single-fetch]" : `[Page ${page}/${totalPages}]`;
 
           // ---- Fetch page ----
+          const pageT0 = Date.now();
           const pageResult = useSingleFetch
             ? await fetchArticlePage(endpoint, headers, baseRequestBody, 1, 50000)
             : await fetchArticlePage(endpoint, headers, baseRequestBody, page, fetchBatchSize);
