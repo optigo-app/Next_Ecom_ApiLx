@@ -217,7 +217,7 @@ const MobileProductListing = ({
         slotProps={{ paper: { "aria-label": "Product filters" } }}
         sx={{
           "& .MuiDrawer-paper": {
-            width: { xs: "88%", sm: "380px" },
+            width: { xs: "100%", sm: "380px" },
             border: "none",
             boxShadow: "0 8px 24px rgba(0,0,0,0.1)",
             backgroundColor: "#fff",

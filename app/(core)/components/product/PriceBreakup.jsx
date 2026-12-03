@@ -11,7 +11,7 @@ export default function PriceBreakup({ breakup, currencyCode, loading }) {
   if (loading) return <Skeleton variant="rounded" height={100} />;
 
   const amounts = (amount, original) => (
-    <Box component="span" sx={{ display: "flex", flexDirection: { xs: "column", sm: "row" }, flexWrap: "wrap", justifyContent: "flex-end", alignItems: { xs: "flex-end", sm: "baseline" }, columnGap: 1, textAlign: "right", fontWeight: 600 }}>
+    <Box component="span" sx={{ display: "flex", flexDirection: "row", flexWrap: "wrap", justifyContent: "flex-end", alignItems: "baseline", columnGap: 1, rowGap: 0.25, textAlign: "right", fontWeight: 600 }}>
       {original !== null && original > amount && (
         <Box component="del" sx={{ color: "#747474", fontWeight: 400, fontSize: "0.9em", overflowWrap: "anywhere" }}>{money(original)}</Box>
       )}
@@ -26,7 +26,7 @@ export default function PriceBreakup({ breakup, currencyCode, loading }) {
           <Box component="dt" sx={{ overflowWrap: "anywhere" }}>
             {label}
             {original > 0 && original > amount && (
-              <Box component="span" sx={{ display: "inline-block", ml: { xs: 0, sm: 1 }, color: "#176b3b", fontSize: "12px", fontWeight: 600 }}>
+              <Box component="span" sx={{ display: "inline-block", ml: 1, color: "#176b3b", fontSize: "12px", fontWeight: 600 }}>
                 {Number(((original - amount) / original * 100).toFixed(2))}% off
               </Box>
             )}

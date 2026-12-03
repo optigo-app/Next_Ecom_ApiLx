@@ -214,7 +214,7 @@ const FilterSidebar = ({
         setExpandedFilters((prev) => ({ ...prev, [key]: !prev[key] }));
     return (
         <>
-        <Box sx={isInline ? { display: "flex", flexDirection: "column", height: "100%" } : {}}>
+        <Box sx={{ display: "flex", flexDirection: "column", height: "100%", minHeight: 0 }}>
             {!isInline && (
             <Box
                 sx={{
