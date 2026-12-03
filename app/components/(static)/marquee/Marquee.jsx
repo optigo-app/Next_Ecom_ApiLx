@@ -2,7 +2,7 @@
 import { Typography } from "@mui/material";
 import { BELUX_JEWEL } from "@/app/(core)/constants/ElveeFlag";
 import { getWebContentManagement } from "@/app/(core)/hooks/webContentManagement/webContentManagement.server";
-import {Page} from "./Page"
+import Page from "./Page";
 
 export default async function TopSection() {
   const { marquee, isError, error } = await getWebContentManagement();

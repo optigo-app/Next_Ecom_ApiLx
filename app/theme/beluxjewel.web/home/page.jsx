@@ -30,7 +30,7 @@ import { cookies } from "next/headers";
 import { isB2BWebsite } from "@/app/(core)/utils/isB2B";
 import { isHomeSectionEnabled } from "@/app/(core)/utils/storeFlags";
 import PhysicalStore from "@/app/components/(static)/PhysicalStore/PhysicalStore";
-import Marquee from "@/app/components/(static)/Marquee/Marquee";
+import Marquee from "@/app/components/(static)/marquee/Marquee";
 
 import ExhibitionConfig from "@/app/components/(static)/ExhibitionConfig/ExhibitionConfig";
 import CraftsmanshipPage from "@/app/components/(static)/CraftsmanshipPage/CraftsmanshipPage";
