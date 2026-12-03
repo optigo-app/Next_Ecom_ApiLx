@@ -96,7 +96,7 @@ function dropSyncProgressTable(db, progressTable) {
  * @param {object} headers
  * @param {object} baseRequestBody  - The base GETPRODUCTFULLARTICLE request body (con, f, p)
  * @param {number} batchSize
- * @returns {Promise<{ totalCount: number, totalPages: number, error: string|null, _requestBody?: object }>}
+ * @returns {Promise<{ totalCount: number, totalPages: number, error: string|null }>}
  */
 async function fetchArticleCount(endpoint, headers, baseRequestBody, batchSize) {
   const pPayload = JSON.parse(baseRequestBody.p);
@@ -156,7 +156,6 @@ async function fetchArticleCount(endpoint, headers, baseRequestBody, batchSize) 
       totalPages: 0,
       erpPageSize: 0,
       error: err.message,
-      _requestBody: countRequestBody,
     };
   }
 }
@@ -171,7 +170,7 @@ async function fetchArticleCount(endpoint, headers, baseRequestBody, batchSize) 
  * @param {object} baseRequestBody  - The base con/f/p request body
  * @param {number} page             - 1-indexed page number
  * @param {number} batchSize        - Records per page
- * @returns {Promise<{ articles: Array, materials: Array, error: string|null, _requestBody: object }>}
+ * @returns {Promise<{ articles: Array, materials: Array, error: string|null }>}
  */
 async function fetchArticlePage(endpoint, headers, baseRequestBody, page, batchSize) {
   const pPayload = JSON.parse(baseRequestBody.p);
@@ -205,14 +204,12 @@ async function fetchArticlePage(endpoint, headers, baseRequestBody, page, batchS
       articles: Array.isArray(articles) ? articles : [],
       materials: Array.isArray(materials) ? materials : [],
       error: null,
-      _requestBody: pageRequestBody,
     };
   } catch (err) {
     return {
       articles: [],
       materials: [],
       error: err.message,
-      _requestBody: pageRequestBody,
     };
   }
 }
@@ -455,7 +452,6 @@ export async function syncDynamicPolicyArticles({ domain, Config, ALC, storeInit
       // ----------------------------------------------------------------
       const syncLockKey = `${targetDomain}:${tableName}`;
       if (activeTableSyncs.has(syncLockKey)) {
-        console.warn(`[ARTICLE_SYNC] [${policyKey}] ⏸ Sync already in progress for table: ${tableName}`);
         logger.warn(
           "DYNAMIC_ARTICLE_SYNC",
           `[${policyKey}] Sync already in progress for table ${tableName} (concurrent hit detected).`,
@@ -485,10 +481,6 @@ export async function syncDynamicPolicyArticles({ domain, Config, ALC, storeInit
         // 6c. Call Count API → determine total pages
         // ----------------------------------------------------------------
         const countT0 = Date.now();
-        console.log(`\n[ARTICLE_SYNC] ═══════════════════════════════════════════════════`);
-        console.log(`[ARTICLE_SYNC] Policy: ${policyKey}`);
-        console.log(`[ARTICLE_SYNC] Table:  ${tableName}`);
-        console.log(`[ARTICLE_SYNC] Calling GETPRODUCTFULLARTICLE_Count ...`);
 
         const countResult = await fetchArticleCount(endpoint, headers, baseRequestBody, effectiveBatchSize);
         const countMs = Date.now() - countT0;
@@ -500,8 +492,6 @@ export async function syncDynamicPolicyArticles({ domain, Config, ALC, storeInit
         let useSingleFetch = false;
 
         if (countResult.error || totalCount === 0) {
-          console.warn(`[ARTICLE_SYNC] ⚠ Count API failed (${countMs}ms) — falling back to single-page fetch`);
-          console.warn(`[ARTICLE_SYNC]   Reason: ${countResult.error || "totalCount = 0"}`);
           logger.warn(
             "DYNAMIC_ARTICLE_SYNC",
             `[${policyKey}] Count API failed or returned 0 — falling back to single-page fetch. Reason: ${countResult.error || "totalCount = 0"}`,
@@ -509,7 +499,6 @@ export async function syncDynamicPolicyArticles({ domain, Config, ALC, storeInit
               domain: targetDomain,
               table: tableName,
               endpoint,
-              requestBody: countResult._requestBody,
               error: countResult.error,
               durationMs: countMs,
             }
@@ -517,17 +506,6 @@ export async function syncDynamicPolicyArticles({ domain, Config, ALC, storeInit
           // Fallback: treat as 1 page with large PageSize (original behavior)
           totalPages = 1;
           useSingleFetch = true;
-        } else {
-          console.log(`[ARTICLE_SYNC] ✔ Count API OK (${countMs}ms)`);
-          console.log(`[ARTICLE_SYNC]   totalCount  = ${totalCount}`);
-          console.log(`[ARTICLE_SYNC]   erpPageSize = ${countResult.erpPageSize || "not specified"}`);
-          console.log(`[ARTICLE_SYNC]   fetchBatch  = ${fetchBatchSize} records/page`);
-          console.log(`[ARTICLE_SYNC]   totalPages  = ${totalPages}`);
-          logger.info(
-            "DYNAMIC_ARTICLE_SYNC",
-            `[${policyKey}] Count → totalCount=${totalCount}, batchSize=${fetchBatchSize}, totalPages=${totalPages} (${countMs}ms)`,
-            { domain: targetDomain, table: tableName, totalCount, totalPages, batchSize: fetchBatchSize, durationMs: countMs }
-          );
         }
 
         // ----------------------------------------------------------------
@@ -540,11 +518,6 @@ export async function syncDynamicPolicyArticles({ domain, Config, ALC, storeInit
         let policyMatInserted = 0;
         let policyFailed = false;
         let policyError = null;
-        const policyT0 = Date.now();
-
-        console.log(`[ARTICLE_SYNC] ───────────────────────────────────────────────────`);
-        console.log(`[ARTICLE_SYNC] Starting pagination loop: ${totalPages} page(s) × ${fetchBatchSize} records/page`);
-        console.log(`[ARTICLE_SYNC] Mode: ${useSingleFetch ? "SINGLE-FETCH (fallback)" : "PAGINATED"}`);
 
         // Stage every page into temp tables — the live tables stay fully
         // intact during the fetch; a single merge applies everything at the end.
@@ -554,11 +527,9 @@ export async function syncDynamicPolicyArticles({ domain, Config, ALC, storeInit
         for (let page = 1; page <= totalPages; page++) {
           const isFirstPage = page === 1;
           const pageLabel = useSingleFetch ? "[single-fetch]" : `[Page ${page}/${totalPages}]`;
-          const pageT0 = Date.now();
-
-          console.log(`[ARTICLE_SYNC] ${pageLabel} ▶ Fetching from ERP API ...`);
 
           // ---- Fetch page ----
+          const pageT0 = Date.now();
           const pageResult = useSingleFetch
             ? await fetchArticlePage(endpoint, headers, baseRequestBody, 1, 50000)
             : await fetchArticlePage(endpoint, headers, baseRequestBody, page, fetchBatchSize);
@@ -566,7 +537,6 @@ export async function syncDynamicPolicyArticles({ domain, Config, ALC, storeInit
           const fetchMs = Date.now() - pageT0;
 
           if (pageResult.error) {
-            console.error(`[ARTICLE_SYNC] ${pageLabel} ✖ Fetch FAILED (${fetchMs}ms): ${pageResult.error}`);
             logger.error(
               "DYNAMIC_ARTICLE_SYNC",
               `[${policyKey}] ${pageLabel} ERP fetch failed (${fetchMs}ms): ${pageResult.error}`,
@@ -576,7 +546,6 @@ export async function syncDynamicPolicyArticles({ domain, Config, ALC, storeInit
                 page,
                 totalPages,
                 endpoint,
-                requestBody: pageResult._requestBody,
                 error: pageResult.error,
                 durationMs: fetchMs,
               }
@@ -596,14 +565,12 @@ export async function syncDynamicPolicyArticles({ domain, Config, ALC, storeInit
           const { articles, materials } = pageResult;
 
           if (isFirstPage && articles.length === 0) {
-            console.warn(`[ARTICLE_SYNC] ${pageLabel} ⚠ No articles returned from ERP (${fetchMs}ms)`);
             logger.warn(
               "DYNAMIC_ARTICLE_SYNC",
               `[${policyKey}] ${pageLabel} No articles returned from ERP API (${fetchMs}ms)`,
               {
                 domain: targetDomain,
                 table: tableName,
-                requestBody: pageResult._requestBody,
                 durationMs: fetchMs,
               }
             );
@@ -611,13 +578,6 @@ export async function syncDynamicPolicyArticles({ domain, Config, ALC, storeInit
             policyError = "No articles returned from ERP API on page 1";
             break;
           }
-
-          console.log(`[ARTICLE_SYNC] ${pageLabel} ✔ Fetch OK (${fetchMs}ms) — articles: ${articles.length}, materials: ${materials.length}`);
-          logger.info(
-            "DYNAMIC_ARTICLE_SYNC",
-            `[${policyKey}] ${pageLabel} Fetched ${articles.length} articles + ${materials.length} materials (${fetchMs}ms)`,
-            { domain: targetDomain, table: tableName, page, articlesCount: articles.length, materialsCount: materials.length, durationMs: fetchMs }
-          );
 
           // ---- Insert articles (rd) into temporary table ----
           const insertT0 = Date.now();
@@ -631,14 +591,11 @@ export async function syncDynamicPolicyArticles({ domain, Config, ALC, storeInit
               },
               artTempTable
             );
-            const insertMs = Date.now() - insertT0;
             policyTotalArticles += insertResult.totalReceived;
             policyInserted += insertResult.insertedCount;
             policyUpdated += insertResult.updatedCount;
-            console.log(`[ARTICLE_SYNC] ${pageLabel}   articles staged to temp: ${insertResult.insertedCount} inserted, ${insertResult.updatedCount} updated (${insertMs}ms)`);
           } catch (insertErr) {
             const insertMs = Date.now() - insertT0;
-            console.error(`[ARTICLE_SYNC] ${pageLabel}   articles insert FAILED (${insertMs}ms): ${insertErr.message}`);
             logger.error(
               "DYNAMIC_ARTICLE_SYNC",
               `[${policyKey}] ${pageLabel} Article insert failed (${insertMs}ms): ${insertErr.message}`,
@@ -647,7 +604,6 @@ export async function syncDynamicPolicyArticles({ domain, Config, ALC, storeInit
                 table: tableName,
                 page,
                 rowCount: articles.length,
-                requestBody: pageResult._requestBody,
                 error: insertErr.message,
                 durationMs: insertMs,
               }
@@ -675,13 +631,10 @@ export async function syncDynamicPolicyArticles({ domain, Config, ALC, storeInit
                 },
                 matTempTable
               );
-              const matInsertMs = Date.now() - matInsertT0;
               policyTotalMaterials += matInsertResult.totalReceived;
               policyMatInserted += matInsertResult.insertedCount;
-              console.log(`[ARTICLE_SYNC] ${pageLabel}   materials staged to temp: ${matInsertResult.insertedCount} inserted (${matInsertMs}ms)`);
             } catch (matErr) {
               const matInsertMs = Date.now() - matInsertT0;
-              console.warn(`[ARTICLE_SYNC] ${pageLabel}   materials insert FAILED (non-fatal, ${matInsertMs}ms): ${matErr.message}`);
               logger.error(
                 "DYNAMIC_ARTICLE_SYNC",
                 `[${policyKey}] ${pageLabel} Material insert failed (non-fatal, ${matInsertMs}ms): ${matErr.message}`,
@@ -690,19 +643,13 @@ export async function syncDynamicPolicyArticles({ domain, Config, ALC, storeInit
                   table: matTableName,
                   page,
                   rowCount: materials.length,
-                  requestBody: pageResult._requestBody,
                   error: matErr.message,
                   durationMs: matInsertMs,
                 }
               );
               // Material insert failure is non-fatal — articles are already stored, continue
             }
-          } else {
-            console.log(`[ARTICLE_SYNC] ${pageLabel}   materials: none returned on this page`);
           }
-
-          const pageMs = Date.now() - pageT0;
-          console.log(`[ARTICLE_SYNC] ${pageLabel} ✓ Page done — total this page: ${articles.length} articles, ${materials.length} materials (page time: ${pageMs}ms, running total: ${policyTotalArticles} articles)`);
 
           upsertProgress(db, progressTable, {
             policyKey, tableName, page, totalPages, status: "done", rowsStored: articles.length, error: null,
@@ -723,7 +670,6 @@ export async function syncDynamicPolicyArticles({ domain, Config, ALC, storeInit
             policyInserted = artMerge.insertedCount;
             policyUpdated = artMerge.updatedCount;
             policyDeleted = artMerge.deletedCount;
-            console.log(`[ARTICLE_SYNC] merge articles -> inserted: ${artMerge.insertedCount}, updated: ${artMerge.updatedCount}, deleted: ${artMerge.deletedCount}`);
           } catch (mergeErr) {
             policyFailed = true;
             policyError = `Article merge failed: ${mergeErr.message}`;
@@ -735,9 +681,7 @@ export async function syncDynamicPolicyArticles({ domain, Config, ALC, storeInit
               const matMerge = mergeTempIntoMain(db, matTableName, matTempTable, { keyCols: ["id"], deleteStale: !hasALC });
               policyMatInserted = matMerge.insertedCount;
               policyMatDeleted = matMerge.deletedCount;
-              console.log(`[ARTICLE_SYNC] merge materials -> inserted: ${matMerge.insertedCount}, updated: ${matMerge.updatedCount}, deleted: ${matMerge.deletedCount}`);
             } catch (matMergeErr) {
-              console.warn(`[ARTICLE_SYNC] material merge failed (non-fatal): ${matMergeErr.message}`);
               logger.error("DYNAMIC_ARTICLE_SYNC", `[${policyKey}] Material merge failed (non-fatal): ${matMergeErr.message}`, { domain: targetDomain, table: matTableName, error: matMergeErr.message });
             }
           }
@@ -746,10 +690,7 @@ export async function syncDynamicPolicyArticles({ domain, Config, ALC, storeInit
           //      first GOLD/SILVER and a density-converted weight (material rows 4,5, then Info
           //      totals). Runs before the repair below so the repair copies the final metal. ----
           if (!policyFailed) {
-            const normalizeResult = normalizeArticleMetals(db, matTableName, tableName);
-            if (normalizeResult.metalRowsFixed > 0) {
-              console.log(`[ARTICLE_SYNC] metal normalize -> rows fixed: ${normalizeResult.metalRowsFixed}, info rows updated: ${normalizeResult.articlesUpdated}`);
-            }
+            normalizeArticleMetals(db, matTableName, tableName);
           }
 
           // ---- Repair metal fields: ERP rd sometimes carries the article's first
@@ -757,24 +698,12 @@ export async function syncDynamicPolicyArticles({ domain, Config, ALC, storeInit
           //      from the METAL (StoneTypeid=4) material row, keyed on ArticleNo. ----
           if (!policyFailed) {
             try {
-              const repair = repairArticleMetalFields(db, tableName, matTableName);
-              console.log(`[ARTICLE_SYNC] metal repair -> articles fixed: ${repair.articlesRepaired}, material ArticleIds backfilled: ${repair.materialIdsBackfilled}`);
+              repairArticleMetalFields(db, tableName, matTableName);
             } catch (repairErr) {
-              console.warn(`[ARTICLE_SYNC] metal repair failed (non-fatal): ${repairErr.message}`);
               logger.warn("DYNAMIC_ARTICLE_SYNC", `[${policyKey}] Metal field repair failed (non-fatal): ${repairErr.message}`, { domain: targetDomain, table: tableName, error: repairErr.message });
             }
           }
         }
-
-        const policyMs = Date.now() - policyT0;
-        console.log(`[ARTICLE_SYNC] ───────────────────────────────────────────────────`);
-        console.log(`[ARTICLE_SYNC] Policy ${policyKey} pagination loop DONE`);
-        console.log(`[ARTICLE_SYNC]   Pages processed : ${totalPages}`);
-        console.log(`[ARTICLE_SYNC]   Articles fetched: ${policyTotalArticles} (inserted: ${policyInserted}, updated: ${policyUpdated}, deleted: ${policyDeleted})`);
-        console.log(`[ARTICLE_SYNC]   Materials stored: ${policyTotalMaterials}`);
-        console.log(`[ARTICLE_SYNC]   Total time      : ${policyMs}ms`);
-        console.log(`[ARTICLE_SYNC]   Status          : ${policyFailed ? "FAILED ❌" : "SUCCESS ✅"}`);
-        console.log(`[ARTICLE_SYNC] ═══════════════════════════════════════════════════\n`);
 
         // ----------------------------------------------------------------
         // 6f. Record sync in registry and push result
@@ -813,12 +742,7 @@ export async function syncDynamicPolicyArticles({ domain, Config, ALC, storeInit
             });
           } catch (_) { }
 
-          logger.info(
-            "DYNAMIC_ARTICLE_SYNC",
-            `[${policyKey}] ✅ Sync complete — ${policyTotalArticles} articles (${totalPages} page(s)), ${policyTotalMaterials} materials → ${tableName}`,
-            { domain: targetDomain, table: tableName, materialTable: matTableName }
-          );
-
+          logger.info("DYNAMIC_ARTICLE_SYNC", `Synced ${policyTotalArticles} articles and ${policyTotalMaterials} materials`, { domain: targetDomain, table: tableName });
           syncedTables.push({
             table: tableName,
             materialTable: matTableName,
@@ -894,6 +818,4 @@ export async function syncDynamicPolicyArticles({ domain, Config, ALC, storeInit
 }
 
 export default syncDynamicPolicyArticles;
-
-
 

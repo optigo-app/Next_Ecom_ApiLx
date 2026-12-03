@@ -79,7 +79,7 @@ function formatConsole(entry) {
   if (!shortConsoleLogs) {
     let line = `${icon}  ${time} ${badge} ${domain} ${category} ${msgColor(entry.message)}`;
     if (entry.meta) {
-      const { queryParams, headers, body, ...otherMeta } = entry.meta;
+      const { queryParams, headers, body, curl, ...otherMeta } = entry.meta;
       const hasRequestParts = queryParams !== undefined || headers !== undefined || body !== undefined;
       if (hasRequestParts) {
         if (queryParams && Object.keys(queryParams).length > 0) {
@@ -102,7 +102,7 @@ function formatConsole(entry) {
         line += pc.dim(` | data: ${JSON.stringify(entry.meta)}`);
       }
     }
-    return line;
+    return appendReplay(line, entry.meta);
   }
 
   // --- SHORT CONCISE MODE (Clean Terminal Output) ---
@@ -140,7 +140,7 @@ function formatConsole(entry) {
       // Clean non-request data summary (exclude huge payloads or arrays)
       const cleanSummary = {};
       for (const [k, v] of Object.entries(entry.meta)) {
-        if (["sampleRow", "rawList", "rd", "Data", "body", "headers"].includes(k)) continue;
+        if (["sampleRow", "rawList", "rd", "Data", "body", "headers", "curl", "replayNote"].includes(k)) continue;
         if (v !== undefined && v !== null && typeof v !== "object") {
           cleanSummary[k] = v;
         } else if (typeof v === "object" && !Array.isArray(v) && Object.keys(v || {}).length <= 3) {
@@ -157,7 +157,68 @@ function formatConsole(entry) {
     }
   }
 
-  return line;
+  return appendReplay(line, entry.meta);
+}
+
+function appendReplay(line, meta) {
+  if (!meta?.curl) return line;
+  return `${line}\n  ${meta.curl}${meta.replayNote ? `\n  ${meta.replayNote}` : ""}`;
+}
+
+const PUSH_PATHS = new Set([
+  "store-init", "products", "articles", "stock-list", "menus", "package-master",
+  "albums", "website-content", "website-color", "filters", "sync-all", "flush",
+].map((name) => `/api/sqlite/${name}`));
+
+const REPLAY_QUERY_KEYS = new Set([
+  "domain", "domainname", "websitedomain", "sync", "mode", "force", "tablename", "table",
+  "truncate", "clear", "flush", "slotsize", "batchsize",
+]);
+const REPLAY_BODY_KEYS = new Set([
+  ...REPLAY_QUERY_KEYS, "config", "policies", "laboursetid", "pricemanagement_laboursetid",
+  "diamondpricelistname", "colorstonepricelistname", "settingpriceuniqueno", "alc",
+  "domainforno", "fetchbatchsize", "clearbeforesync", "menuidentifier",
+]);
+
+function isReplayBody(value) {
+  if (value === null || typeof value === "number" || typeof value === "boolean") return true;
+  if (typeof value === "string") return value.length <= 256;
+  if (Array.isArray(value)) return value.every(isReplayBody);
+  return typeof value === "object" && Object.entries(value).every(
+    ([key, child]) => REPLAY_BODY_KEYS.has(key.toLowerCase()) && isReplayBody(child),
+  );
+}
+
+function buildPushCurl(url, domain, body) {
+  const replayUrl = new URL(url.pathname, url.origin);
+  let omittedQuery = false;
+  for (const [key, value] of url.searchParams) {
+    if (REPLAY_QUERY_KEYS.has(key.toLowerCase())) replayUrl.searchParams.append(key, value);
+    else omittedQuery = true;
+  }
+  if (!replayUrl.searchParams.has("domain") && /^[a-z\d.-]+$/i.test(domain) && domain !== "SYSTEM") {
+    replayUrl.searchParams.set("domain", domain);
+  }
+
+  const windows = process.platform === "win32";
+  const quote = (value) => `'${value.replaceAll("'", windows ? "''" : "'\\''")}'`;
+  const command = `${windows ? "curl.exe" : "curl"} --request POST ${quote(replayUrl.href)}`;
+  const notes = [];
+  if (omittedQuery) notes.push("Add any extra query parameters from the original request.");
+  if (body == null) return { curl: command, replayNote: notes.join(" ") || undefined };
+
+  const json = JSON.stringify(body).replace(/[\u007f-\uffff]/g, (char) => `\\u${char.charCodeAt(0).toString(16).padStart(4, "0")}`);
+  const jsonCommand = `${command} --header 'Content-Type: application/json'`;
+  const isStructuredBody = typeof body === "object" && (!Array.isArray(body) || body.every((item) => item && typeof item === "object"));
+  if (json.length > 2000 || !isStructuredBody || !isReplayBody(body)) {
+    notes.push("Save the original JSON as push-body.json before replaying.");
+    return { curl: `${jsonCommand} --data-binary '@push-body.json'`, replayNote: notes.join(" ") };
+  }
+
+  const curl = windows
+    ? `${quote(json)} | ${jsonCommand} --data-binary '@-'`
+    : `${jsonCommand} --data-binary ${quote(json)}`;
+  return { curl, replayNote: notes.join(" ") || undefined };
 }
 
 /**
@@ -293,67 +354,26 @@ export const logger = {
   },
 
   /**
-   * Universal API request logger: captures method, pathname, query parameters,
-   * every request header, and payload body.
+   * Records a compact, replayable entry for SQLite push requests.
    */
   logApiRequest(req, options = {}) {
     try {
-      const url = req?.url ? new URL(req.url) : null;
-      const pathname = url?.pathname || req?.nextUrl?.pathname || "";
-      const method = (req?.method || options.method || "GET").toUpperCase();
+      if (req?.method?.toUpperCase() !== "POST" || !req.url) return;
+      const url = new URL(req.url);
+      if (!PUSH_PATHS.has(url.pathname)) return;
 
-      // Extract all query parameters
-      const queryParams = {};
-      if (url?.searchParams) {
-        for (const [k, v] of url.searchParams.entries()) {
-          queryParams[k] = v;
-        }
-      }
-
-      // Extract all headers
-      const headers = {};
-      if (req?.headers) {
-        if (typeof req.headers.entries === "function") {
-          for (const [k, v] of req.headers.entries()) {
-            headers[k] = v;
-          }
-        } else if (typeof req.headers.forEach === "function") {
-          req.headers.forEach((v, k) => {
-            headers[k] = v;
-          });
-        } else if (typeof req.headers === "object") {
-          Object.assign(headers, req.headers);
-        }
-      }
-
-      const domain =
-        options.domain ||
-        queryParams.domain ||
-        queryParams.Domain ||
-        queryParams.Websitedomain ||
-        headers["x-domain"] ||
-        headers["domain"] ||
-        "SYSTEM";
-
-      const defaultCategory = `API_${pathname.split("/").filter(Boolean).pop()?.toUpperCase().replace(/-/g, "_") || "SQLITE"}`;
-      const category = options.category || defaultCategory;
-
-      const body = options.body !== undefined ? options.body : (method === "GET" ? undefined : null);
-
-      const meta = {
+      const { pathname } = url;
+      const domain = options.domain || url.searchParams.get("domain") || "SYSTEM";
+      const category = options.category || `API_${pathname.split("/").pop().toUpperCase().replaceAll("-", "_")}`;
+      const replay = buildPushCurl(url, domain, options.body);
+      return this.info(category, options.message || `POST ${pathname}`, {
         domain,
-        method,
+        method: "POST",
         pathname,
-        queryParams,
-        headers,
-        body,
-        ...options.meta,
-      };
-
-      const message = options.message || `${method} ${pathname}`;
-      return this.info(category, message, meta);
+        ...replay,
+      });
     } catch (err) {
-      return this.error("LOGGER", `Failed to log API request: ${err.message}`, { error: err.stack });
+      return this.error("LOGGER", `Failed to log push request: ${err.message}`);
     }
   },
 
@@ -412,11 +432,11 @@ export const logger = {
             const [, timestamp, level, domain, category, rest] = match;
             let message = rest;
             let meta = null;
-            if (rest.includes(" | data: ")) {
-              const [msgPart, dataPart] = rest.split(" | data: ");
-              message = msgPart;
+            const dataOffset = rest.indexOf(" | data: ");
+            if (dataOffset !== -1) {
+              message = rest.slice(0, dataOffset);
               try {
-                meta = JSON.parse(dataPart);
+                meta = JSON.parse(rest.slice(dataOffset + " | data: ".length));
               } catch (_) {}
             }
             return {

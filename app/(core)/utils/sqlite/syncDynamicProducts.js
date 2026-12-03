@@ -148,7 +148,7 @@ export async function syncDynamicPolicyProducts({ domain, Config, ALC, storeInit
       };
 
       // 4. Generate dynamic table name with central prefix
-      if (!(resolvedConfig.Laboursetid > 0) || !resolvedConfig.diamondpricelistname.trim()) {
+      if (!(resolvedConfig.Laboursetid > 0) || !resolvedConfig.diamondpricelistName.trim()) {
         syncedTables.push({ success: false, error: "Labour set and diamond price list are required for policy sync." });
         continue;
       }

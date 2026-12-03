@@ -68,7 +68,7 @@ export async function POST(req) {
     logger.logApiRequest(req, { domain: targetDomain, category: "API_STORE_INIT", body });
 
     if (!targetDomain) {
-      logger.warn("API_STORE_INIT", "POST /api/sqlite/store-init called without domain", { headers: Object.fromEntries(req.headers.entries()) });
+      logger.warn("API_STORE_INIT", "POST /api/sqlite/store-init called without domain", { domain: targetDomain });
       return NextResponse.json(
         {
           success: false,
@@ -220,8 +220,6 @@ export async function GET(req) {
       );
     }
 
-    logger.info("API_STORE_INIT", `GET /api/sqlite/store-init reading for domain '${targetDomain}'`, { domain: targetDomain });
-
     const db = getTenantDb(targetDomain);
     const data = getStoreInit(db, { domain: targetDomain });
 
@@ -240,13 +238,6 @@ export async function GET(req) {
         { status: 404 }
       );
     }
-
-    logger.info("API_STORE_INIT", `Successfully served StoreInit for '${targetDomain}'`, {
-      domain: targetDomain,
-      rd: data.Data.rd.length,
-      rd1: data.Data.rd1.length,
-      rd2: data.Data.rd2.length,
-    });
 
     return NextResponse.json(data, { status: 200 });
   } catch (error) {

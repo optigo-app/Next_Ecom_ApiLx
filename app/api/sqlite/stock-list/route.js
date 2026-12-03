@@ -51,10 +51,9 @@ export async function POST(req) {
       targetDomain = domainInfo?.hostname || "";
     }
 
-    logger.logApiRequest(req, { domain: targetDomain, category: "API_STOCK_LIST", body });
-
     // 1. Dynamic Policy-Based ERP Sync mode (when Config array is provided)
     if (body?.Config || body?.config || body?.policies || (Array.isArray(body) && body.length > 0 && isPolicyConfig(body[0]))) {
+      logger.logApiRequest(req, { domain: targetDomain, category: "API_STOCK_LIST", body });
       const configArray = body?.Config || body?.config || body?.policies || body;
       const syncResult = await syncDynamicStockList({
         domain: targetDomain,
@@ -98,6 +97,7 @@ export async function POST(req) {
     const slotSize = Number(body?.slotSize || body?.batchSize || searchParams.get("slotSize") || searchParams.get("batchSize") || 1000);
 
     if (Array.isArray(rawStockList)) {
+      logger.logApiRequest(req, { domain: targetDomain, category: "API_STOCK_LIST", body });
       if (!targetTable || targetTable.toLowerCase() === "stock_list") {
         return NextResponse.json({ success: false, error: "A policy or stock tableName is required." }, { status: 400 });
       }

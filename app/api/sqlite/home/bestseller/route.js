@@ -98,11 +98,6 @@ async function handleBestseller(req) {
     const rows = result.rd || [];
     const totalCount = result.totalCount || rows.length;
 
-    logger.info("HOME_BESTSELLER", `Fetched ${rows.length} bestsellers from '${activeTable}' for '${targetDomain}'`, {
-      domain: targetDomain,
-      table: activeTable,
-      count: rows.length,
-    });
 
     return NextResponse.json({
       success: true,

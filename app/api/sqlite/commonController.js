@@ -63,7 +63,7 @@ function extractRawDomain(req, body = {}) {
 
 /**
  * Standardized SQLite API request logging helper.
- * Captures URL, method, all query parameters, every request header, and payload body.
+ * Records replay commands for supported push endpoints.
  */
 export function logSqliteRequest(req, options = {}) {
   return logger.logApiRequest(req, options);
@@ -199,7 +199,6 @@ export function createGetHandler({ entityName, getFn, logCategory, parseParamsFn
       const options = typeof parseParamsFn === "function" ? parseParamsFn(searchParams) : {};
       options.domain = targetDomain;
 
-      logger.info(category, `GET /api/sqlite/${entityName.toLowerCase()} reading for domain '${targetDomain}'`, { domain: targetDomain, options });
 
       const db = getTenantDb(targetDomain);
       const data = getFn(db, options);

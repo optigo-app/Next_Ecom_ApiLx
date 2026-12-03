@@ -241,11 +241,6 @@ export async function GET(req) {
       id,
     });
 
-    logger.info("API_WEBSITE_COLOR", `GET /api/sqlite/website-color query served for '${targetDomain}'`, {
-      domain: targetDomain,
-      filters: { store_id, id },
-      returnedCount: result?.Data?.rd?.length || 0,
-    });
 
     return NextResponse.json(result, { status: 200, headers: NO_STORE_HEADERS });
   } catch (error) {

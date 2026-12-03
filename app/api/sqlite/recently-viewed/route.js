@@ -22,12 +22,19 @@ import { logger } from "@/db/logger";
 
 async function resolveDomainAndDb(req, body = {}) {
   let targetDomain = extractDomain(req, body);
-  if (!targetDomain) {
+  // The client sends the browser hostname when no store domain was supplied.
+  if (!targetDomain || targetDomain === "localhost" || targetDomain === "127.0.0.1" || targetDomain.endsWith(".localhost")) {
     const domainInfo = await getDomainInfo().catch(() => ({}));
     targetDomain = domainInfo?.hostname || "";
   }
   const db = getTenantDb(targetDomain);
   return { targetDomain, db };
+}
+
+function tenantDatabaseUnavailable(targetDomain) {
+  const message = "Tenant database is unavailable.";
+  logger.warn("API_RECENTLY_VIEWED", message, { domain: targetDomain });
+  return NextResponse.json({ stat: 0, message }, { status: 404 });
 }
 
 async function resolveCustomerId(req, body = {}) {
@@ -78,6 +85,8 @@ export async function POST(req) {
         );
       }
 
+      if (!db) return tenantDatabaseUnavailable(targetDomain);
+
       const saveResult = saveRecentlyViewed(db, {
         customerId,
         designno: body.designno,
@@ -126,6 +135,8 @@ async function handleFetch(req, body, db, targetDomain, customerId) {
       rd: [],
     });
   }
+
+  if (!db) return tenantDatabaseUnavailable(targetDomain);
 
   const currentDesignno =
     body.currentDesignno ||

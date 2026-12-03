@@ -33,6 +33,7 @@ export async function POST(req) {
       targetDomain = domainInfo?.hostname || "";
     }
     targetDomain = String(targetDomain).trim().split(":")[0];
+    logger.logApiRequest(req, { domain: targetDomain, category: "API_PACKAGE_MASTER", body });
 
     const isSyncTrigger =
       body?.sync === true ||

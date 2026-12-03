@@ -3,10 +3,10 @@
 import { Box, Button, Card, CardActionArea, CardContent, Checkbox, Skeleton, Typography } from "@mui/material";
 import { Check, Heart, ShoppingBag } from "lucide-react";
 import { findMetalColor, findMetalType, formatTitleLine } from "@/app/(core)/utils/Glob_Functions/GlobalFunction";
-import { useCurrency } from "@/app/(core)/hooks/useCurrency";
+import DetailPrice from "@/app/(core)/components/product/DetailPrice";
 import { isPriceHidden } from "@/app/(core)/utils/storeFlags";
 import { isItemInMap } from "@/app/(core)/utils/API/GetCount/GetCountAPI";
-import { getProductPrice } from "../productPrice";
+import { getDetailPriceAmounts } from "@/app/(core)/utils/product/detailPrice";
 import { getListingStockLabel } from "../productState";
 import SwiperProductCard from "./SwiperProductCard";
 import styles from "../MobileCatalog.module.css";
@@ -25,9 +25,8 @@ export default function ProductCard({
   ImageView,
   related = false,
 }) {
-  const { format, symbol } = useCurrency();
-  const currency = symbol ?? loginUserDetail?.CurrencyCode ?? storeInit?.CurrencyCode ?? "INR";
-  const price = getProductPrice(productData);
+  const currency = loginUserDetail?.CurrencyCode ?? storeInit?.CurrencyCode ?? "INR";
+  const { selling: price } = getDetailPriceAmounts({ singleProd: productData });
   const showPrice = !isPriceHidden(storeInit) && price !== null;
   const inCart = isItemInMap(cartArr, productData, productData?.IsInCart === 1);
   const inWishlist = isItemInMap(wishArr, productData, productData?.IsInWish === 1);
@@ -60,7 +59,7 @@ export default function ProductCard({
           <SwiperProductCard imageUrl={imageUrl} rollImageUrl={RollImageUrl} />
         </CardActionArea>
         <CardContent sx={{ minWidth: 0, height: 78, boxSizing: "border-box", p: "10px", "&:last-child": { pb: "10px" }, display: "flex", flexDirection: "column", gap: "5px" }}>
-          {showPrice && <Typography noWrap sx={{ fontSize: "clamp(11px, 3.1vw, 14px)", fontWeight: 700, lineHeight: "18px", color: "#654359", fontVariantNumeric: "tabular-nums", whiteSpace: "nowrap" }}>{currency} {format(price)}</Typography>}
+          {showPrice && <DetailPrice singleProd={productData} currencyCode={currency} compact />}
           <Button
             title={name}
             onClick={() => handleMoveToDetail(productData, imageUrl)}
@@ -84,7 +83,7 @@ export default function ProductCard({
       <CardContent className={styles.cardBody}>
         <Box className={styles.cardHeading}>
           {showPrice
-            ? <Typography className={styles.cardPrice}>{currency} {format(price)}</Typography>
+            ? <DetailPrice singleProd={productData} currencyCode={currency} compact />
             : <Button className={styles.cardTitle} onClick={() => handleMoveToDetail(productData, imageUrl)}>{name}</Button>}
           {!related && (!isWishReady ? <Skeleton variant="circular" width={18} height={18} sx={{ m: 1 }} /> : (
             <Checkbox
