@@ -72,6 +72,7 @@ const ProductDetail = ({ storeinit, searchParams, params }) => {
     handleCustomChange,
     handleDesignCustomChange,
     handleCustomizerConfirm,
+    solitaireCustomization,
     handleMetalWiseColorImg,
     handleMetalWiseColorImgWithFlag,
     HandleImageDialogOpen,
@@ -194,6 +195,7 @@ const ProductDetail = ({ storeinit, searchParams, params }) => {
                 storeCartArr={storeCartArr}
                 storeWishArr={storeWishArr}
                 onCustomizerConfirm={handleCustomizerConfirm}
+                solitaireCustomization={solitaireCustomization}
               />
             </Grid>
             <ExtraProductSections

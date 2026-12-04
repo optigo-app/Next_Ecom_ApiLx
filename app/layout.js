@@ -77,7 +77,7 @@ export default async function RootLayout({ children }) {
 
 
   return (
-    <html lang="en" data-brand={activeBrand}>
+    <html lang="en" data-brand={activeBrand} data-storefront-theme={themeData?.page}>
       <head>
         <script
           type="application/ld+json"

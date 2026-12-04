@@ -15,6 +15,8 @@ export const handlePaymentAPI = async (visiterId, islogin, mode) => {
         const customerEmail = storeInit?.IsB2BWebsite == 0 && islogin == false || islogin == null ? visiterId : data?.userid ?? "";
 
         const { FrontEnd_RegNo } = storeInit;
+        const isProcatalogOrder = document.documentElement.dataset.storefrontTheme === "procatalog.web"
+            && Number(storeInit.DomainForNo) === 2;
 
         let packageId = storeInit?.IsB2BWebsite == 0 && islogin == false || islogin == null ? storeInit?.PackageId : data?.PackageId ?? 0
 
@@ -25,7 +27,7 @@ export const handlePaymentAPI = async (visiterId, islogin, mode) => {
             PaymentMethod: mode ?? 'Cash on Delivery',
             Istempaddress: '',
             addrType: 'select',
-            OrderPlacedFrom: "1",
+            OrderPlacedFrom: isProcatalogOrder ? "8" : "1",
             CurrencyId: `${currencyId}`,
             orderRemarks: '',
             FrontEnd_RegNo: `${FrontEnd_RegNo}`,

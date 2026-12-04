@@ -13,6 +13,7 @@ import {
 } from "@mui/material";
 import ExpandMoreIcon from "@mui/icons-material/ExpandMore";
 import ExpandLessIcon from "@mui/icons-material/ExpandLess";
+import { getStoneDetails } from "@/app/(core)/utils/product/stoneDetails";
 
 const ProductDetailsSection = ({
   diaList = [],
@@ -25,52 +26,16 @@ const ProductDetailsSection = ({
   const targetArticleId =
     customizationDetail?.ArticleId || defaultArticleId || rd1?.[0]?.ArticleId;
 
-  const derivedStones = React.useMemo(() => {
-    if (!rd2?.length || !targetArticleId) return { dia: [], cs: [] };
-
-    const articleStones = rd2.filter(
-      (r) => r.ArticleId == targetArticleId || r.id == targetArticleId,
-    );
-
-    const dia = articleStones
-      .filter((r) => r.StoneTypeid === 1)
-      .map((r) => ({
-        F: r.ShapeName || r.Shape || r.F || "-",
-        H: r.QualityName || r.Quality || r.H || "-",
-        J: r.ColorName || r.Color || r.J || "-",
-        L: r.MMsize || r.Size || r.SizeName || r.L || "-",
-        M: Number(r.Pieces ?? r.Pcs ?? r.PcsCount ?? r.M ?? 0),
-        N: Number(r.Wt || r.Weight || r.N || 0),
-      }));
-
-    const cs = articleStones
-      .filter(
-        (r) => r.StoneTypeid === 2 || r.StoneTypeid === 3 || r.D === "MISC",
-      )
-      .map((r) => ({
-        F: r.ShapeName || r.Shape || r.F || "-",
-        H: r.QualityName || r.Quality || r.H || "-",
-        J: r.ColorName || r.Color || r.J || "-",
-        L: r.MMsize || r.Size || r.SizeName || r.L || "-",
-        M: Number(r.Pieces ?? r.Pcs ?? r.PcsCount ?? r.M ?? 0),
-        N: Number(r.Wt || r.Weight || r.N || 0),
-        D:
-          r.StoneTypeid === 3 || r.D === "MISC"
-            ? "MISC"
-            : r.D || r.StoneTypeName || "",
-      }));
-
-    return { dia, cs };
-  }, [rd2, targetArticleId]);
-
-  const finalDiaList = diaList?.length > 0 ? diaList : derivedStones.dia;
-  const finalCsList = csList?.length > 0 ? csList : derivedStones.cs;
+  const { dia: finalDiaList, cs: finalCsList, solitaire } = React.useMemo(
+    () => getStoneDetails({ diaList, csList, rd2, targetArticleId }),
+    [diaList, csList, rd2, targetArticleId],
+  );
 
   const hasMisc = finalCsList?.filter((ele) => ele?.D === "MISC")?.length > 0;
   const hasColorStone =
     finalCsList?.filter((ele) => ele?.D !== "MISC")?.length > 0;
 
-  if (!finalDiaList?.length && !hasMisc && !hasColorStone) return null;
+  if (!finalDiaList.length && !solitaire.length && !hasMisc && !hasColorStone) return null;
 
   return (
     <Box
@@ -88,6 +53,10 @@ const ProductDetailsSection = ({
           title="Diamond Details"
           isDiamond
         />
+      )}
+
+      {solitaire.length > 0 && (
+        <CollapsibleSpecBox list={solitaire} title="Solitaire Details" isDiamond />
       )}
 
       {hasColorStone && (

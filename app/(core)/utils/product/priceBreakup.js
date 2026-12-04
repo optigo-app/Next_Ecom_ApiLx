@@ -1,34 +1,68 @@
 import { getDetailPriceAmounts } from "./detailPrice.js";
 
-const components = [
-  ["Metal", ["Metal"], ["TotalMetalCost"], ["Metal_Cost"]],
-  ["Diamond", ["Diamond"], ["TotalDiamondCost"], ["Diamond_Cost"]],
-  ["Colour Stone", ["Colorstone"], ["TotalColorStoneCost"], ["ColorStone_Cost"]],
-  ["Miscellaneous", ["Misc"], ["TotalMiscCost"], ["Misc_Cost"]],
-  ["Making Charge", ["Making"], ["TotalMakingCost"], ["Labour_Cost"]],
-  ["Other", ["Other", "CSSetting", "Diamondhandling", "DiaSetting"],
-    ["TotalOtherCost", "TotalSettingCost", "TotalDiamondhandlingCost", "TotalCSSettingCost", "TotalDiaSettingCost"],
-    ["Other_Cost", "Size_MarkUp", "DesignMarkUpAmount", "ColorStone_SettingCost", "Diamond_SettingCost", "Misc_SettingCost", "TotalDiamondhandlingCostWithMarkUp"]],
+const materials = [
+  ["Metal", "TotalMetalCost", "Metal_Cost"],
+  ["Diamond", "TotalDiamondCost", "Diamond_Cost"],
+  ["Colour Stone", "TotalColorstoneCost", "ColorStone_Cost", "TotalColorStoneCost"],
+  ["Misc", "TotalMiscCost", "Misc_Cost"],
+  ["Solitaire", "SolitaireAmount"],
 ];
 
-function sumCosts(products, fields) {
-  const values = fields.map((key) => products.map((product) => product?.[key])
-    .find((value) => value != null && value !== "" && Number.isFinite(Number(value))));
-  return values.some((value) => value != null)
-    ? values.reduce((sum, value) => sum + Number(value ?? 0), 0)
-    : null;
+const makingBeforeDiscountFields = [
+  "TotalDiaSettingCostWithMarkUp",
+  "TotalCSSettingCostWithMarkUp",
+  "TotalOtherCostWithMarkUp",
+  "TotalMakingCostWithMarkUp",
+  "TotalDiamondhandlingCost",
+];
+
+const makingAfterDiscountFields = [
+  "TotalDiaSettingCostWithDiscount",
+  "TotalCSSettingCostWithDiscount",
+  "TotalOtherCostWithDiscount",
+  "TotalMakingCostWithDiscount",
+  "TotalDiamondhandlingCostWithDiscount",
+];
+
+function readCost(products, field) {
+  const value = products.map((product) => product?.[field])
+    .find((value) => value != null && value !== "" && Number.isFinite(Number(value)));
+  return value === undefined ? null : Number(value);
+}
+
+function componentCost(products, field, base) {
+  const markup = readCost(products, `${field}WithMarkUp`);
+  const net = readCost(products, `${field}WithDiscount`);
+  if (!markup && !net) return { original: base, amount: base };
+  return { original: markup || base, amount: net ?? markup ?? base };
 }
 
 export function getPriceBreakup(prices) {
-  const { activeArticle, singleProd, singleProd1 } = prices;
+  const { activeArticle, singleProd, singleProd1, displayArticle } = prices;
   const { product, original, selling, discounted } = getDetailPriceAmounts(prices);
-  const legacyProducts = activeArticle ? [activeArticle] : [singleProd1, singleProd];
-  const rows = components.map(([label, keys, articleFields, designFields]) => {
-    const legacy = sumCosts(legacyProducts, activeArticle ? articleFields : designFields);
-    const before = discounted ? sumCosts([product], keys.map((key) => `Total${key}CostWithMarkUp`)) : null;
-    const after = discounted ? sumCosts([product], keys.map((key) => `Total${key}CostWithDiscount`)) : null;
-    return { label, amount: after ?? before ?? legacy, original: after !== null ? before : null };
-  }).filter(({ amount, original }) => Boolean(amount) || Boolean(original));
+  const variants = activeArticle ? [activeArticle] : [singleProd1, singleProd, displayArticle];
+  const products = [product, ...variants];
+  const cost = (field, designField = field) => readCost(
+    products, activeArticle ? field : designField,
+  ) ?? 0;
+  const sumCosts = (fields) => fields.reduce((total, field) => total + (readCost(products, field) ?? 0), 0);
+  const findingDiscounted = readCost(products, "TotalFindingSettingCostWithDiscount");
+  const findingOriginal = readCost(products, "TotalFindingSettingCostWithMarkUp")
+    ?? readCost(products, "TotalFindingSettingCost")
+    ?? findingDiscounted
+    ?? 0;
+
+  const rows = [
+    ...materials.map(([label, field, designField, articleField = field]) => ({
+      label,
+      ...componentCost(products, field, cost(articleField, designField)),
+    })),
+    {
+      label: "Making Charges",
+      original: sumCosts(makingBeforeDiscountFields) + findingOriginal,
+      amount: sumCosts(makingAfterDiscountFields) + (findingDiscounted ?? findingOriginal),
+    },
+  ].filter(({ amount, original }) => amount || original);
 
   return { rows, total: selling, original: discounted ? original : null, savings: discounted ? original - selling : 0 };
 }

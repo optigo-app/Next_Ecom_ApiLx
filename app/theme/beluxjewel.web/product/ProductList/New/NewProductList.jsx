@@ -290,7 +290,7 @@ const JewelryProductGrid = ({
           }
 
           return (
-            <Grid container spacing={0}>
+            <Grid container spacing={0} sx={{ borderLeft: "1px solid #c0c0c096" }}>
               {productListData.map((prod, index) => {
                 const columns = isMedium ? 2 : 4;
                 return (
@@ -303,8 +303,7 @@ const JewelryProductGrid = ({
                     }}
                     sx={{
                       border: "1px solid #c0c0c096",
-                      borderLeft:
-                        index % columns === 0 ? "1px solid #c0c0c096" : "0",
+                      borderLeft: 0,
                       borderTop: index < columns ? "1px solid #c0c0c096" : "0",
                       boxSizing: "border-box",
                     }}
@@ -450,7 +449,6 @@ const ProductCard = ({
         height: "100%",
         display: "flex",
         flexDirection: "column",
-        justifyContent: "space-between",
         position: "relative",
         transition: "all 0.2s ease",
         "&:hover": {
@@ -464,6 +462,7 @@ const ProductCard = ({
         sx={{
           position: "relative",
           width: "100%",
+          flexShrink: 0,
           overflow: "hidden",
           aspectRatio: {
             xs: "3 / 4",
@@ -673,6 +672,7 @@ const ProductCard = ({
           borderTop: "1px solid #c0c0c096",
           display: "flex",
           flexDirection: "column",
+          flexGrow: 1,
           gap: 0.3,
           backgroundColor: "#ffffff",
           zIndex: 9999
@@ -684,6 +684,7 @@ const ProductCard = ({
             display: "flex",
             alignItems: "center",
             justifyContent: "space-between",
+            minHeight: 22,
             gap: 1,
           }}
         >

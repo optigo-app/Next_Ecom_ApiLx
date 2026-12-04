@@ -35,6 +35,7 @@ import { ParseAndDecodeSearchParams } from "@/app/(core)/utils/GlobalFunctions/P
 import { getSession } from "@/app/(core)/utils/FetchSessionData";
 import { decodeAndDecompress } from "@/app/(core)/utils/seo/seo-utils";
 import { convertNetWeightByMetal } from "@/app/(core)/utils/product/metalWeightConversion";
+import { getSolitairePayload } from "@/app/(core)/utils/product/solitaireCustomization";
 
 const imageNotFound = "/image-not-found.jpg";
 const noImageFound = imageNotFound;
@@ -174,6 +175,12 @@ export function useProductDetail({ storeinit, searchParams, params }) {
   const [rd1Data, setRd1Data] = useState([]);
   const [rd2Data, setRd2Data] = useState([]);
   const [customizationDetail, setCustomizationDetail] = useState(null);
+  const [confirmedSolitaire, setConfirmedSolitaire] = useState(null);
+  const solitaireProduct = initialDecodeUrl?.b || initialDecodeUrl?.a;
+  const solitaireSelection = confirmedSolitaire?.product === solitaireProduct
+    ? confirmedSolitaire?.selection
+    : undefined;
+  const updateSolitaireSelection = (selection) => setConfirmedSolitaire({ product: solitaireProduct, selection });
   // Default ArticleId passed from product listing page via URL param.
   // Declare it before effects that use it during hook initialization.
   const [defaultArticleId, setDefaultArticleId] = useState(() => {
@@ -949,6 +956,7 @@ export function useProductDetail({ storeinit, searchParams, params }) {
 
     const prodObj = {
       IsDesignBaseWeb: isDesignBaseWeb ? 1 : 0,
+      ...getSolitairePayload(solitaireSelection, articleIdentity?.ArticleId),
       autocode:
         cartCustomization?.autocode ||
         (isDesignBaseWeb ? articleIdentity?.autocode : null) ||
@@ -1223,6 +1231,7 @@ export function useProductDetail({ storeinit, searchParams, params }) {
 
     let prodObj = {
       IsDesignBaseWeb: isDesignBaseWeb ? 1 : 0,
+      ...getSolitairePayload(solitaireSelection, articleIdentity?.ArticleId),
       autocode:
         cartCustomization?.autocode ||
         (isDesignBaseWeb ? articleIdentity?.autocode : null) ||
@@ -2686,6 +2695,7 @@ export function useProductDetail({ storeinit, searchParams, params }) {
     diaQcKey,
     metalCombo,
     selectedArticle,
+    selectedSolitaire,
   ) => {
     const selectedArticleObj =
       selectedArticle ||
@@ -2730,6 +2740,7 @@ export function useProductDetail({ storeinit, searchParams, params }) {
 
     setCustomizationDetail({
       ...selectedArticleObj,
+      ...getSolitairePayload(selectedSolitaire, selectedArticleObj.ArticleId),
       ArticleId: selectedArticleObj?.ArticleId,
       ArticleNo: targetArticleNo,
       autocode: targetAutocode,
@@ -2743,6 +2754,7 @@ export function useProductDetail({ storeinit, searchParams, params }) {
       Size: selectedArticleObj?.Size,
       NetWeight: selectedArticleObj?.NetWeight,
     });
+    updateSolitaireSelection(selectedSolitaire);
 
     const chosenColor = selectedArticleObj?.MetalColor || metalCombo?.MetalColor || metalCombo?.MetalColorName || selectedArticleObj?.metalcolorname;
     if (chosenColor) {
@@ -3080,6 +3092,11 @@ export function useProductDetail({ storeinit, searchParams, params }) {
     defaultArticleId,
     setDefaultArticleId,
     handleCustomizerConfirm,
+    solitaireCustomization: {
+      enabled: singleProd?.isSolitairealterinweb ?? initialDecodeUrl?.isSolitairealterinweb,
+      selection: solitaireSelection,
+      onChange: updateSolitaireSelection,
+    },
     compressAndEncode,
     handleMoveToDetail,
     handleCartandWish,
