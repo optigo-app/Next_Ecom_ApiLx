@@ -3,6 +3,7 @@
  * 1. storeinit (rd[0])
  * 2. account (rd1)
  * 3. companyinfo (rd2[0])
+ * 4. listing_filter_flags (rd3)
  *
  * Emulates the exact API response contract with sub-millisecond read latency (< 0.2ms).
  */
@@ -27,12 +28,23 @@ function cleanRow(row, excludeFields = ["id", "created_at", "updated_at", "displ
     return cleaned;
 }
 
+export function getListingFilterFlags(db) {
+    if (!db) return [];
+    const hasFilterTable = db.prepare(`
+        SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'listing_filter_flags'
+    `).get();
+    return hasFilterTable ? db.prepare(`
+        SELECT id, FilterName, master_filter_id, DisplayName, IsVisible, Domain
+        FROM listing_filter_flags ORDER BY display_order
+    `).all() : [];
+}
+
 /**
  * Fetches storeInit data from SQLite for the connected tenant database
  * @param {import('better-sqlite3').Database} db
  * @param {object} [options]
  * @param {string} [options.domain] - Optional domain filter
- * @returns {{ Status: string, Message: string, Data: { rd: object[], rd1: object[], rd2: object[] } }}
+ * @returns {{ Status: string, Message: string, Data: { rd: object[], rd1: object[], rd2: object[], rd3: object[] } }}
  */
 export function getStoreInit(db, options = {}) {
     const domain = sanitizeDomainName(options.domain);
@@ -44,7 +56,7 @@ export function getStoreInit(db, options = {}) {
             .prepare("SELECT * FROM storeinit WHERE domain = ? COLLATE NOCASE LIMIT 1")
             .get(domain);
         if (!storeInitRow) {
-            return { Status: "404", Message: "StoreInit not found for this domain.", Data: { rd: [], rd1: [], rd2: [] } };
+            return { Status: "404", Message: "StoreInit not found for this domain.", Data: { rd: [], rd1: [], rd2: [], rd3: [] } };
         }
 
         // 2. Fetch account (rd1)
@@ -63,6 +75,7 @@ export function getStoreInit(db, options = {}) {
         const rd = cleanedStoreInit ? [cleanedStoreInit] : [];
         const rd1 = accountRows || [];
         const rd2 = cleanedCompanyInfo ? [cleanedCompanyInfo] : [];
+        const rd3 = getListingFilterFlags(db);
 
         return {
             Status: "200",
@@ -70,11 +83,13 @@ export function getStoreInit(db, options = {}) {
             Data: {
                 rd,
                 rd1,
-                rd2
+                rd2,
+                rd3
             },
             rd,
             rd1,
-            rd2
+            rd2,
+            rd3
         };
     } catch (err) {
         console.error("[getStoreInit] Error reading from SQLite:", err.message);
@@ -84,7 +99,8 @@ export function getStoreInit(db, options = {}) {
             Data: {
                 rd: [],
                 rd1: [],
-                rd2: []
+                rd2: [],
+                rd3: []
             }
         };
     }
