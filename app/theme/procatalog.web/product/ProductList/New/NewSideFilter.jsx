@@ -1,4 +1,5 @@
 import { isPriceHidden } from "@/app/(core)/utils/storeFlags";
+import { getListingFilterFlag, getListingSidebarFilters } from "@/app/(core)/utils/product/listingSidebarFilters";
 import React from "react";
 import {
     Drawer,
@@ -138,6 +139,7 @@ const FilterSidebar = ({
     filterCount,
     handelFilterClearAll,
     filterData,
+    listingFilterFlags,
     storeInit: storeInitProp,
     storeinit: storeinitProp,
     loginCurrency,
@@ -207,6 +209,8 @@ const FilterSidebar = ({
     isBelow768,
     isInline = false,
 }) => {
+    const metalFilter = getListingFilterFlag(listingFilterFlags, "metal");
+    const diamondQualityFilter = getListingFilterFlag(listingFilterFlags, "diamond quality");
   const { format: formatCurrency, symbol: currencySymbol } = useCurrency();
     const storeInit = storeInitProp || storeinitProp;
     const [expandedFilters, setExpandedFilters] = React.useState({});
@@ -299,7 +303,7 @@ const FilterSidebar = ({
                     bgcolor: "#f7f7f7",
                 }}
             >
-                {filterData?.map((item, index) => {
+                {getListingSidebarFilters(filterData, listingFilterFlags)?.map((item, index) => {
                     // 💡 Category, collection, brand, etc.
                     if (!item?.id?.includes("Range") && !item?.id?.includes("Price")) {
                         let parsedOpts = [];
@@ -314,7 +318,7 @@ const FilterSidebar = ({
                         const visibleOpts = isExpanded ? parsedOpts : parsedOpts.slice(0, VISIBLE_FILTER_OPTIONS);
 
                         return (
-                            <FilterCard key={index} title={formatFilterTitle(item?.Fil_DisName)}>
+                            <FilterCard key={index} title={item.sidebarLabel || formatFilterTitle(item?.Fil_DisName)}>
                                 <Box
                                     sx={{
                                         display: "flex",
@@ -384,7 +388,7 @@ const FilterSidebar = ({
                     // 💰 Price filter
                     if (!isPriceHidden(storeInit) && (item?.id?.includes("Price") || item?.id?.toLowerCase() === "price" || item?.Name === "Price")) {
                         return (
-                            <FilterCard key={index} title={formatFilterTitle(item?.Fil_DisName)}>
+                            <FilterCard key={index} title={item.sidebarLabel || formatFilterTitle(item?.Fil_DisName)}>
                                 <Box
                                     sx={{
                                         display: "flex",
@@ -507,7 +511,7 @@ const FilterSidebar = ({
                     // 💎 Range-type filters (Diamond, NetWt, Gross)
                     if (item?.Name?.includes("Diamond"))
                         return (
-                            <FilterCard key={index} title={formatFilterTitle(item?.Fil_DisName)}>
+                            <FilterCard key={index} title={item.sidebarLabel || formatFilterTitle(item?.Fil_DisName)}>
                                 <RangeFilterView
                                     ele={item}
                                     sliderValue={sliderValue}
@@ -525,7 +529,7 @@ const FilterSidebar = ({
 
                     if (item?.Name?.includes("Wastage"))
                         return (
-                            <FilterCard key={index} title={formatFilterTitle(item?.Fil_DisName)}>
+                            <FilterCard key={index} title={item.sidebarLabel || formatFilterTitle(item?.Fil_DisName)}>
                                 <RangeFilterView3
                                     ele={item}
                                     sliderValue3={sliderValue3}
@@ -543,7 +547,7 @@ const FilterSidebar = ({
 
                     if (item?.Name?.includes("Gross"))
                         return (
-                            <FilterCard key={index} title={formatFilterTitle(item?.Fil_DisName)}>
+                            <FilterCard key={index} title={item.sidebarLabel || formatFilterTitle(item?.Fil_DisName)}>
                                 <RangeFilterView2
                                     ele={item}
                                     sliderValue2={sliderValue2}
@@ -561,7 +565,7 @@ const FilterSidebar = ({
 
                     if (item?.Name?.includes("NetWt"))
                         return (
-                            <FilterCard key={index} title={formatFilterTitle(item?.Fil_DisName)}>
+                            <FilterCard key={index} title={item.sidebarLabel || formatFilterTitle(item?.Fil_DisName)}>
                                 <RangeFilterView1
                                     ele={item}
                                     sliderValue1={sliderValue1}
@@ -629,8 +633,8 @@ const FilterSidebar = ({
                     </FilterCard>
 
                     {/* 💍 METAL CUSTOMIZATION */}
-                    {storeInit?.IsMetalCustomization === 1 && (
-                        <FilterCard title="Metal">
+                    {metalFilter.visible && storeInit?.IsMetalCustomization === 1 && (
+                        <FilterCard title={metalFilter.label || "Metal"}>
                                 <FormControl
                                     variant="filled"
                                     size="small"
@@ -671,8 +675,8 @@ const FilterSidebar = ({
                     )}
 
                     {/* 💎 DIAMOND CUSTOMIZATION */}
-                    {storeInit?.IsDiamondCustomization === 1 && (
-                        <FilterCard title="Diamond">
+                    {diamondQualityFilter.visible && storeInit?.IsDiamondCustomization === 1 && (
+                        <FilterCard title={diamondQualityFilter.label || "Diamond"}>
                                 <FormControl
                                     variant="filled"
                                     size="small"

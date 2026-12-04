@@ -3,7 +3,6 @@ import { getTenantDb } from "@/db/tenantManager";
 import { truncateAllData } from "@/db/schema/index";
 import { deleteDesigns } from "@/db/procedures/deleteDesigns";
 import { deleteMenus } from "@/db/procedures/deleteMenus";
-import { deleteMenuFilters } from "@/db/procedures/deleteMenuFilters";
 import { deleteStoreInit } from "@/db/procedures/deleteStoreInit";
 import { deletePackageMaster } from "@/db/procedures/deletePackageMaster";
 import { deleteAlbums } from "@/db/procedures/deleteAlbums";
@@ -17,7 +16,7 @@ export const dynamic = "force-dynamic";
  * POST/DELETE /api/sqlite/clear?domain=beluxjewel.web&table=designs
  * Query params or body:
  * - domain: required
- * - table: "designs" | "products" | "menus" | "filters" | "storeinit" | "package-master" | "all"
+ * - table: "designs" | "products" | "menus" | "storeinit" | "package-master" | "albums" | "all"
  */
 async function handleClear(req) {
   try {
@@ -38,6 +37,12 @@ async function handleClear(req) {
 
     const { searchParams } = new URL(req.url);
     const table = (searchParams.get("table") || body.table || "all").toLowerCase();
+    if (table === "filters" || table === "menu_filters") {
+      return NextResponse.json(
+        { success: false, error: "Stored menu filters have been removed." },
+        { status: 410 }
+      );
+    }
 
     const db = getTenantDb(targetDomain);
     let result;
@@ -49,10 +54,6 @@ async function handleClear(req) {
         break;
       case "menus":
         result = deleteMenus(db);
-        break;
-      case "filters":
-      case "menu_filters":
-        result = deleteMenuFilters(db);
         break;
       case "storeinit":
       case "store-init":
@@ -70,7 +71,7 @@ async function handleClear(req) {
         truncateAllData(db);
         result = {
           success: true,
-          message: "All tables (designs, menus, filters, storeinit, account, companyinfo, packagemaster, albums) cleared.",
+          message: "All tenant data cleared.",
         };
         break;
     }

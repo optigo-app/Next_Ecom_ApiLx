@@ -1,8 +1,9 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useState } from "react";
 import {
   Box,
+  CircularProgress,
   Drawer,
   IconButton,
   List,
@@ -13,7 +14,8 @@ import CloseIcon from "@mui/icons-material/Close";
 import KeyboardArrowDownIcon from "@mui/icons-material/KeyboardArrowDown";
 import CheckIcon from "@mui/icons-material/Check";
 import useCurrency from "@/app/(core)/hooks/useCurrency";
-import { getCurrencyList, getCurrencyFlag } from "@/app/(core)/utils/Glob_Functions/Currency";
+import { useMaster } from "@/app/(core)/contexts/MasterProvider";
+import { getCurrencyFlag } from "@/app/(core)/utils/Glob_Functions/Currency";
 import { decodeEntities } from "@/app/(core)/utils/product/productListingHelpers";
 
 const SymbolBadge = ({ symbol, size = 30, active = false }) => (
@@ -77,45 +79,32 @@ const CurrencyBadge = ({ currency, size = 30, active = false }) => {
  * every `useCurrency` consumer — API payloads stay in the base currency.
  */
 const CurrencySwitcher = ({ color = "inherit" }) => {
-  const { currency, symbol, code, select } = useCurrency();
+  const { currency, code, select, list } = useCurrency();
+  const { isMasterReady } = useMaster();
   const [open, setOpen] = useState(false);
-  const [list, setList] = useState(() => getCurrencyList());
-  // Render only after mount — server HTML must match the first client render
-  // exactly, otherwise hydration discards the header tree and the chip vanishes.
+  // Keep the first client render identical to the server's loading chip.
   const [mounted, setMounted] = useState(false);
   useEffect(() => setMounted(true), []);
 
-  // The CURRENCYCOMBO master can arrive after mount — refresh on open,
-  // with one delayed retry so the drawer never stays empty.
-  useEffect(() => {
-    if (!open) return;
-    setList(getCurrencyList());
-    const t = setTimeout(() => {
-      setList((prev) => (prev.length ? prev : getCurrencyList()));
-    }, 800);
-    return () => clearTimeout(t);
-  }, [open]);
-
-  const items = useMemo(() => {
-    if (list.length) return list;
-    return currency ? [currency] : [];
-  }, [list, currency]);
-
-  const displaySymbol = decodeEntities(symbol) || "¤";
-  const displayCode = code || "";
-
-  if (!mounted) return null;
+  const items = list.length ? list : currency ? [currency] : [];
+  const loading = !mounted || (!items.length && !isMasterReady);
+  const unavailable = !loading && !items.length;
 
   return (
     <>
       <Box
         component="button"
         type="button"
-        aria-label="Change currency"
+        aria-label={loading ? "Loading currency" : unavailable ? "Currency unavailable" : "Change currency"}
+        aria-busy={loading}
+        disabled={loading || unavailable}
         onClick={() => setOpen(true)}
         sx={{
           display: "inline-flex",
           alignItems: "center",
+          justifyContent: "center",
+          minWidth: 84,
+          minHeight: 30,
           gap: 0.6,
           px: 1,
           py: 0.5,
@@ -129,19 +118,20 @@ const CurrencySwitcher = ({ color = "inherit" }) => {
           opacity: 0.85,
           transition: "opacity 0.2s ease",
           "&:hover": { opacity: 1 },
+          "&:disabled": { cursor: "default" },
         }}
       >
-        {currency ? (
-          <CurrencyBadge currency={currency} size={20} />
+        {loading ? (
+          <CircularProgress size={14} thickness={4} color="inherit" aria-hidden="true" />
         ) : (
-          <SymbolBadge symbol={displaySymbol} size={20} />
+          <>
+            {currency && <CurrencyBadge currency={currency} size={20} />}
+            <Typography component="span" sx={{ fontSize: 12, fontWeight: 600, letterSpacing: 0.5 }}>
+              {code || "Currency"}
+            </Typography>
+            {!unavailable && <KeyboardArrowDownIcon sx={{ fontSize: 16 }} />}
+          </>
         )}
-        {displayCode && (
-          <Typography component="span" sx={{ fontSize: 12, fontWeight: 600, letterSpacing: 0.5 }}>
-            {displayCode}
-          </Typography>
-        )}
-        <KeyboardArrowDownIcon sx={{ fontSize: 16 }} />
       </Box>
 
       <Drawer
@@ -188,7 +178,7 @@ const CurrencySwitcher = ({ color = "inherit" }) => {
         <List disablePadding sx={{ py: 0.5, overflowY: "auto" }}>
           {items.length === 0 && (
             <Typography sx={{ px: 2, py: 3, fontSize: 13, color: "#777" }}>
-              Loading currencies…
+              {loading ? "Loading currencies…" : "No currencies available"}
             </Typography>
           )}
           {items.map((c) => {

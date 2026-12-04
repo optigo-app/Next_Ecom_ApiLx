@@ -6,11 +6,11 @@
 import { ensurePolicyCategoriesTable } from "./policyCategories.js";
 import { PRAGMAS_SQL } from "./pragmas.js";
 import { DESIGNS_TABLE_SQL } from "./designs.js";
-import { MENU_FILTERS_TABLE_SQL } from "./menuFilters.js";
 import { SYNC_LOGS_TABLE_SQL } from "./syncLogs.js";
 import { STORE_INIT_TABLE_SQL, ensureStoreInitColumns } from "./storeInit.js";
 import { ACCOUNT_TABLE_SQL } from "./account.js";
 import { COMPANY_INFO_TABLE_SQL } from "./companyInfo.js";
+import { LISTING_FILTER_FLAGS_TABLE_SQL } from "./listingFilterFlags.js";
 import { MENUS_TABLE_SQL } from "./menus.js";
 import { PACKAGEMASTER_TABLE_SQL } from "./packagemaster.js";
 import { RECENTLY_VIEWED_TABLE_SQL } from "./recentlyViewed.js";
@@ -44,12 +44,12 @@ import {
 export {
     PRAGMAS_SQL,
     DESIGNS_TABLE_SQL,
-    MENU_FILTERS_TABLE_SQL,
     SYNC_LOGS_TABLE_SQL,
     STORE_INIT_TABLE_SQL,
     ensureStoreInitColumns,
     ACCOUNT_TABLE_SQL,
     COMPANY_INFO_TABLE_SQL,
+    LISTING_FILTER_FLAGS_TABLE_SQL,
     MENUS_TABLE_SQL,
     PACKAGEMASTER_TABLE_SQL,
     RECENTLY_VIEWED_TABLE_SQL,
@@ -81,11 +81,11 @@ export {
 // Unified DDL across all multi-tenant tables
 export const SCHEMA_SQL = [
     PRAGMAS_SQL,
-    MENU_FILTERS_TABLE_SQL,
     SYNC_LOGS_TABLE_SQL,
     STORE_INIT_TABLE_SQL,
     ACCOUNT_TABLE_SQL,
     COMPANY_INFO_TABLE_SQL,
+    LISTING_FILTER_FLAGS_TABLE_SQL,
     MENUS_TABLE_SQL,
     PACKAGEMASTER_TABLE_SQL,
     RECENTLY_VIEWED_TABLE_SQL,
@@ -102,8 +102,8 @@ export const SCHEMA_SQL = [
  */
 export function truncateAllData(db) {
     try {
-        const legacyTables = db.prepare("SELECT name FROM sqlite_master WHERE type = 'table' AND name IN ('designs', 'menu_filters')").all();
-        for (const { name } of legacyTables) db.exec(`DELETE FROM "${name}";`);
+        const optionalTables = db.prepare("SELECT name FROM sqlite_master WHERE type = 'table' AND name IN ('designs', 'listing_filter_flags')").all();
+        for (const { name } of optionalTables) db.exec(`DELETE FROM "${name}";`);
         db.exec(`
             DELETE FROM sync_logs;
             DELETE FROM storeinit;
@@ -116,7 +116,7 @@ export function truncateAllData(db) {
             DELETE FROM website_color;
             DELETE FROM metal_density;
             DELETE FROM metal_type_master;
-            DELETE FROM sqlite_sequence WHERE name IN ('menu_filters', 'sync_logs', 'storeinit', 'account', 'companyinfo', 'menus', 'packagemaster', 'albums', 'website_content', 'website_color');
+            DELETE FROM sqlite_sequence WHERE name IN ('sync_logs', 'storeinit', 'account', 'companyinfo', 'menus', 'packagemaster', 'albums', 'website_content', 'website_color');
         `);
         db.pragma("wal_checkpoint(TRUNCATE)");
         return true;

@@ -1,4 +1,5 @@
 import { ensureStoreInitColumns } from "../schema/storeInit.js";
+import { LISTING_FILTER_FLAGS_TABLE_SQL } from "../schema/listingFilterFlags.js";
 
 /**
  * Normalizes input value safely for SQLite binding
@@ -24,7 +25,7 @@ function toReal(val, fallback = 0.0) {
  * Saves complete storeInit data into SQLite with atomic transaction
  * @param {import('better-sqlite3').Database} db
  * @param {object} rawPayload - Raw JSON payload from API or file
- * @returns {{ success: boolean, count: { rd: number, rd1: number, rd2: number }, elapsedMs: number }}
+ * @returns {{ success: boolean, count: { rd: number, rd1: number, rd2: number, rd3: number }, elapsedMs: number }}
  */
 export function saveStoreInit(db, rawPayload = {}) {
     const startTime = performance.now();
@@ -34,6 +35,7 @@ export function saveStoreInit(db, rawPayload = {}) {
     const rd = Array.isArray(dataContainer?.rd) ? dataContainer.rd[0] || {} : dataContainer?.rd || {};
     const rd1 = Array.isArray(dataContainer?.rd1) ? dataContainer.rd1 : [];
     const rd2 = Array.isArray(dataContainer?.rd2) ? dataContainer.rd2[0] || {} : dataContainer?.rd2 || {};
+    const rd3 = dataContainer?.rd3;
 
     ensureStoreInitColumns(db);
 
@@ -1118,6 +1120,20 @@ export function saveStoreInit(db, rawPayload = {}) {
                 VisitorId: toInt(rd2.VisitorId)
             });
         }
+
+        if (Array.isArray(rd3)) {
+            db.exec(LISTING_FILTER_FLAGS_TABLE_SQL);
+            db.prepare("DELETE FROM listing_filter_flags").run();
+            const insertFilter = db.prepare(`
+                INSERT INTO listing_filter_flags (
+                    display_order, id, FilterName, master_filter_id, DisplayName, IsVisible, Domain
+                ) VALUES (?, ?, ?, ?, ?, ?, ?)
+            `);
+            rd3.forEach((row, index) => {
+                insertFilter.run(index, row.id, row.FilterName, row.master_filter_id,
+                    toText(row.DisplayName), row.IsVisible, row.Domain);
+            });
+        }
     });
 
     transaction();
@@ -1133,7 +1149,8 @@ export function saveStoreInit(db, rawPayload = {}) {
         count: {
             rd: Object.keys(rd).length > 0 ? 1 : 0,
             rd1: rd1.length,
-            rd2: Object.keys(rd2).length > 0 ? 1 : 0
+            rd2: Object.keys(rd2).length > 0 ? 1 : 0,
+            rd3: Array.isArray(rd3) ? rd3.length : 0
         },
         elapsedMs
     };

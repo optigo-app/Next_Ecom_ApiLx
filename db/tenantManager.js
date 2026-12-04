@@ -1,7 +1,7 @@
 import Database from "better-sqlite3";
 import fs from "fs";
 import path from "path";
-import { initSchema, MENU_FILTERS_TABLE_SQL } from "./schema.js";
+import { initSchema } from "./schema.js";
 import { ensureStoreInitColumns } from "./schema/storeInit.js";
 import { ensureMetalDensityTable } from "./schema/metalDensity.js";
 import { ensureAlbumsTable } from "./schema/albums.js";
@@ -127,8 +127,12 @@ export function getTenantDb(domain, options = {}) {
             // Initialize Schema, WAL mode and default metadata only for newly created databases
             initSchema(db, cleanDomain, themeInfo);
         } else {
-            // Ensure shared tables for existing databases
-            db.exec(MENU_FILTERS_TABLE_SQL);
+            // Migrate databases that still have the retired filter option cache.
+            try {
+                db.exec("DROP TABLE IF EXISTS menu_filters");
+            } catch (err) {
+                console.warn("[getTenantDb] Could not remove the retired menu_filters table:", err.message);
+            }
             try {
                 ensureStoreInitColumns(db);
                 ensureMetalDensityTable(db);
