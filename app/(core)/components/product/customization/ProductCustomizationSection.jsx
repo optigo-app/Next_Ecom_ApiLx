@@ -3,6 +3,8 @@ import React, { useRef, useState } from "react";
 import { Box, Button, Chip, Drawer, IconButton, Typography } from "@mui/material";
 import CloseIcon from "@mui/icons-material/Close";
 import DesignBaseCustomization from "./DesignBaseCustomization";
+import SolitaireCustomization, { useSolitaireOptions } from "./SolitaireCustomization";
+import { resolveProductStockStatus } from "@/app/(core)/utils/product/stockUtils";
 
 /**
  * Single customization section for the product detail page of every theme.
@@ -23,6 +25,7 @@ const ProductCustomizationSection = ({
   drawerAnchor = "right",
   ArticleDrawer,
   articleDrawerProps = {},
+  solitaireCustomization,
   triggerClassName,
   triggerContent,
   sheetClassName,
@@ -37,6 +40,17 @@ const ProductCustomizationSection = ({
   const closeCustomizer = () => setIsCustomizerOpen(false);
   const restoreFocus = () => triggerRef.current?.focus({ preventScroll: true });
   const enabled = Number(storeInit?.IsProductWebCustomization) === 1;
+  const designArticleId = designProps.articleIdentity?.ArticleId || articleDrawerProps.defaultArticleId || articleDrawerProps.rd1?.[0]?.ArticleId;
+  const designSolitaireOptions = useSolitaireOptions({
+    open: enabled && isModeKnown && isDesignBase && (!designBaseInDrawer || isCustomizerOpen),
+    enabled: solitaireCustomization?.enabled,
+    articleId: designArticleId,
+    rd2: articleDrawerProps.rd2,
+    selection: solitaireCustomization?.selection,
+  });
+  const designArticle = designProps.articleIdentity ?? articleDrawerProps.rd1?.find((row) => String(row.ArticleId) === String(designArticleId));
+  const { isInStock, isInMemo } = resolveProductStockStatus(designArticle);
+  const designAvailability = isInStock ? "In Stock" : isInMemo ? "In Memo" : "Make to Order";
   const accentColor = isBottomDrawer ? "var(--catalog-accent)" : "#0b2f83";
   const accentDeep = isBottomDrawer ? "var(--catalog-accent-deep)" : "#082360";
   const accentSoft = isBottomDrawer ? "var(--catalog-pale)" : "#f1f5f9";
@@ -85,7 +99,10 @@ const ProductCustomizationSection = ({
   return (
     <>
       {enabled && isModeKnown && isDesignBase && !designBaseInDrawer && (
-        <DesignBaseCustomization storeInit={storeInit} {...designProps} />
+        <>
+          <DesignBaseCustomization storeInit={storeInit} {...designProps} />
+          <SolitaireCustomization options={designSolitaireOptions} onChange={solitaireCustomization?.onChange} availability={designAvailability} />
+        </>
       )}
 
       {enabled && isModeKnown && (!isDesignBase || designBaseInDrawer) && (
@@ -185,19 +202,23 @@ const ProductCustomizationSection = ({
             </Box>
           </Box>
           <Box sx={{ p: { xs: 2, sm: 3 }, bgcolor: "var(--catalog-canvas, #f8fafc)", flex: 1, minHeight: 0, overflowY: "auto", overscrollBehaviorY: "contain" }}>
-            {isBottomDrawer && !hasDesignOptions ? (
+            {isBottomDrawer && !hasDesignOptions && !designSolitaireOptions ? (
               <Typography sx={{ fontSize: 14, color: "#475569" }}>
                 No customization options are available for this design.
               </Typography>
             ) : (
               <DesignBaseCustomization storeInit={storeInit} stacked {...designProps} />
             )}
+            <SolitaireCustomization options={designSolitaireOptions} onChange={solitaireCustomization?.onChange} availability={designAvailability} />
           </Box>
           <Box sx={{ p: 2.5, pb: isBottomDrawer ? "calc(20px + env(safe-area-inset-bottom))" : undefined, borderTop: "1px solid #e2e8f0", bgcolor: "#fff", flexShrink: 0 }}>
             <Button
               fullWidth
               variant="contained"
-              onClick={closeCustomizer}
+              onClick={() => {
+                if (designSolitaireOptions) solitaireCustomization.onChange?.(designSolitaireOptions.selection);
+                closeCustomizer();
+              }}
               sx={{
                 minHeight: 54,
                 borderRadius: isBottomDrawer ? 2.5 : 2,
@@ -222,6 +243,7 @@ const ProductCustomizationSection = ({
           open={isCustomizerOpen}
           onClose={closeCustomizer}
           storeInit={storeInit}
+          solitaireCustomization={solitaireCustomization}
           {...articleDrawerProps}
           anchor={drawerAnchor}
           sheetClassName={sheetClassName}

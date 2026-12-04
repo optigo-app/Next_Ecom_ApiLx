@@ -1,3 +1,5 @@
+import { MENUS_TABLE_SQL } from "../schema/menus.js";
+
 /**
  * Saves menu items from GETMENU API into menus table.
  * Strategy: DELETE all existing rows first, then INSERT fresh batch — atomic transaction.
@@ -7,7 +9,7 @@
  * @param {Array<object>|object} rawPayload - array or response payload of menu objects from GETMENU API
  * @returns {{ totalReceived: number, savedCount: number, deletedCount: number, elapsedMs: number, success: boolean }}
  */
-export function saveMenus(db, rawPayload = []) {
+export function saveMenus(db, rawPayload = [], { allowEmpty = false } = {}) {
     const startTime = performance.now();
 
     // Extract rd array if wrapped in Data or rd
@@ -18,7 +20,7 @@ export function saveMenus(db, rawPayload = []) {
         menuList = rawPayload?.Data?.rd || rawPayload?.rd || [];
     }
 
-    if (!Array.isArray(menuList) || menuList.length === 0) {
+    if (!Array.isArray(menuList) || (menuList.length === 0 && !allowEmpty)) {
         return {
             totalReceived: 0,
             savedCount: 0,
@@ -28,7 +30,7 @@ export function saveMenus(db, rawPayload = []) {
         };
     }
 
-    const insertStmt = db.prepare(`
+    const insertSql = `
         INSERT INTO menus (
             id,
             SrNo,
@@ -80,7 +82,7 @@ export function saveMenus(db, rawPayload = []) {
             @ExclusiveCustomerId,
             CURRENT_TIMESTAMP
         )
-    `);
+    `;
 
     const getVal = (row, ...keys) => {
         for (const k of keys) {
@@ -97,6 +99,8 @@ export function saveMenus(db, rawPayload = []) {
 
     // ── Atomic: wipe + re-insert in one transaction ──────────────────────────
     const executeBatch = db.transaction((rows) => {
+        db.exec(MENUS_TABLE_SQL);
+        const insertStmt = db.prepare(insertSql);
         // 1. Delete all existing menus (exact sync — no stale rows left behind)
         const deleteInfo = db.prepare("DELETE FROM menus").run();
         const deletedCount = deleteInfo.changes;
@@ -104,12 +108,15 @@ export function saveMenus(db, rawPayload = []) {
         // 2. Insert fresh rows
         let count = 0;
         for (const row of rows) {
+            const srNo = toStr(getVal(row, "SrNo", "srno", "srNo", "Srno"));
             const rawId = getVal(row, "id", "Id", "ID");
-            if (rawId === undefined || rawId === null || rawId === "") continue;
+            const hasId = rawId !== undefined && rawId !== "";
+            const id = hasId ? toInt(rawId) : Number(srNo);
+            if (!hasId && (!Number.isSafeInteger(id) || id <= 0)) continue;
 
             insertStmt.run({
-                id: toInt(rawId),
-                SrNo: toStr(getVal(row, "SrNo", "srno", "srNo", "Srno")),
+                id,
+                SrNo: srNo,
                 levelid: toInt(getVal(row, "levelid", "LevelId", "Levelid", "levelId")),
                 menuid: toInt(getVal(row, "menuid", "MenuId", "Menuid", "menuId")),
                 menuname: toStr(getVal(row, "menuname", "MenuName", "menuName")),
@@ -135,10 +142,14 @@ export function saveMenus(db, rawPayload = []) {
             count++;
         }
 
+        if (rows.length > 0 && count === 0) {
+            throw new Error("Menu payload contained no rows with a usable id or SrNo");
+        }
+
         return { savedCount: count, deletedCount };
     });
 
-    const { savedCount, deletedCount } = executeBatch(menuList);
+    const { savedCount, deletedCount } = executeBatch.immediate(menuList);
     const elapsedMs = Math.round((performance.now() - startTime) * 100) / 100;
 
     return {

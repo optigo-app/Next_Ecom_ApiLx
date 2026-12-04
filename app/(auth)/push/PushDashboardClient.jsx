@@ -169,13 +169,22 @@ export default function PushDashboardClient() {
         //     "FrontEnd_RegNo": "80kgizbiduw5e7gg"
         //   }
         // ],
-        Config: {
-    "Laboursetid": 20,
-    "diamondpricelistName": "BEdiamond",
-    "colorstonepricelistName": "BEcolorStone",
-    "SettingPriceUniqueNo": 11,
-    "ALC": ""
-        }
+        "Config": [
+          {
+            "Laboursetid": 20,
+            "diamondpricelistName": "BEdiamond",
+            "colorstonepricelistName": "BEcolorStone",
+            "SettingPriceUniqueNo": 11,
+            "ALC": ""
+          },
+          {
+            "Laboursetid": 20,
+            "diamondpricelistName": "BEdiamond2",
+            "colorstonepricelistName": "BEcolorStone",
+            "SettingPriceUniqueNo": 11,
+            "ALC": ""
+          }
+        ]
       },
       null,
       2

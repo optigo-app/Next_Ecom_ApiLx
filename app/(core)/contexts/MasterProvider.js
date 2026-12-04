@@ -9,6 +9,7 @@ import { CountryCodeListApi } from "@/app/(core)/utils/API/Auth/CountryCodeListA
 import { RegisterMasterApi } from "@/app/(core)/utils/API/Auth/RegisterMasterApi";
 import { MetalTypeComboAPI } from "@/app/(core)/utils/API/Combo/MetalTypeComboAPI";
 import { fetchPayMaster } from "@/app/(core)/utils/API/OrderFlow/Paymaster";
+import { GetSolitaireMaster } from "@/app/(core)/utils/API/Combo/SolitaireMaster";
 import Cookies from "js-cookie";
 
 import { getSession, setSession } from "../utils/FetchSessionData";
@@ -20,9 +21,9 @@ import { getOrCreateVisitorId } from "../utils/VisitorId";
 
 const masterContext = createContext({
   cacheList: null,
-  setCacheList: () => {},
+  setCacheList: () => { },
   isMasterReady: false,
-  clearAllCacheData: () => {},
+  clearAllCacheData: () => { },
 });
 
 export const MasterProvider = ({
@@ -118,9 +119,10 @@ export const MasterProvider = ({
 
     try {
       // Fetch all master combo APIs concurrently
-      const [mt, dia, mc, cs, curr, country, b2bMaster] = await Promise.all([
+      const [mt, dia, sm, mc, cs, curr, country, b2bMaster] = await Promise.all([
         MetalTypeComboAPI(finalID),
         DiamondQualityColorComboAPI(finalID),
+        GetSolitaireMaster(finalID),
         MetalColorCombo(finalID),
         ColorStoneQualityColorComboAPI(finalID),
         CurrencyComboAPI(finalID),
@@ -133,6 +135,7 @@ export const MasterProvider = ({
       if (dia?.Data?.rd) setSession("diamondQualityColorCombo", dia.Data.rd);
       if (mc?.Data?.rd) setSession("MetalColorCombo", mc.Data.rd);
       if (cs?.Data?.rd) setSession("ColorStoneQualityColorCombo", cs.Data.rd);
+      if (sm?.Data?.rd) setSession("SolitaireMaster", sm.Data.rd);
       if (curr?.Data?.rd) {
         setSession("CurrencyCombo", curr.Data.rd);
         // sessionStorage writes don't fire "storage" in this tab — notify
@@ -164,12 +167,12 @@ export const MasterProvider = ({
     setIsMasterReady(false);
   };
 
-const value = useMemo(() => ({
-  cacheList,
-  setCacheList,
-  isMasterReady,
-  clearAllCacheData,
-}), [cacheList, isMasterReady, clearAllCacheData]);
+  const value = useMemo(() => ({
+    cacheList,
+    setCacheList,
+    isMasterReady,
+    clearAllCacheData,
+  }), [cacheList, isMasterReady, clearAllCacheData]);
 
 
   return (

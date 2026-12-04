@@ -6,26 +6,22 @@ import Page from "./Page";
 
 export default async function TopSection() {
   const { marquee, isError, error } = await getWebContentManagement();
- 
+
   if (isError) {
     console.error("[TopSection] Error loading banners:", error);
   }
-
-   
-   console.log("TCL: TopSection -> marquee",marquee )
-
   if (BELUX_JEWEL) {
-   
-   console.log("TCL: TopSection -> marquee",marquee )
-  if (marquee&&marquee?.visible) {
-    return (
-      <>
-        <Page Marquee={marquee} />
-      </>
-    );
+
+    console.log("TCL: TopSection -> marquee", marquee)
+    if (marquee && marquee?.visible) {
+      return (
+        <>
+          <Page Marquee={marquee} />
+        </>
+      );
+    }
+
   }
 
-}
-
-return null;
+  return null;
 }

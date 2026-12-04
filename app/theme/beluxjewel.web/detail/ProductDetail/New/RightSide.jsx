@@ -91,6 +91,7 @@ const RightSide = ({
   defaultArticleId,
   customizationDetail,
   onCustomizerConfirm,
+  solitaireCustomization,
   rd1CartMap = {},
   storeCartArr,
   storeWishArr,
@@ -678,6 +679,7 @@ const RightSide = ({
               showColorStoneCustomization,
             }}
             ArticleDrawer={CustomizerDrawer}
+            solitaireCustomization={solitaireCustomization}
             articleDrawerProps={{
               rd1,
               rd2,
