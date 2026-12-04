@@ -32,7 +32,8 @@ export default function QuantityStepper({
   const isSquare = variant === "square";
   const parsed = parseInt(value, 10);
   const numValue = isNaN(parsed) ? null : parsed;
-  const displayStr = numValue == null ? "" : String(numValue);
+  const displayValue = max != null && numValue != null ? Math.min(max, numValue) : numValue;
+  const displayStr = displayValue == null ? "" : String(displayValue);
 
   const [focused, setFocused] = useState(false);
   const [text, setText] = useState(displayStr);
@@ -50,7 +51,7 @@ export default function QuantityStepper({
     if (next !== numValue) onChange?.(next);
   };
 
-  const step = (delta) => commit(String((numValue ?? min) + delta));
+  const step = (delta) => commit(String((displayValue ?? min) + delta));
 
   return (
     <Box
@@ -124,12 +125,11 @@ export default function QuantityStepper({
           onChange={(e) => {
             const v = e.target.value;
             if (!/^\d*$/.test(v)) return;
-            setText(v);
-            if (commitOnType) {
-              const typed = parseInt(v, 10);
-              if (!isNaN(typed) && typed >= min && typed !== numValue) {
-                onChange?.(max != null ? Math.min(max, typed) : typed);
-              }
+            const typed = parseInt(v, 10);
+            const next = max != null ? Math.min(max, typed) : typed;
+            setText(next !== typed && !isNaN(typed) ? String(next) : v);
+            if (commitOnType && next >= min && next !== numValue) {
+              onChange?.(next);
             }
           }}
           onBlur={() => {

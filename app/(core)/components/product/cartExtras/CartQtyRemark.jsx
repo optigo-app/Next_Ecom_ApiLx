@@ -3,6 +3,7 @@
 import React, { useEffect, useRef, useState } from "react";
 import { Box, CircularProgress, TextField, Typography } from "@mui/material";
 import QuantityStepper from "@/app/components/testcheckout/components/QuantityStepper";
+import { MAX_PRODUCT_QUANTITY } from "@/app/(core)/utils/product/productQuantity";
 
 const labelSx = {
   fontSize: "0.78rem",
@@ -28,7 +29,7 @@ export default function CartQtyRemark({
   remark = "",
   onRemarkChange,
   isSaving = false,
-  maxQty = 1000,
+  maxQty = MAX_PRODUCT_QUANTITY,
   fullWidth = true,
 }) {
   const [draft, setDraft] = useState(remark ?? "");
@@ -83,7 +84,7 @@ export default function CartQtyRemark({
         <QuantityStepper
           variant="square"
           value={quantity}
-          max={maxQty}
+          max={Math.min(maxQty ?? MAX_PRODUCT_QUANTITY, MAX_PRODUCT_QUANTITY)}
           sx={fullWidth ? { width: "100%" } : undefined}
           commitOnType
           onChange={(next) => onQuantityChange?.(next, isInCart)}

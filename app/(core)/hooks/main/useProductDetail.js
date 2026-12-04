@@ -36,6 +36,7 @@ import { getSession } from "@/app/(core)/utils/FetchSessionData";
 import { decodeAndDecompress } from "@/app/(core)/utils/seo/seo-utils";
 import { convertNetWeightByMetal } from "@/app/(core)/utils/product/metalWeightConversion";
 import { getSolitairePayload } from "@/app/(core)/utils/product/solitaireCustomization";
+import { clampProductQuantity } from "@/app/(core)/utils/product/productQuantity";
 
 const imageNotFound = "/image-not-found.jpg";
 const noImageFound = imageNotFound;
@@ -849,7 +850,7 @@ export function useProductDetail({ storeinit, searchParams, params }) {
 
   // Not in cart: only local state (sent with ADDTOCART). In cart: debounced API.
   const handleCartQtyChange = (next, isInCart) => {
-    const qty = Math.max(1, parseInt(next, 10) || 1);
+    const qty = clampProductQuantity(next);
     qtySaveRef.current.editedAt = Date.now();
     qtySaveRef.current.editedKey = variantKeyRef.current;
     setCartQty(qty);
@@ -996,7 +997,7 @@ export function useProductDetail({ storeinit, searchParams, params }) {
         singleProd1?.UnitCostWithMarkUp ||
         singleProd?.UnitCostWithMarkUp,
       Remark: String(cartRemarkRef.current ?? cartRemark ?? "").trim(),
-      Quantity: Math.max(1, Number(cartQty) || 1),
+      Quantity: clampProductQuantity(cartQty),
       Metal_Cost:
         cartCustomization?.TotalMetalCost ||
         singleProd?.Metal_Cost ||
@@ -1097,7 +1098,7 @@ export function useProductDetail({ storeinit, searchParams, params }) {
           syncedRemarkRef.current = String(
             cartRemarkRef.current ?? cartRemark ?? "",
           ).trim();
-          syncedQtyRef.current = Math.max(1, Number(cartQty) || 1);
+          syncedQtyRef.current = prodObj.Quantity;
           broadcast(
             "UPDATE_CART_COUNT",
             cartC,
