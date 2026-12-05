@@ -270,7 +270,7 @@ export default function ForgotPassword({ params, storeInit }) {
                     type="submit"
                     fullWidth
                     size="large"
-                    className="submitBtnForgot"
+                    className="submitBtnForgot_blux"
                     disabled={isLoading || !password.trim() || !confirmPassword.trim()}
                   >
                     {isLoading ? "Saving..." : "Reset Password"}

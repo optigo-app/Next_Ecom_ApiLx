@@ -42,7 +42,7 @@ export default function ContinueWithMobile({ params, searchParams, storeInit }) 
 
   return (
     <Box
-      className="fg_smr_continuMobile_bl"
+      className="fg_smr_continuMobile_blux"
       sx={{
         minHeight: "calc(100vh - 120px)",
         display: "flex",
@@ -260,7 +260,10 @@ export default function ContinueWithMobile({ params, searchParams, storeInit }) 
                     type="submit"
                     fullWidth
                     size="large"
-                    className="submitBtnForgot"
+                    sx={{
+
+                    }}
+                    className="submitBtnForgot_blux"
                     disabled={isLoading || isSubmitting || !mobileNo.trim()}
                   >
                     {isLoading || isSubmitting ? "Processing..." : "Continue"}

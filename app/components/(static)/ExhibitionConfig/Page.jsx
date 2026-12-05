@@ -149,19 +149,22 @@ const MaxBrandMarquee = ({ ExhibitionConfig }) => {
         pt: 8,
       }}
     >
-      <Typography
-        variant="h6"
-        component="p"
-        sx={{
-          mb: { xs: 4, md: 6 },
-          fontWeight: 400,
-          textTransform: "uppercase",
-          fontSize: { xs: "0.8rem", md: "1rem" },
-          color: "#888",
-        }}
-      >
-        {sectionTitle || DEFAULT_TITLE}
-      </Typography>
+      {sectionTitle && (
+        <Typography
+          variant="h6"
+          component="p"
+          sx={{
+            mb: { xs: 4, md: 6 },
+            fontWeight: 400,
+            textTransform: "uppercase",
+            fontSize: { xs: "0.8rem", md: "1rem" },
+            color: "#888",
+          }}
+        >
+          {sectionTitle}
+        </Typography>
+      )}
+
 
       <Box
         sx={{

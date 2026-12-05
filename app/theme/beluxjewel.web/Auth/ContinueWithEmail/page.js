@@ -38,7 +38,7 @@ export default function ContinueWithEmail({ params, searchParams, storeInit }) {
 
   return (
     <Box
-      className="fg_smr_continuemail_bl"
+      className="fg_smr_continuemail_blux"
       sx={{
         minHeight: "calc(100vh - 120px)",
         display: "flex",

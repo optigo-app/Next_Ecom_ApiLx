@@ -34,12 +34,14 @@ export async function generateMetadata() {
   const { branding: content, seo: metaData } = await getWebContentManagement();
 
 
+  console.log("TCL: generateMetadata -> content", content)
+
   return generatePageMetadata(
     {
       metadataBase: new URL(siteUrl),
       title: (content?.identity?.brandName && content?.identity?.brandTagline)
       ? `${content.identity.brandName} | ${content.identity.brandTagline}`
-      : ActiveMeta?.metaData?.title || storeInit?.ufcc || '',
+      :  `${content.identity.brandName} ${content.identity.brandTagline && "|"} ${content.identity.brandTagline}` ,
       description: ActiveMeta?.metaData?.description,
       keywords: ActiveMeta?.metaData?.keywords,
       ogImage: ActiveMeta?.metaData?.ogImage || storeInit?.ogImage,

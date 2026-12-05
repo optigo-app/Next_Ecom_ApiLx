@@ -13,8 +13,8 @@
   }
 
   .submitBtnForgot {
-    background-color: $authbtnbg !important;
-    color: $authbtncolor !important;
+    background-color: var(--storefront-button-background);
+    color: var(--storefront-button-text);
     border-radius: 4px !important;
     text-transform: none !important;
     font-size: 0.95rem !important;

@@ -12,8 +12,8 @@
     display: flex !important;
     justify-content: space-between !important;
     align-items: center !important;
-    background-color: $authbtnbg !important;
-    color: $authbtncolor !important;
+    background-color: var(--storefront-button-background);
+    color: var(--storefront-button-text);
     border-radius: 6px !important;
     text-transform: none !important;
     font-size: 0.95rem !important;

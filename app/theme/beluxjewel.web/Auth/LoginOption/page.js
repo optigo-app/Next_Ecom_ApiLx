@@ -26,7 +26,7 @@ const LoginOption = ({ params, searchParams }) => {
 
   return (
     <Box
-      className="smr_Loginoption_bl"
+      className="smr_Loginoption_blux"
       sx={{
         minHeight: "calc(100vh - 120px)",
         display: "flex",

@@ -1,6 +1,6 @@
 @use "../../style/variable.scss" as *;
 
-.fg_smr_continuemail_bl {
+.fg_smr_continuemail_blux {
   min-height: calc(100vh - 120px);
   display: flex;
   align-items: center;
@@ -9,8 +9,8 @@
   padding: 40px 16px;
 
   .submitBtnForgot {
-    background-color: $authbtnbg !important;
-    color: $authbtncolor !important;
+    background-color: var(--storefront-button-background) !important;
+    color: var(--storefront-button-text) !important;
     border-radius: 4px !important;
     text-transform: none !important;
     font-size: 0.95rem !important;
@@ -22,6 +22,8 @@
 
     &:hover {
       opacity: 0.92;
+      background-color: var(--storefront-button-hover-background);
+      color: var(--storefront-button-hover-text);
     }
 
     &:disabled {

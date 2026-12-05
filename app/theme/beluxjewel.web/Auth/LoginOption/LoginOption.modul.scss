@@ -1,6 +1,6 @@
 @use "../../style/variable.scss" as *;
 
-.smr_Loginoption_bl {
+.smr_Loginoption_blux {
   min-height: calc(100vh - 120px);
   display: flex;
   align-items: center;
@@ -12,8 +12,8 @@
     display: flex !important;
     justify-content: space-between !important;
     align-items: center !important;
-    background-color: $authbtnbg !important;
-    color: $authbtncolor !important;
+    background-color: var(--storefront-button-background);
+    color: var(--storefront-button-text);
     border-radius: 6px !important;
     text-transform: none !important;
     font-size: 0.95rem !important;
@@ -28,6 +28,8 @@
     &:hover {
       opacity: 0.92;
       box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15) !important;
+      background-color: var(--storefront-button-hover-background);
+      color: var(--storefront-button-hover-text);
     }
   }
 
@@ -35,8 +37,8 @@
     display: flex !important;
     justify-content: space-between !important;
     align-items: center !important;
-    background-color: #ffffff !important;
-    color: #111827 !important;
+    background-color: var(--storefront-button-background);
+    color: var(--storefront-button-text);
     border: 1.5px solid #d1d5db !important;
     border-radius: 6px !important;
     text-transform: none !important;
@@ -50,9 +52,9 @@
     cursor: pointer;
 
     &:hover {
-      background-color: #f9fafb !important;
-      border-color: $authbtnbg !important;
-      color: $authbtnbg !important;
+      background-color: var(--storefront-button-hover-background);
+      color: var(--storefront-button-hover-text);
+      // border-color: $authbtnbg !important;
     }
   }
 }
