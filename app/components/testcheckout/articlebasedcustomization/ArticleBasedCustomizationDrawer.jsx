@@ -6,6 +6,7 @@ import Cookies from "js-cookie";
 import { toast } from "react-toastify";
 import CustomizerDrawer from "@/app/theme/procatalog.web/detail/ProductDetail/Customiziation";
 import { SingleArticleProdListAPI } from "@/app/(core)/utils/API/ArticleSingleProdListAPI/ArticleSingleProdListAPI";
+import { getSavedSolitaireSelection } from "@/app/(core)/utils/product/solitaireCustomization";
 
 const normalizeArticle = (row) => ({
   ...row,
@@ -30,6 +31,7 @@ export default function ArticleBasedCustomizationDrawer({
   const [articles, setArticles] = useState([]);
   const [stones, setStones] = useState([]);
   const [defaultArticleId, setDefaultArticleId] = useState(null);
+  const [solitaireEnabled, setSolitaireEnabled] = useState(false);
   const [qty, setQty] = useState(1);
 
   // Seed the stepper from the cart row each time a new item is edited
@@ -92,6 +94,7 @@ export default function ArticleBasedCustomizationDrawer({
 
         setArticles(rd1);
         setStones(rd2);
+        setSolitaireEnabled(result?.pdList?.[0]?.isSolitairealterinweb ?? item?.isSolitairealterinweb);
         const selected = rd1.find((article) =>
           String(article.ArticleNo).toLowerCase() ===
           String(item?.ArticleNo ?? item?.articleno ?? "").toLowerCase()
@@ -110,28 +113,8 @@ export default function ArticleBasedCustomizationDrawer({
     return () => { cancelled = true; };
   }, [item, onClose]);
 
-  const handleConfirm = async (articleId, size, selectedDiaQc, selectedMetal, _activeArticle, quantity) => {
-    let article = articles.find((row) => String(row.ArticleId) === String(articleId));
-    if (selectedDiaQc && selectedMetal) {
-      const [quality, color] = selectedDiaQc.split("-");
-      const baseStone = stones.find(
-        (stone) => String(stone.ArticleId) === String(article?.ArticleId) && Number(stone.StoneTypeid) === 1,
-      );
-      const matchingArticle = articles.find((candidate) => {
-        const stone = stones.find(
-          (row) => String(row.ArticleId) === String(candidate.ArticleId) && Number(row.StoneTypeid) === 1,
-        );
-        return (
-          String(candidate.MetalTypeId) === String(selectedMetal.MetalTypeId) &&
-          String(candidate.MetalColorId) === String(selectedMetal.MetalColorId) &&
-          (!size || String(candidate.Size) === String(size)) &&
-          String(stone?.Quality).toUpperCase() === String(quality).toUpperCase() &&
-          String(stone?.Color).toUpperCase() === String(color).toUpperCase() &&
-          (!baseStone?.MaterialTypeName || stone?.MaterialTypeName === baseStone.MaterialTypeName)
-        );
-      });
-      article = matchingArticle || article;
-    }
+  const handleConfirm = async (articleId, size, selectedDiaQc, _metal, activeArticle, solitaire, quantity) => {
+    const article = activeArticle ?? articles.find((row) => String(row.ArticleId) === String(articleId));
     if (!article || !item) {
       onClose?.();
       return;
@@ -140,12 +123,14 @@ export default function ArticleBasedCustomizationDrawer({
     const articleStones = stones.filter(
       (stone) => String(stone.ArticleId) === String(article.ArticleId),
     );
+    const diamonds = articleStones.filter((stone) => Number(stone.StoneTypeid) === 1);
     await onApply?.({
       cartItem: item,
       article,
       size: size || article.Size || "",
-      diamond: articleStones.find((stone) => Number(stone.StoneTypeid) === 1),
+      diamond: diamonds.find((stone) => `${stone.Quality}-${stone.Color}`.toUpperCase() === selectedDiaQc?.toUpperCase()) ?? diamonds[0],
       colorStone: articleStones.find((stone) => Number(stone.StoneTypeid) === 2),
+      solitaire,
       quantity: Math.max(1, Number(quantity ?? qty) || 1),
     });
     onClose?.();
@@ -162,6 +147,7 @@ export default function ArticleBasedCustomizationDrawer({
         rd1={articles}
         rd2={stones}
         defaultArticleId={defaultArticleId}
+        solitaireCustomization={{ enabled: solitaireEnabled, selection: getSavedSolitaireSelection(item, defaultArticleId) }}
         onConfirm={handleConfirm}
         storeInit={storeInit}
         loginData={loginData}

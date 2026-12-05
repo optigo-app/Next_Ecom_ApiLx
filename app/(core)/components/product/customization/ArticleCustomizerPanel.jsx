@@ -74,7 +74,23 @@ export default function ArticleCustomizerPanel({
 
       <Box sx={{ px: { xs: 2, sm: 3 }, py: 1.75, pb: "calc(14px + env(safe-area-inset-bottom, 0px))", borderTop: "1px solid #e8e8e8", flexShrink: 0 }}>
         <Button fullWidth variant="contained" disableElevation onClick={onConfirm} disabled={!canConfirm}
-          sx={{ minHeight: 48, bgcolor: "#202020", color: "#fff", borderRadius: "5px", textTransform: "none", fontWeight: 650, "&:hover": { bgcolor: "#3a3a3a" } }}>
+          sx={{
+            minHeight: 48,
+            bgcolor: "#202020",
+            color: "#fff",
+            borderRadius: "5px",
+            textTransform: "none",
+            fontWeight: 650,
+            "&:hover": { bgcolor: "#3a3a3a" },
+            "[data-storefront-theme='beluxjewel.web'] &:not(.Mui-disabled)": {
+              bgcolor: "var(--storefront-button-background)",
+              color: "var(--storefront-button-text)",
+              "&:hover": {
+                bgcolor: "var(--storefront-button-hover-background)",
+                color: "var(--storefront-button-hover-text)",
+              },
+            },
+          }}>
           Confirm Customisation
         </Button>
       </Box>

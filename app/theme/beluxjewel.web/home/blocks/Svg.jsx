@@ -1,7 +1,7 @@
 import { Box } from "@mui/material";
 import React from "react";
 
-const SpireBox = (props) => {
+const SpireBox = ({ stroke = "#114D6E", ...props }) => {
   return (
     <Box
       sx={{
@@ -18,7 +18,7 @@ const SpireBox = (props) => {
       >
         <g
           fill="none"
-          stroke="#114D6E"
+          stroke={stroke}
           strokeLinecap="round"
           strokeLinejoin="round"
           strokeWidth={1.5}

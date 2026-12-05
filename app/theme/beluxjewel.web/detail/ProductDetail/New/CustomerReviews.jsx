@@ -18,6 +18,16 @@ import {
 import FilterListIcon from "@mui/icons-material/FilterList";
 import CheckCircleOutlineIcon from "@mui/icons-material/CheckCircleOutline";
 
+const submitButtonSx = {
+  backgroundColor: "var(--storefront-button-background)",
+  color: "var(--storefront-button-text)",
+  textTransform: "none",
+  "&:hover": {
+    backgroundColor: "var(--storefront-button-hover-background)",
+    color: "var(--storefront-button-hover-text)",
+  },
+};
+
 const initialReviews = [
   {
     id: 1,
@@ -203,11 +213,12 @@ const CustomerReviews = () => {
               fontSize: "13px",
               fontWeight: 600,
               textTransform: "none",
-              backgroundColor: "#1C0D0D",
-              color: "#ffffff",
+              backgroundColor: "var(--storefront-button-background)",
+              color: "var(--storefront-button-text)",
               boxShadow: "none",
               "&:hover": {
-                backgroundColor: "#333333",
+                backgroundColor: "var(--storefront-button-hover-background)",
+                color: "var(--storefront-button-hover-text)",
                 boxShadow: "none",
               },
             }}
@@ -226,10 +237,11 @@ const CustomerReviews = () => {
               fontSize: "13px",
               fontWeight: 600,
               textTransform: "none",
-              borderColor: "#111111",
-              color: "#111111",
+              borderColor: "var(--storefront-button-background)",
+              color: "var(--storefront-button-background)",
               "&:hover": {
-                borderColor: "#111111",
+                borderColor: "var(--storefront-button-hover-background)",
+                color: "var(--storefront-button-hover-background)",
                 backgroundColor: "#f5f5f5",
               },
             }}
@@ -480,12 +492,7 @@ const CustomerReviews = () => {
           <Button
             variant="contained"
             onClick={handleAddReview}
-            sx={{
-              backgroundColor: "#111111",
-              color: "#ffffff",
-              textTransform: "none",
-              "&:hover": { backgroundColor: "#333" },
-            }}
+            sx={submitButtonSx}
           >
             Submit Review
           </Button>
@@ -554,12 +561,7 @@ const CustomerReviews = () => {
           <Button
             variant="contained"
             onClick={handleAddQuestion}
-            sx={{
-              backgroundColor: "#111111",
-              color: "#ffffff",
-              textTransform: "none",
-              "&:hover": { backgroundColor: "#333" },
-            }}
+            sx={submitButtonSx}
           >
             Submit Question
           </Button>

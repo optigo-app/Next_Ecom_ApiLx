@@ -1,4 +1,5 @@
 import "./globals.css";
+import "./(core)/assets/storefront-fonts.css";
 import { activeBrand } from "@/app/env";
 import { generatePageMetadata } from "@/app/(core)/utils/HeadMeta";
 import { MasterProvider } from "@/app/(core)/contexts/MasterProvider";
@@ -14,12 +15,13 @@ import { StoreProvider } from "./(core)/contexts/StoreProvider";
 import { themeMap } from "./(core)/utils/ThemeMap";
 import { AuthProvider } from "./(core)/contexts/AuthProvider";
 import { EmotionRegistry } from "./(core)/contexts/EmotionRegistry";
-import { defaultFont, defaultFontVariable } from "./(core)/assets/FontSetup";
 import { BroadcasterProvider } from "@/app/(core)/contexts/BoardCastContext";
 import { isOmJiyansh, ActiveMeta, getSiteDetails } from "./(core)/seo";
 import { resolveLayout } from "./(core)/utils/ThemeRouteResolver";
 import { getWebContentManagement } from "@/app/(core)/hooks/webContentManagement/webContentManagement.server";
 import ClientErrorTracker from "@/app/(core)/utils/errorTracker/ClientErrorTracker.jsx";
+import { getThemeTokens } from "./(core)/theme/getThemeTokens.server";
+import ThemeTokenRefresh from "./(core)/theme/ThemeTokenRefresh";
 
 export const viewport = {
   width: "device-width",
@@ -57,7 +59,7 @@ export async function generateMetadata() {
 }
 
 export default async function RootLayout({ children }) {
-  const theme = await getActiveTheme();
+  const [theme, themeTokens] = await Promise.all([getActiveTheme(), getThemeTokens()]);
   const themeData = themeMap[theme];
   const Layout = await resolveLayout(themeData?.page);
   const companyInfo = await getCompanyInfoData();
@@ -77,7 +79,7 @@ export default async function RootLayout({ children }) {
 
 
   return (
-    <html lang="en" data-brand={activeBrand} data-storefront-theme={themeData?.page}>
+    <html lang="en" data-brand={activeBrand} data-storefront-theme={themeData?.page} style={themeTokens ?? undefined}>
       <head>
         <script
           type="application/ld+json"
@@ -85,7 +87,8 @@ export default async function RootLayout({ children }) {
         />
       </head>
       <EmotionRegistry>
-        <body className={`${defaultFont.variable}`} style={{ '--font-default': `var(${defaultFontVariable})` }}>
+        <body>
+          <ThemeTokenRefresh />
           <ClientErrorTracker />
           <StoreProvider
             storeInit={storeInit}

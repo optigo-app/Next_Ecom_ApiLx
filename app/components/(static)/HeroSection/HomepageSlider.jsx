@@ -290,6 +290,7 @@ function Slide({ slide, url = "" }) {
             {description.text && (
               <Box
                 component="p"
+                data-storefront-font="subtitle"
                 sx={clean({
                   margin: 0,
                   width: "100%",

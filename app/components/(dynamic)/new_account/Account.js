@@ -36,14 +36,14 @@ import AccountFooterSections from "./AccountFooterSections";
 import { logoutUser } from "@/app/(core)/utils/authLogout";
 
 function CustomTabPanel(props) {
-  const { children, value, index, ...other } = props;
+  const { children, value, index, idPrefix = "account", ...other } = props;
 
   return (
     <div
       role="tabpanel"
       hidden={value !== index}
-      id={`account-tabpanel-${index}`}
-      aria-labelledby={`account-tab-${index}`}
+      id={`${idPrefix}-tabpanel-${index}`}
+      aria-labelledby={`${idPrefix}-tab-${index}`}
       style={{ width: "100%", minWidth: 0 }}
       {...other}
     >
@@ -56,10 +56,10 @@ function CustomTabPanel(props) {
   );
 }
 
-function a11yProps(index) {
+function a11yProps(index, idPrefix = "account") {
   return {
-    id: `account-tab-${index}`,
-    "aria-controls": `account-tabpanel-${index}`,
+    id: `${idPrefix}-tab-${index}`,
+    "aria-controls": `${idPrefix}-tabpanel-${index}`,
   };
 }
 
@@ -144,6 +144,7 @@ export default function Account({ Storeinit }) {
       />
 
       <Box
+        className="account-colors"
         sx={{
           minHeight: "calc(100vh - 120px)",
           bgcolor: "#fbfbfc",
@@ -204,8 +205,8 @@ export default function Account({ Storeinit }) {
               >
                 <Avatar
                   sx={{
-                    bgcolor: "#0b291d",
-                    color: "#ffffff",
+                    bgcolor: "var(--account-accent)",
+                    color: "var(--account-button-text)",
                     fontWeight: 700,
                     width: 40,
                     height: 40,
@@ -256,19 +257,19 @@ export default function Account({ Storeinit }) {
                         borderRadius: "6px",
                         cursor: "pointer",
                         transition: "all 0.15s ease-in-out",
-                        bgcolor: isSelected ? "#0b291d" : "transparent",
-                        color: isSelected ? "#ffffff" : "#4b5563",
+                        bgcolor: isSelected ? "var(--account-accent)" : "transparent",
+                        color: isSelected ? "var(--account-button-text)" : "#4b5563",
                         fontWeight: isSelected ? 600 : 500,
                         fontSize: "0.9rem",
                         width: "100%",
                         boxSizing: "border-box",
                         "&:hover": {
-                          bgcolor: isSelected ? "#0b291d" : "#f3f4f6",
-                          color: isSelected ? "#ffffff" : "#111827",
+                          bgcolor: isSelected ? "var(--account-accent)" : "#f3f4f6",
+                          color: isSelected ? "var(--account-button-text)" : "#111827",
                         },
                       }}
                     >
-                      <Box sx={{ color: isSelected ? "#ffffff" : "#6b7280", display: "flex" }}>
+                      <Box sx={{ color: isSelected ? "inherit" : "#6b7280", display: "flex" }}>
                         {item.icon}
                       </Box>
                       <Typography sx={{ fontSize: "inherit", fontWeight: "inherit", flex: 1 }}>
@@ -324,12 +325,12 @@ export default function Account({ Storeinit }) {
                 border: "1px solid #e5e7eb",
                 boxShadow: "0 2px 12px rgba(0, 0, 0, 0.03)",
                 p: { xs: 2, sm: 3, md: 3.5 },
-                minHeight: { md: "640px" },
+                minHeight: isB2B && value === 3 ? undefined : { md: "640px" },
                 overflow: "hidden",
               }}
             >
               {/* Content Header */}
-              <Box sx={{ mb: 3.5, pb: 2, borderBottom: "1px solid #f3f4f6" }}>
+              <Box sx={{ mb: isB2B && value === 3 ? 2 : 3.5, pb: 2, borderBottom: "1px solid #f3f4f6" }}>
                 <Typography
                   variant="h5"
                   component="h1"
@@ -368,25 +369,25 @@ export default function Account({ Storeinit }) {
 
                 {/* 3. B2B Account / Sales / Reports Sub-tabs */}
                 {Boolean(isB2B) && (
-                  <CustomTabPanel value={value} index={3} className="accountSalesPage">
-                    <Box sx={{ borderBottom: 1, borderColor: "divider", mb: 3 }}>
+                  <CustomTabPanel value={value} index={3} className="accountSalesPage account-reports">
+                    <Box sx={{ borderBottom: 1, borderColor: "divider", mb: 1.5 }}>
                       <Tabs
                         value={value1}
                         className="accountTabSection"
                         variant="scrollable"
                         onChange={handleChangeSub}
-                        aria-label="Account Subtabs"
+                        aria-label="Financial reports"
                         sx={{
                           bgcolor: "#f9fafb",
                           borderRadius: "4px",
                           p: 0.5,
-                          "& .MuiTabs-indicator": { bgcolor: "#0b291d" },
+                          "& .MuiTabs-indicator": { bgcolor: "var(--account-accent)" },
                           "& .MuiTab-root": {
                             textTransform: "none",
                             fontSize: "0.88rem",
                             fontWeight: 600,
                             color: "#6b7280",
-                            "&.Mui-selected": { color: "#0b291d" },
+                            "&.Mui-selected": { color: "var(--account-accent-ink)" },
                           },
                         }}
                         scrollButtons="auto"
@@ -395,7 +396,7 @@ export default function Account({ Storeinit }) {
                           if (isPriceHidden(Storeinit) && e.tabComp === "AccountLedger") {
                             return <Tab key={i} sx={{ display: "none" }} />;
                           }
-                          return <Tab label={e?.tabLabel} {...a11yProps(i)} key={i} />;
+                          return <Tab label={e?.tabLabel} {...a11yProps(i, "account-report")} key={i} />;
                         })}
                       </Tabs>
                     </Box>
@@ -403,37 +404,37 @@ export default function Account({ Storeinit }) {
                     {accountInner?.map((e, i) => (
                       <React.Fragment key={i}>
                         {e?.id === 1163 && (
-                          <CustomTabPanel value={value1} index={i} className="AcountSales">
+                          <CustomTabPanel idPrefix="account-report" value={value1} index={i} className="AcountSales">
                             <QuotationQuote />
                           </CustomTabPanel>
                         )}
                         {e?.id === 1164 && (
-                          <CustomTabPanel value={value1} index={i} className="quotationFilters">
+                          <CustomTabPanel idPrefix="account-report" value={value1} index={i} className="quotationFilters">
                             <QuotationJob />
                           </CustomTabPanel>
                         )}
                         {e?.id === 1157 && (
-                          <CustomTabPanel value={value1} index={i} className="salesPage">
+                          <CustomTabPanel idPrefix="account-report" value={value1} index={i} className="salesPage">
                             <Sales />
                           </CustomTabPanel>
                         )}
                         {e?.id === 1314 && (
-                          <CustomTabPanel value={value1} index={i} className="salesReport">
+                          <CustomTabPanel idPrefix="account-report" value={value1} index={i} className="salesReport">
                             <SalesReport />
                           </CustomTabPanel>
                         )}
                         {e?.id === 18129 && (
-                          <CustomTabPanel value={value1} index={i}>
+                          <CustomTabPanel idPrefix="account-report" value={value1} index={i}>
                             <PendingMemo />
                           </CustomTabPanel>
                         )}
                         {e?.id === 17020 && (
-                          <CustomTabPanel value={value1} index={i} className="DesignWiseSalesReport">
+                          <CustomTabPanel idPrefix="account-report" value={value1} index={i} className="DesignWiseSalesReport">
                             <DesignWiseSalesReport />
                           </CustomTabPanel>
                         )}
                         {!isPriceHidden(Storeinit) && e?.id === 1159 && (
-                          <CustomTabPanel value={value1} index={i}>
+                          <CustomTabPanel idPrefix="account-report" value={value1} index={i}>
                             <AccountLedger />
                           </CustomTabPanel>
                         )}

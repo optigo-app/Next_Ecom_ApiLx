@@ -100,6 +100,7 @@ export default function AddressDrawer({
       open={open}
       onClose={handleDrawerClose}
       PaperProps={{
+        className: "tc-root",
         sx: {
           width: { xs: "100%", sm: 460, md: 480 },
           maxWidth: "100%",

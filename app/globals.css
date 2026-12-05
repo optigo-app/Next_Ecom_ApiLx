@@ -1,9 +1,27 @@
 * {
+  --storefront-font-family: var(--storefront-font-role, var(--storefront-font-primary, "Ysabeau Infant", sans-serif));
   margin: 0;
   padding: 0;
-  font-family: var(--font-default), sans-serif !important;
+  font-family: var(--storefront-font-family) !important;
   box-sizing: border-box;
 }
+
+:where(h1, h2, h3, h4, h5, h6, .MuiTypography-h1, .MuiTypography-h2, .MuiTypography-h3, .MuiTypography-h4, .MuiTypography-h5, .MuiTypography-h6) {
+  --storefront-font-role: var(--storefront-font-title);
+}
+
+:where([data-storefront-font="subtitle"], .MuiTypography-subtitle1, .MuiTypography-subtitle2, .MuiTypography-overline) {
+  --storefront-font-role: var(--storefront-font-subtitle);
+}
+
+/* Layered important rules take precedence over unlayered component overrides. */
+@layer belux-home-typography {
+  body:has([data-belux-home]),
+  body:has([data-belux-home]) * {
+    font-family: var(--storefront-font-family) !important;
+  }
+}
+
 html,
 body {
   height: 100%;

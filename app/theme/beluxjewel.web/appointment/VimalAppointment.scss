@@ -330,12 +330,21 @@
             button {
               box-shadow: rgba(100, 100, 111, 0.2) 0px 7px 29px 0px;
               border: none;
-              // background-color: #00185a;
+              background-color: var(--storefront-button-background, #00185a);
               outline: none;
               font-size: 16px;
               padding: 12px 5rem;
               // border-radius: 8px;
-              color: white;
+              color: var(--storefront-button-text, #fff);
+
+              &:hover:not(:disabled) {
+                background-color: var(--storefront-button-hover-background, #00487c);
+                color: var(--storefront-button-hover-text, #fff);
+              }
+
+              &:disabled {
+                opacity: 0.65;
+              }
 
               @media screen and (max-width: 548px) {
                 width: 100%;

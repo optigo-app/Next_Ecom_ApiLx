@@ -86,11 +86,7 @@ const BrandInfoMarquee = ({ assetBase }) => {
                 {text}
               </Typography>
               {/* 🔥 Logo Divider */}
-              <Box
-                sx={{
-                  opacity: 0.8,
-                }}
-              >
+              <Box>
                 <svg
                   xmlns="http://www.w3.org/2000/svg"
                   width={25}
@@ -99,7 +95,7 @@ const BrandInfoMarquee = ({ assetBase }) => {
                 >
                   <g
                     fill="none"
-                    stroke="#114D6E"
+                    stroke="var(--storefront-color-secondary-background)"
                     strokeLinecap="round"
                     strokeLinejoin="round"
                     strokeWidth={1.5}

@@ -30,7 +30,6 @@ const blockSx = (b) => {
   return {
     fontSize: b.fontSize ? `${b.fontSize}px` : undefined,
     fontFamily: b.fontFamily || undefined,
-    color: b.color || undefined,
     fontWeight: styles.includes("bold") ? 700 : 400,
     fontStyle: styles.includes("italic") ? "italic" : "normal",
     textDecoration: styles.includes("underline") ? "underline" : "none",
@@ -73,7 +72,8 @@ const CollectionBlock = ({ initialData = null, initialCollectionConfig, initialC
       <Box
         sx={{
           px: { xs: 2, sm: 3, md: 4 },
-          bgcolor: "#cca182",
+          bgcolor: "var(--storefront-color-secondary-background)",
+          color: "var(--storefront-color-secondary-text)",
           position: "relative",
           mt: 3,
           py: 4,
@@ -89,10 +89,11 @@ const CollectionBlock = ({ initialData = null, initialCollectionConfig, initialC
                   alignItems: "center",
                   gap: "0.5rem",
                   justifyContent: JUSTIFY[header?.align] || "flex-start",
+                  color: "inherit",
                   ...blockSx(header),
                 }}
               >
-                <SpireBox />
+                <SpireBox stroke="currentColor" />
                 {headerText}
               </SectionTitle>
             )}
@@ -100,6 +101,7 @@ const CollectionBlock = ({ initialData = null, initialCollectionConfig, initialC
             {subHeaderText && (
               <Typography
                 component="h3"
+                data-storefront-font="subtitle"
                 sx={{ mt: 1, lineHeight: 1.4, whiteSpace: "pre-wrap", ...blockSx(subHeader) }}
               >
                 {subHeaderText}

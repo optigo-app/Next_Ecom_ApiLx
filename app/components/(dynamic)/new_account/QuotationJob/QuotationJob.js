@@ -752,8 +752,9 @@ const QuotationJob = () => {
       <Box className='smilingSavedAddressMain quotationFiltersText' sx={{ padding: "20px", }}>
         {!isSmallScreen &&
           <Box sx={{ display: "flex", justifyContent: 'space-between', alignItems: "center" }}>
-            <Box sx={{ display: 'flex', alignItems: "center", flexWrap: "wrap", width: "90%" }}>
-              <Button variant="contained" sx={{ marginBottom: "35px", background: "#7d7f85" }} className='muiSmilingRocksBtn QuotationJobAllBtn' onClick={eve => resetAllFilters(eve)} >All</Button>
+            <Box className="account-report-toolbar account-report-job-toolbar">
+              <Box className="account-report-filter-group account-report-job-dates">
+              <Button variant="contained" className='muiSmilingRocksBtn QuotationJobAllBtn' onClick={eve => resetAllFilters(eve)} >All</Button>
               <Box sx={{ padding: "0 20px" }}>
                 <RadioGroup
                   aria-labelledby="demo-controlled-radio-buttons-group"
@@ -763,11 +764,11 @@ const QuotationJob = () => {
                   onChange={handleOrderProms}
                   sx={{ display: "flex", alignItems: "center", flexDirection: "unset" }}
                 >
-                  <FormControlLabel value="order" className='orderFrom QuotationJobAllBtnSecDate' control={<Radio />} label="Order Date" sx={{ padding: "0 20px 35px 0", marginRight: "0" }} />
-                  <FormControlLabel value="prom" className='orderFrom QuotationJobAllBtnSecDate' control={<Radio />} label="Promise Date" sx={{ padding: "0 10px 35px 0", marginRight: "0" }} />
+                  <FormControlLabel value="order" className='orderFrom QuotationJobAllBtnSecDate' control={<Radio />} label="Order Date" />
+                  <FormControlLabel value="prom" className='orderFrom QuotationJobAllBtnSecDate' control={<Radio />} label="Promise Date" />
                 </RadioGroup>
               </Box>
-              <Box sx={{ display: "flex", alignItems: "center", flexWrap: "wrap", width: "fit-content" }}>
+              <Box className="account-report-filter-group" sx={{ display: "flex", alignItems: "center", flexWrap: "wrap" }}>
                 <Box sx={{ display: "flex", alignItems: "center", paddingRight: "15px", paddingBottom: "35px" }} className="QuotationJobAllBtnSec">
 
                   <Box>
@@ -838,6 +839,8 @@ const QuotationJob = () => {
                 {/* <Button variant='contained' className='muiSmilingRocksBtn' sx={{ padding: "7px 10px", minWidth: "max-content", background: "#7d7f85" }} onClick={(eve) => handleSearch(eve, searchVal, fromDate, toDate, metalPurity, MetalColor, category, statuse, orderProm)}><SearchIcon sx={{ color: "#fff !important" }} /></Button> */}
                 <Button variant='contained' className='muiSmilingRocksBtn' sx={{ padding: "7px 10px", minWidth: "max-content", background: "#7d7f85" }} onClick={(eve) => handleSearch(eve, searchVal, fromDate, toDate, metalPurity, MetalColor, category, selectedStatus, orderProm)}><SearchIcon sx={{ color: "#fff !important" }} /></Button>
               </Box>
+              </Box>
+              <Box className="account-report-filter-group account-report-job-filters">
               <Box sx={{ position: "relative", padding: "0 15px 40px 0", display: "flex", flexWrap: "wrap", alignitems: "center", justifyContent: "center" }} className="QuotationJobAllBtnSec" >
                 <label className='lh-1 selectLabel' style={{ marginTop: "-3px", position: "absolute", left: 0, top: "-8px", }}>Status</label>
 
@@ -927,7 +930,7 @@ const QuotationJob = () => {
                   // handleSearch(eve, eve?.target?.value, fromDate, toDate, metalPurity, MetalColor, category, statuse, orderProm);
                   handleSearch(eve, eve?.target?.value, fromDate, toDate, metalPurity, MetalColor, category, selectedStatus, orderProm);
                 }} />
-                <Button sx={{ padding: 0, maxWidth: "max-content", minWidth: "max-content", position: "absolute", right: "20px", color: "#757575" }}
+                <Button sx={{ padding: 0, maxWidth: "max-content", minWidth: "max-content", position: "absolute", right: "8px", color: "#757575" }}
                   // onClick={eve => handleSearch(eve, searchVal, fromDate, toDate, metalPurity, MetalColor, category, statuse, orderProm)}><SearchIcon /></Button>
                   onClick={eve => handleSearch(eve, searchVal, fromDate, toDate, metalPurity, MetalColor, category, selectedStatus, orderProm)}><SearchIcon /></Button>
               </Box>
@@ -939,6 +942,7 @@ const QuotationJob = () => {
                 <Box sx={{ padding: "0 0px 40px 0" }} className="QuotationJobAllBtnSec">
                   <FormControlLabel
                     sx={{ border: "1px solid #7d7f85", padding: '0px 15px', borderRadius: '5px' }}
+                    className='account-report-job-selection'
                     labelPlacement='start'
                     control={<Checkbox checked={allChecked}
                       onChange={handleMasterCheckboxChange} />} label="Select All" />
@@ -971,7 +975,6 @@ const QuotationJob = () => {
                   sx={{
                     borderRadius: '8px',
                     overflow: 'hidden',
-                    boxShadow: '0 1px 2px rgba(0,0,0,0.1)',
                     border: '1px solid #ddd',
                   }}
                 >
@@ -1022,9 +1025,10 @@ const QuotationJob = () => {
                 </ToggleButtonGroup>
               </Box>
 
+              </Box>
             </Box>
-            <Box sx={{ width: "135px", height: "135px", paddingBottom: "20px", overflow: "hidden" }} >
-              <Box sx={{ border: view === 'list' && "1px solid #d6d6d6", height: "117px" }} >
+            <Box className="account-report-preview" sx={{ display: view === "list" && filterData?.length ? "block" : "none" }}>
+              <Box sx={{ border: "1px solid var(--report-border)" }} >
                 {(hoverImg !== "") && (
                   <img
                     src={hoverImg}
@@ -1032,7 +1036,7 @@ const QuotationJob = () => {
                     onError={(e) => { e.target.src = "/image-not-found.jpg"; }}
                     onContextMenu={(e) => e.preventDefault()}
                     alt="quotationJob"
-                    style={{ width: "100%", objectFit: "contain", minHeight: "114px", maxHeight: "114px", }}
+                    style={{ width: "100%", objectFit: "contain", }}
                   />
                 )}
               </Box>
@@ -1044,14 +1048,14 @@ const QuotationJob = () => {
             <AccordionSummary expandIcon={<ExpandMoreIcon />}>More Filters</AccordionSummary>
             <AccordionDetails className='acc_Details_elvee_job' style={{ padding: '0px' }}>
               <Box style={{ marginBottom: '10px', marginTop: '5px' }}>
-                <Box sx={{ width: "135px", height: "135px", paddingBottom: "20px", overflow: "hidden", marginBlock: '20px' }} >
-                  <Box sx={{ border: view === 'list' && "1px solid #d6d6d6", height: "117px" }} >
+                <Box className="account-report-preview" sx={{ display: view === "list" && hoverImg ? "block" : "none", mb: 2 }}>
+                  <Box sx={{ border: "1px solid var(--report-border)" }} >
                     {(view === 'list' && hoverImg !== "") && (
                       <img
                         src={hoverImg}
                         alt="quotationJob"
                         onError={(e) => { e.target.src = "/image-not-found.jpg"; }}
-                        style={{ width: "100%", objectFit: "cover", minHeight: "114px", maxHeight: "114px", }}
+                        style={{ width: "100%", objectFit: "cover", }}
                       />
                     )}
                   </Box>
@@ -1295,21 +1299,16 @@ const QuotationJob = () => {
         </>
         }
 
-        <Box sx={{ padding: "0 0 35px 0", marginTop: "-15px" }}>
+        <Box>
           {isLoading ?
             <Box sx={{ display: "flex", justifyContent: "center", paddingTop: "10px" }}><CircularProgress className='loadingBarManage' /></Box> :
             <>
               {
                 <>
-                  <Paper sx={{
-                    width: '100%', overflow: 'hidden', paddingInline: {
-                      xs: 0,       // <= 600px
-                      sm: '12px',  // > 600px
-                    },
-                  }} className='QuoteJobtable'>
+                  <Paper sx={{ width: "100%", overflow: "hidden" }} className="QuoteJobtable">
                     {view === 'list' ? (
                       <>
-                        <TableContainer
+                        <TableContainer tabIndex={0} role="region" aria-label="Jobs table scroll area"
                           className="quotationJobSec"
                           sx={{
                             maxHeight: 810,
@@ -1317,7 +1316,7 @@ const QuotationJob = () => {
                             overflowY: "auto", // ✅ needed for scrollTop to work
                           }}
                         >
-                          <Table stickyHeader aria-label="sticky table" className='quotaionFiltertable'>
+                          <Table stickyHeader sx={{ minWidth: 820 }} aria-label="Jobs" className='quotaionFiltertable'>
                             <TableHead className='user-select-none'>
                               <TableRow style={{ zIndex: 1 }}>
                                 {/* for hiding the checkboxes */}
@@ -1341,7 +1340,7 @@ const QuotationJob = () => {
                                   return <TableCell
                                     key={column?.id}
                                     align={column.align}
-                                    style={{ minWidth: column.minWidth, backgroundColor: "#ebebeb", color: "#6f6f6f" }}
+                                    sx={{ whiteSpace: "nowrap" }}
                                     onClick={() => handleRequestSort((column?.id))}
                                   >
                                     {column.label === 'PO' ? 'LineId' : column.label}
@@ -1361,13 +1360,13 @@ const QuotationJob = () => {
                                 ?.map((row, rowIndex) => {
                                   let serialNumber = page * rowsPerPage + rowIndex + 1;
                                   return (
-                                    <TableRow hover role="checkbox" tabIndex={-1} key={row.code}
+                                    <TableRow hover role="checkbox" tabIndex={-1} key={row.code ?? row.JobNo ?? serialNumber}
                                       onClick={(event) => handleCheckboxChange(event, rowIndex, row)}
                                       sx={{
-                                        bgcolor: row.isJobSelected ? "rgba(0, 0, 0, 0.1)" : "transparent", // Subtle gray on selection
+                                        bgcolor: row.isJobSelected ? "var(--account-badge-bg)" : "transparent",
                                       }}
-                                      onMouseOver={(e) => setHoverImg(row?.imgsrc)}
-                                      onMouseOut={() => setHoverImg("")}
+                                      onMouseEnter={() => setHoverImg(row?.imgsrc || "")}
+                                      onMouseLeave={() => setHoverImg("")}
                                     >
                                       {columns.map((column, index) => {
                                         // const value = row[column?.id];
@@ -1395,10 +1394,11 @@ const QuotationJob = () => {
                                       })}
                                     </TableRow>
                                   );
-                                }) : <TableCell colSpan={12} align='center' style={{ color: 'grey', fontWeight: 'bold' }}>Data Not Present</TableCell>}
+                                }) : null}
                             </TableBody>
                           </Table>
                         </TableContainer>
+                        {!filterData?.length && <div className="account-report-empty" role="status">No records found.</div>}
                         <TablePagination
                           rowsPerPageOptions={[10, 25, 100]}
                           component="div"
@@ -1411,7 +1411,7 @@ const QuotationJob = () => {
                       </>
                     ) : (
                       <>
-                        {filterData?.length > 0 ? <Box sx={{ display: "grid", gap: "15px", gridTemplateColumns: "repeat(auto-fill, minmax(250px, 1fr))", }} className="designWiseSalesProducts">
+                        {filterData?.length > 0 ? <Box sx={{ display: "grid", gap: "15px", gridTemplateColumns: "repeat(auto-fill, minmax(min(100%, 250px), 1fr))", }} className="designWiseSalesProducts">
                           {paginatedData?.map((products, i) => {
                             return (
                               <div
@@ -1427,6 +1427,7 @@ const QuotationJob = () => {
                                   flexDirection: 'column',
                                   justifyContent: 'space-between'
                                 }}
+                                key={i}
                                 className="smilingProductImageBox designWiseSalesReportProduct"
                               >
                                 <Box sx={{ paddingBottom: "10px" }}>
@@ -1472,7 +1473,7 @@ const QuotationJob = () => {
                               </div>
                             )
                           })}
-                        </Box> : <div style={{ width: '100%', display: 'flex', justifyContent: 'center', alignItems: 'center', color: 'grey', fontWeight: 'bold', marginTop: '3%' }}>Data Not Present</div>}
+                        </Box> : <div className="account-report-empty" role="status">No records found.</div>}
 
                         {/* {filterData?.length !== 0 && <ReactPaginate
                           previousLabel={"<"}

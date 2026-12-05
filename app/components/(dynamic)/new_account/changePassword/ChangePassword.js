@@ -162,14 +162,14 @@ export default function ChangePassword() {
         borderColor: '#9ca3af',
       },
       '&.Mui-focused fieldset': {
-        borderColor: '#0b291d',
+        borderColor: 'var(--account-accent)',
         borderWidth: '1.5px',
       },
     },
     '& .MuiInputLabel-root': {
       fontSize: '0.88rem',
       color: '#6b7280',
-      '&.Mui-focused': { color: '#0b291d' },
+      '&.Mui-focused': { color: 'var(--account-accent-ink)' },
     },
   };
 
@@ -375,8 +375,8 @@ export default function ChangePassword() {
               )
             }
             sx={{
-              bgcolor: '#0b291d',
-              color: '#ffffff',
+              bgcolor: 'var(--account-accent)',
+              color: 'var(--account-button-text)',
               borderRadius: '4px',
               textTransform: 'none',
               fontWeight: 600,
@@ -385,7 +385,8 @@ export default function ChangePassword() {
               py: 1.25,
               boxShadow: 'none',
               '&:hover': {
-                bgcolor: '#144230',
+                bgcolor: 'var(--account-accent-hover)',
+                color: 'var(--account-button-hover-text)',
                 boxShadow: 'none',
               },
             }}

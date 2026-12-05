@@ -406,6 +406,7 @@ export default function CheckoutPanel({
               <Select
                 value={String(selectedPaymentMethod || "")}
                 onChange={(e) => onSelectPaymentMethod(String(e.target.value))}
+                MenuProps={{ slotProps: { paper: { className: "tc-root" } } }}
                 displayEmpty
                 input={
                   <OutlinedInput

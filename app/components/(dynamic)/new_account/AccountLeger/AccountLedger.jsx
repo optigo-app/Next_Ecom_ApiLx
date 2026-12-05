@@ -575,19 +575,18 @@ const AccountLedger = () => {
     <div className='ledger_Account_SMR'>
         <div>
             <div className='border_Acc'>
-            { moment(showStartDate).format('DD MMM YYYY') !== 'Invalid date' && <div className='p_2_acc ps_4_acc border_bottom_acc fs_Al_mq' style={{letterSpacing:'1px'}}>
+            { moment(showStartDate).format('DD MMM YYYY') !== 'Invalid date' && <div className='account-report-ledger-period'>
                 Account Detail for &nbsp; <b className='fs_Al_mq'>{userName}</b>
                 &nbsp; Period of &nbsp;<b className='fs_Al_mq'>{moment(showStartDate).format('DD MMM YYYY') === 'Invalid date' ? '' : moment(showStartDate).format('DD MMM YYYY')}</b>&nbsp; to 
                 &nbsp;<b className='fs_Al_mq'>{moment(showEndDate).format('DD MMM YYYY') === 'Invalid date' ? '' : moment(showEndDate).format('DD MMM YYYY')}</b>&nbsp;
             </div>}
             {
                     (filterArray?.length === 1 && filterArray[0] === 'Data Not Present') ? '' : <>
-                    <div className='flex_col_Al' style={{display:'flex', justifyContent:'space-between', alignItems:'center', marginTop:'8px'}}>
-                        { !isSmallScreen && <div className='fs_al2' style={{display:'flex', justifyContent:'flex-start', alignItems:'center', flexWrap:'wrap', marginBottom:'0px', width:'100%', padding:'8px'}}>
+                    <div>
+                        { !isSmallScreen && <div className='fs_al2 account-report-toolbar'>
                             <div className='mb_acc'>
-                                <Box sx={{ display: "flex", alignItems: "center", flexWrap: "wrap" }} className="">
+                                <Box sx={{ display: "flex", alignItems: "center", flexWrap: "wrap" }} className="account-report-filter-group">
                             <Box sx={{ display: "flex", alignItems: "center", paddingRight: "15px", paddingBottom: "35px" }} className="QuotePadSec date_margin_acc">
-                            <p className=' w_30_acc pad_right_Acc' style={{ paddingRight: "8px", fontSize:'14px', marginBottom:'0px' }}>Date : </p>
                             <Box className="w_70_acc">
                                 <LocalizationProvider dateAdapter={AdapterDayjs}>
                                     <DatePicker
@@ -624,7 +623,6 @@ const AccountLedger = () => {
                             </Box>
                         </Box>
                         <Box sx={{ display: "flex", alignItems: "center", paddingBottom: "35px", paddingRight: "15px" }} className="QuotePadSec date_margin_acc">
-                            <p className=' w_30_acc pad_right_Acc' style={{ paddingRight: "8px", fontSize:'14px', marginBottom:'0px'  }}>To : </p>
                             <Box className="w_70_acc">
                                 <LocalizationProvider dateAdapter={AdapterDayjs}>
                                     <DatePicker
@@ -663,14 +661,8 @@ const AccountLedger = () => {
                         </Box>
                                 </Box>
                             </div>
-                            <div>
-             
-                                <Box sx={{ paddingBottom: "35px", paddingRight: "15px"}}>
-        
-                                <Button variant='contained' className='muiSmilingRocksBtn' title='search here' sx={{ padding: "7px 10px", minWidth: "max-content", background: "#7d7f85",  }} onClick={(e) => handleSearchBtn(e, fromDate, toDate, selectedDays)} >
+                            <Button variant='contained' className='muiSmilingRocksBtn' title='search here' sx={{ padding: "7px 10px", minWidth: "max-content", background: "#7d7f85",  }} onClick={(e) => handleSearchBtn(e, fromDate, toDate, selectedDays)} >
                                     <SearchIcon sx={{ color: "#fff !important", cursor:'pointer' }} /></Button>
-                                </Box>
-                            </div>
                         <Box sx={{paddingBottom: "35px", paddingRight: "15px"}}>
                             <Button variant="contained" className="muiSmilingRocksBtn" sx={{ background: "#7d7f85", display: "flex", alignItems: "center", marginBottom: 0, padding: "6px 0", }}  
                             onClick={() => backToInitial3()}>
@@ -679,14 +671,15 @@ const AccountLedger = () => {
                         </Box>
                         <Box sx={{paddingBottom: "35px", paddingRight: "15px"}} className="pad_r_acc center_acc w_all_acc">
                        
-                        <div className='d_flex_Acc' style={{paddingTop:'8px'}}>
+                        <div className='account-report-ledger-presets'>
                             <button className=' btn_acc border_Acc daybtn' 
-                                style={{marginLeft:'8px', marginLeft:'0.25rem', marginRight: '0.25rem', padding:'8px', 
+                                style={{marginLeft:'0.25rem', marginRight: '0.25rem', padding:'8px', 
                                 paddingTop:'0px', paddingBottom:'0px', marginBottom:'8px' }} 
                                 title='previous'  onClick={() => handlePreviousDays()}>&lt;</button>
                                 {[30, 60, 90]?.map((days) => (
                                     <button key={days} 
                                     className={`mx_1_acc btn_acc  p_2_acc py_0_acc daybtn mb_2_acc btnHover`} 
+                                    aria-pressed={selectedDays === days}
                                     title={`${days} days`} 
                                     style={{border:`1px solid ${ selectedDays === days ? '#989898' : '#e8e8e8' }`}}
                                      onClick={() => handleDays(days)}>{days}</button>
@@ -697,9 +690,7 @@ const AccountLedger = () => {
                         </div>
                         </Box>
     
-                        <div className='mx_1_acc ms_4_acc mb_2_acc'>
-                        </div>
-                        <div style={{paddingBottom:'35px'}}>{ filterArray?.length > 0 && <img
+                        <div className='account-report-ledger-export'>{ filterArray?.length > 0 && <img
                         src={excelExport?.src || excelExport} onClick={() => downloadExcelLedgerData()} style={{height:'36px', width:'36px', objectFit:'contain', cursor:'pointer'}} alt='excelExport' title='Download Excel' />}</div>
 
                         </div>}
@@ -797,12 +788,13 @@ const AccountLedger = () => {
                         
                             <div className='d_flex_Acc' style={{paddingTop:'8px', display:'flex', justifyContent:'center', alignItems:'center'}}>
                                 <button className=' btn_acc border_Acc daybtn' 
-                                    style={{marginLeft:'8px', marginLeft:'0.25rem', marginRight: '0.25rem', padding:'8px', 
+                                    style={{marginLeft:'0.25rem', marginRight: '0.25rem', padding:'8px', 
                                     paddingTop:'0px', paddingBottom:'0px', marginBottom:'8px' }} 
                                     title='previous'  onClick={() => handlePreviousDays()}>&lt;</button>
                                     {[30, 60, 90]?.map((days) => (
                                         <button key={days} 
                                         className={`mx_1_acc btn_acc  p_2_acc py_0_acc daybtn mb_2_acc btnHover`} 
+                                        aria-pressed={selectedDays === days}
                                         title={`${days} days`} 
                                         style={{border:`1px solid ${ selectedDays === days ? '#989898' : '#e8e8e8' }`}}
                                         onClick={() => handleDays(days)}>{days}</button>
@@ -821,16 +813,16 @@ const AccountLedger = () => {
                 
                         {/* Balance Cards Summary */}
                         <Box
+                            className="account-report-balances"
                             sx={{
                                 display: "grid",
                                 gridTemplateColumns: { xs: "1fr", sm: "repeat(3, 1fr)" },
-                                gap: 2,
-                                my: 2.5,
+                                gap: 1.5,
                             }}
                         >
                             <Box
                                 sx={{
-                                    p: 2,
+                                    p: 1.5,
                                     bgcolor: "#f9fafb",
                                     borderRadius: "6px",
                                     border: "1px solid #e5e7eb",
@@ -848,7 +840,7 @@ const AccountLedger = () => {
 
                             <Box
                                 sx={{
-                                    p: 2,
+                                    p: 1.5,
                                     bgcolor: "#f9fafb",
                                     borderRadius: "6px",
                                     border: "1px solid #e5e7eb",
@@ -866,7 +858,7 @@ const AccountLedger = () => {
 
                             <Box
                                 sx={{
-                                    p: 2,
+                                    p: 1.5,
                                     bgcolor: "#f9fafb",
                                     borderRadius: "6px",
                                     border: "1px solid #e5e7eb",
@@ -886,7 +878,8 @@ const AccountLedger = () => {
                 {
                     loaderAC ? <Box sx={{ display: "flex", justifyContent: "center", paddingTop: "10px", paddingBottom: "30px" }}>
                         <CircularProgress className='loadingBarManage' /></Box> : 
-                        <div  style={{margin:'8px', overflow:'auto'}}>
+                        <>
+                        <div className='account-report-table-scroll' tabIndex={0} role='region' aria-label='Account ledger'>
                         <div>
                                 <AccountLedgerExcel 
                                     
@@ -914,7 +907,7 @@ const AccountLedger = () => {
                         <thead className='w_100_acc border_Acc'>
                             <tr className='w_100_acc border_bottom_acc fs_td' style={{width:'100%'}}>
                                 <td className='fw_bold_acc text_center_acc border_end_acc' colSpan={7} >DEBIT</td>
-                                <td className='fw_bold_acc text_center_acc' colSpan={11}>CREDIT</td>
+                                <td className='fw_bold_acc text_center_acc' colSpan={7}>CREDIT</td>
                             </tr>
                             <tr className='w_100_acc border_bottom_acc fw_bold_acc fs_td'>
                                 <td className='border_end_acc p_1_acc text_center_acc min_width_acc_elvee'>DATE</td>
@@ -964,7 +957,7 @@ const AccountLedger = () => {
                                         </tr> 
                                         }
                                         {
-                                            filterArray?.length > 0 ? (filterArray)?.map((e) => {
+                                            filterArray?.length > 0 ? (filterArray)?.map((e, index) => {
                                                 // let doneIcon = null;
                                                 // let closeIcon = null;
                                                 
@@ -994,9 +987,7 @@ const AccountLedger = () => {
                                                 icon = <CloseIcon sx={{ color: 'red' }} />;
                                             }
                                     return(
-                                     <>
-                                    {
-                                        e === 'Data Not Present' ? <tr><td colSpan={14} align='center'>Data Not Present</td></tr> :    <tr className='border_Acc' key={e?.id}>
+                                     e === 'Data Not Present' ? null : <tr className='border_Acc' key={e?.id ?? index}>
                                                 <td className='border_end_acc p_1_acc text_center_acc'>{e?.IsDebit === 0 ? '' : e?.EntryDate}</td>
                                                 <td className='border_end_acc p_1_acc text_start_acc ps_1_acc'>{ e?.IsDebit === 0 ? '' : e?.particular}</td>
                                                 <td className={`border_end_acc p_1_acc text_start_acc ps_1_acc`} style={{cursor:'pointer', textDecoration:` ${e?.PrintUrl === '' ? ''  : 'underline' }`, color:`${e?.PrintUrl === '' ? '' : 'blue'}`}} onClick={() => ((e?.PrintUrl === '')) ? '' : (e?.IsDebit === 1 && window.open(atob(e?.PrintUrl)))} >{e?.IsDebit === 0 ? '' : e?.referenceno === '' ? e?.voucherno : e?.referenceno}</td>
@@ -1019,10 +1010,8 @@ const AccountLedger = () => {
                                                 {/* <td className=' p_1_acc text_center_acc'>{doneIcon}{closeIcon}</td> */}
                                                 <td className=' p_1_acc text_center_acc'>{e?.IsDebit === 0 && icon}</td>
                                             </tr>
-                                            }
-                                            </>
                                             )
-                                        }) : <tr><td align='center' colSpan={18} style={{ color:'grey', fontWeight:'bold'}}> Data No Present</td></tr>
+                                        }) : null
                                     }
                                         <tr className='border_Acc fw_bold_acc'>
                                             <td className='border_end_acc p_1_acc text_center_acc'></td>
@@ -1050,6 +1039,10 @@ const AccountLedger = () => {
                         </tbody>
                     </table>
                 </div>
+                {(!filterArray?.length || filterArray[0] === "Data Not Present") && (
+                    <div className="account-report-empty" role="status">No records found.</div>
+                )}
+                </>
                 }
             </div>
             

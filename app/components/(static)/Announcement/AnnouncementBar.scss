@@ -1,8 +1,6 @@
-@use "../../../theme/beluxjewel.web/style/variable.scss" as *;
-
-.bar {
-  background-color: $topbar;
-  color: #111827;
+.storefront-announcement-bar {
+  background-color: var(--storefront-color-secondary-background);
+  color: var(--storefront-color-secondary-text);
   height: 36px;
   display: flex;
   align-items: center;

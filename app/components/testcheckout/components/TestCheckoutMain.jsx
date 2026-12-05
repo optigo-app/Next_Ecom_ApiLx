@@ -55,7 +55,9 @@ export default function TestCheckoutMain({ theme: customTheme }) {
     sizeCombo,
     metalTypeCombo,
     metalColorCombo,
-    diamondQualityColorCombo,
+    editDiamond,
+    editSolitaire,
+    changeEditSolitaire,
     colorStoneCombo,
     handleStartEdit,
     handleCancelEdit,
@@ -403,7 +405,9 @@ export default function TestCheckoutMain({ theme: customTheme }) {
                       isPriceLoading={isPriceLoading}
                       metalTypeCombo={metalTypeCombo}
                       metalColorCombo={metalColorCombo}
-                      diamondQualityColorCombo={diamondQualityColorCombo}
+                      editDiamond={editDiamond}
+                      editSolitaire={editSolitaire}
+                      changeEditSolitaire={changeEditSolitaire}
                       colorStoneCombo={colorStoneCombo}
                       sizeCombo={sizeCombo}
                       editQty={editQty}
@@ -454,7 +458,9 @@ export default function TestCheckoutMain({ theme: customTheme }) {
               isPriceLoading={isPriceLoading}
               metalTypeCombo={metalTypeCombo}
               metalColorCombo={metalColorCombo}
-              diamondQualityColorCombo={diamondQualityColorCombo}
+              editDiamond={editDiamond}
+              editSolitaire={editSolitaire}
+              changeEditSolitaire={changeEditSolitaire}
               colorStoneCombo={colorStoneCombo}
               sizeCombo={sizeCombo}
               editQty={editQty}

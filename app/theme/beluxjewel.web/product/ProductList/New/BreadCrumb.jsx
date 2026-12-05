@@ -25,17 +25,16 @@ const chipBaseStyles = {
 const chipPrimaryStyles = {
   fontSize: "13px",
   fontWeight: 600,
-  color: "#fff",
-  backgroundColor: "#cca182",
+  color: "var(--storefront-color-secondary-text)",
+  backgroundColor: "var(--storefront-color-secondary-background)",
   borderRadius: 0,
   px: 1.2,
   height: 26,
-  border: "1px solid #cca182",
+  border: "1px solid var(--storefront-color-secondary-background)",
   boxShadow: "0 1px 2px rgba(0,0,0,0.08)",
   transition: "all 0.2s ease",
   "&:hover": {
-    backgroundColor: "#b88d6e",
-    borderColor: "#b88d6e",
+    backgroundColor: "var(--storefront-color-secondary-background)",
   },
 };
 

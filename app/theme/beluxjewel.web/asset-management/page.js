@@ -169,34 +169,30 @@ const getCategoryDetails = (title = "", index = 0) => {
   return presets[index % presets.length];
 };
 
-const getBadgeStyle = (type) => {
-  switch (type) {
-    case "approved":
-      return {
-        bgcolor: "#cca182",
-        color: "#ffffff",
-        borderColor: "#cca182",
-      };
-    case "private":
-      return {
-        bgcolor: "#cca182b3",
-        color: "#ffffff",
-        borderColor: "#cca182",
-      };
-    case "soon":
-      return {
-        bgcolor: "#cca1824f",
-        color: "#ffffff",
-        borderColor: "#cca182",
-      };
-    default:
-      return {
-        bgcolor: "#cca182",
-        color: "#ffffff",
-        borderColor: "#cca182",
-      };
-  }
+const secondaryBackground = "var(--storefront-color-secondary-background, #d1d5db)";
+const secondaryInk = `color-mix(in srgb, ${secondaryBackground} 40%, #171717)`;
+const secondaryTint = `color-mix(in srgb, ${secondaryBackground} 12%, white)`;
+const surface = "var(--storefront-color-primary-background, #fff)";
+const primaryText = "var(--storefront-color-primary-text, #171717)";
+const mutedText = "color-mix(in srgb, var(--storefront-color-secondary-text, #52525b) 30%, #171717)";
+const borderColor = `color-mix(in srgb, ${secondaryBackground} 32%, white)`;
+const buttonBackground = "var(--storefront-button-background, #222)";
+const buttonText = "var(--storefront-button-text, #fff)";
+const buttonHover = `var(--storefront-button-hover-background, ${buttonBackground})`;
+const buttonHoverText = `var(--storefront-button-hover-text, ${buttonText})`;
+const secondaryBadgeColors = { bgcolor: secondaryTint, color: secondaryInk };
+
+const outlinedButtonColors = {
+  color: buttonBackground,
+  borderColor: buttonBackground,
+  "&:hover": { bgcolor: secondaryTint, color: buttonHover, borderColor: buttonHover },
+  "&.Mui-focusVisible": { outline: `2px solid ${buttonBackground}`, outlineOffset: 2 },
 };
+
+const getBadgeStyle = (type) =>
+  type === "private" || type === "soon"
+    ? { bgcolor: secondaryTint, color: secondaryInk, borderColor: secondaryBackground }
+    : { bgcolor: buttonBackground, color: buttonText, borderColor: buttonBackground };
 
 /**
  * Dynamically extracts CompanyDbName from base64 encoded YearCode in storeInit.
@@ -502,29 +498,8 @@ function AssetManagementContent() {
     });
   }, [nodes, currentNodeId, searchQuery]);
 
-  // Auth checking fallback UI
-  if (!authChecked) {
-    return (
-      <Box
-        sx={{
-          minHeight: "75vh",
-          display: "flex",
-          flexDirection: "column",
-          alignItems: "center",
-          justifyContent: "center",
-          gap: 2,
-        }}
-      >
-        <CircularProgress sx={{ color: "#cca182" }} />
-        <Typography variant="body2" sx={{ color: "#666", letterSpacing: "1px" }}>
-          Verifying access permissions...
-        </Typography>
-      </Box>
-    );
-  }
-
   // Access Denied / Login Required UI
-  if (!isAuthenticated) {
+  if (authChecked && !isAuthenticated) {
     return (
       <Container maxWidth="md" sx={{ py: 12, display: "flex", justifyContent: "center" }}>
         <Card
@@ -533,8 +508,8 @@ function AssetManagementContent() {
             p: 6,
             textAlign: "center",
             borderRadius: "16px",
-            border: "1px solid #e0e0e0",
-            backgroundColor: "#ffffff",
+            border: `1px solid ${borderColor}`,
+            backgroundColor: surface,
             boxShadow: "0 20px 40px rgba(0,0,0,0.06)",
             maxWidth: 540,
             width: "100%",
@@ -545,8 +520,8 @@ function AssetManagementContent() {
               width: 72,
               height: 72,
               borderRadius: "50%",
-              backgroundColor: "rgba(17, 77, 110, 0.08)",
-              color: "#cca182",
+              backgroundColor: secondaryTint,
+              color: secondaryInk,
               display: "flex",
               alignItems: "center",
               justifyContent: "center",
@@ -558,11 +533,11 @@ function AssetManagementContent() {
           </Box>
           <Typography
             variant="h5"
-            sx={{ fontWeight: 700, color: "#cca182", mb: 1.5, letterSpacing: "-0.5px" }}
+            sx={{ fontWeight: 700, color: secondaryInk, mb: 1.5, letterSpacing: "-0.5px" }}
           >
             Login Required
           </Typography>
-          <Typography variant="body1" sx={{ color: "#666", mb: 4, lineHeight: 1.6 }}>
+          <Typography variant="body1" sx={{ color: mutedText, mb: 4, lineHeight: 1.6 }}>
             Access to our private B2B design catalogue & asset management library is restricted to logged-in partners only. Please log in to continue.
           </Typography>
           <Button
@@ -575,15 +550,16 @@ function AssetManagementContent() {
             sx={{
               py: 1.5,
               px: 5,
-              backgroundColor: "#cca182",
-              color: "#fff",
+              backgroundColor: buttonBackground,
+              color: buttonText,
               fontWeight: 600,
               fontSize: "0.95rem",
               borderRadius: "8px",
               textTransform: "none",
-              boxShadow: "0 4px 14px rgba(17, 77, 110, 0.3)",
+              boxShadow: "0 4px 14px rgba(0, 0, 0, 0.16)",
               "&:hover": {
-                backgroundColor: "#0d3b54",
+                backgroundColor: buttonHover,
+                color: buttonHoverText,
               },
             }}
           >
@@ -629,53 +605,31 @@ function AssetManagementContent() {
     const ext = (fileNode.FileExtension || "").toLowerCase();
 
     if (category === "image" || ["png", "jpg", "jpeg", "webp"].includes(ext)) {
-      return <ImageIcon sx={{ color: "#cca182", fontSize: size }} />;
+      return <ImageIcon sx={{ color: secondaryInk, fontSize: size }} />;
     }
     if (category === "video" || ["mp4", "webm", "mov"].includes(ext)) {
-      return <VideocamIcon sx={{ color: "#d32f2f", fontSize: size }} />;
+      return <VideocamIcon sx={{ color: secondaryInk, fontSize: size }} />;
     }
     if (ext === "pdf") {
-      return <PictureAsPdfIcon sx={{ color: "#e53935", fontSize: size }} />;
+      return <PictureAsPdfIcon sx={{ color: secondaryInk, fontSize: size }} />;
     }
     return (
-      <InsertDriveFileOutlinedIcon sx={{ color: "#555555", fontSize: size }} />
+      <InsertDriveFileOutlinedIcon sx={{ color: secondaryInk, fontSize: size }} />
     );
   };
 
-  if (loadingMasters) {
-    return (
-      <Box
-        sx={{
-          minHeight: "80vh",
-          display: "flex",
-          flexDirection: "column",
-          alignItems: "center",
-          justifyContent: "center",
-          gap: 2,
-        }}
-      >
-        <CircularProgress sx={{ color: "#cca182" }} />
-        <Typography
-          variant="body2"
-          sx={{ color: "#666", letterSpacing: "1px" }}
-        >
-          Loading asset categories...
-        </Typography>
-      </Box>
-    );
-  }
-
   return (
     <Box className="assetContainer">
-      {!selectedMasterId ? (
+      {!authChecked || loadingMasters || !selectedMasterId ? (
         /* ─── Overview Mode: Category Cards Grid ───────────────────────────────── */
         <>
           {/* Header Section */}
           <Box
             sx={{
               textAlign: "center",
-              py: { xs: 6, md: 8 },
-              bgcolor: "#FFFFFF",
+              pt: { xs: 4, md: 5 },
+              pb: { xs: 3, md: 4 },
+              bgcolor: surface,
             }}
           >
             <Container maxWidth="lg">
@@ -684,7 +638,7 @@ function AssetManagementContent() {
                   fontSize: "0.75rem",
                   fontWeight: 700,
                   letterSpacing: 2,
-                  color: "#cca182",
+                  color: secondaryInk,
                   textTransform: "uppercase",
                   mb: 1.5,
                 }}
@@ -694,10 +648,10 @@ function AssetManagementContent() {
               <Typography
                 variant="h2"
                 sx={{
-                  fontFamily: "Prata, Playfair Display, serif",
+                  fontFamily: "var(--storefront-font-title, inherit)",
                   fontSize: { xs: "2rem", sm: "2.5rem", md: "2.75rem" },
                   fontWeight: 700,
-                  color: "#000",
+                  color: primaryText,
                   letterSpacing: "-0.5px",
                   mb: 1.5,
                 }}
@@ -707,7 +661,7 @@ function AssetManagementContent() {
               <Typography
                 sx={{
                   fontSize: { xs: "0.95rem", sm: "1.05rem" },
-                  color: "#5A7180",
+                  color: mutedText,
                   maxWidth: "600px",
                   mx: "auto",
                   lineHeight: 1.6,
@@ -720,131 +674,141 @@ function AssetManagementContent() {
             </Container>
           </Box>
 
-          <Container maxWidth="lg" sx={{ py: 6 }}>
-            <Box sx={{ mb: 6 }}>
-              <Typography
-                variant="subtitle2"
-                sx={{
-                  fontWeight: 700,
-                  letterSpacing: "1.5px",
-                  mb: 3,
-                  textTransform: "uppercase",
-                  fontSize: "0.78rem",
-                  color: "#cca182",
-                  textAlign: "center",
-                }}
-              >
-                SELECT A MARKETING CATEGORY
+          {!authChecked || loadingMasters ? (
+            <Stack alignItems="center" gap={1.5} sx={{ py: 5 }} role="status">
+              <CircularProgress size={28} sx={{ color: buttonBackground }} />
+              <Typography variant="body2" sx={{ color: mutedText }}>
+                {authChecked ? "Loading asset categories..." : "Verifying access permissions..."}
               </Typography>
-              <Box
-                sx={{
-                  display: "grid",
-                  gridTemplateColumns: {
-                    xs: "1fr",
-                    sm: "repeat(2, 1fr)",
-                    md: "repeat(3, 1fr)",
-                  },
-                  gap: 3,
-                }}
-              >
-                {masters.map((cat, idx) => {
-                  const details = getCategoryDetails(cat.Title, idx);
-                  const IconComponent = details.icon;
-                  const badgeStyle = getBadgeStyle(details.badgeType);
+            </Stack>
+          ) : (
+            <Container maxWidth="lg" sx={{ pt: 1, pb: { xs: 3, md: 5 } }}>
+              <Box>
+                <Typography
+                  variant="subtitle2"
+                  sx={{
+                    fontWeight: 700,
+                    letterSpacing: "1.5px",
+                    mb: 3,
+                    textTransform: "uppercase",
+                    fontSize: "0.78rem",
+                    color: secondaryInk,
+                    textAlign: "center",
+                  }}
+                >
+                  SELECT A MARKETING CATEGORY
+                </Typography>
+                <Box
+                  sx={{
+                    display: "grid",
+                    gridTemplateColumns: {
+                      xs: "1fr",
+                      sm: "repeat(2, 1fr)",
+                      md: "repeat(3, 1fr)",
+                    },
+                    gap: 3,
+                  }}
+                >
+                  {masters.map((cat, idx) => {
+                    const details = getCategoryDetails(cat.Title, idx);
+                    const IconComponent = details.icon;
+                    const badgeStyle = getBadgeStyle(details.badgeType);
 
-                  return (
-                    <Card
-                      key={cat.Id}
-                      onClick={() => handleSelectMaster(cat.Id)}
-                      elevation={0}
-                      sx={{
-                        backgroundColor: "#cca18238",
-                        borderRadius: "18px",
-                        border: "1px solid #cca182",
-                        p: { xs: 3, sm: 3.5 },
-                        display: "flex",
-                        flexDirection: "column",
-                        justifyContent: "space-between",
-                        minHeight: "220px",
-                        cursor: "pointer",
-                        transition: "all 0.3s cubic-bezier(0.4, 0, 0.2, 1)",
-                        position: "relative",
-                        "&:hover": {
-                          transform: "translateY(-4px)",
-                          boxShadow: "0 14px 35px rgba(12, 46, 64, 0.09)",
-                          borderColor: "#cca182",
-                        },
-                      }}
-                    >
-                      <Box>
-                        <Box
-                          sx={{
-                            display: "flex",
-                            alignItems: "center",
-                            justifyContent: "space-between",
-                            mb: 3,
-                          }}
-                        >
+                    return (
+                      <Card
+                        key={cat.Id}
+                        onClick={() => handleSelectMaster(cat.Id)}
+                        elevation={0}
+                        sx={{
+                          backgroundColor: secondaryTint,
+                          borderRadius: "8px",
+                          border: "1px solid",
+                          borderColor: secondaryBackground,
+                          p: { xs: 2.5, sm: 3 },
+                          display: "flex",
+                          flexDirection: "column",
+                          justifyContent: "space-between",
+                          minHeight: "190px",
+                          cursor: "pointer",
+                          transition: "all 0.3s cubic-bezier(0.4, 0, 0.2, 1)",
+                          position: "relative",
+                          "&:hover": {
+                            transform: "translateY(-4px)",
+                            boxShadow: "0 14px 35px rgba(0, 0, 0, 0.09)",
+                            borderColor: secondaryInk,
+                          },
+                        }}
+                      >
+                        <Box>
                           <Box
                             sx={{
-                              width: 42,
-                              height: 42,
-                              borderRadius: "50%",
-                              bgcolor: "#cca182",
                               display: "flex",
                               alignItems: "center",
-                              justifyContent: "center",
-                              color: "#FFFFFF",
-                              boxShadow: "0 4px 12px rgba(12, 46, 64, 0.2)",
+                              justifyContent: "space-between",
+                              mb: 2,
                             }}
                           >
-                            <IconComponent size={20} />
+                            <Box
+                              sx={{
+                                width: 42,
+                                height: 42,
+                                borderRadius: "50%",
+                                bgcolor: secondaryInk,
+                                display: "flex",
+                                alignItems: "center",
+                                justifyContent: "center",
+                                color: "#fff",
+                                boxShadow: "0 4px 12px rgba(0, 0, 0, 0.16)",
+                              }}
+                            >
+                              <IconComponent size={20} />
+                            </Box>
+
+                            <Chip
+                              label={details.badge}
+                              sx={{
+                                bgcolor: badgeStyle.bgcolor,
+                                color: badgeStyle.color,
+                                border: `1px solid ${badgeStyle.borderColor}`,
+                                fontSize: "0.72rem",
+                                fontWeight: 700,
+                                height: "26px",
+                                borderRadius: "20px",
+                                px: 0.5,
+                              }}
+                            />
                           </Box>
 
-                          <Chip
-                            label={details.badge}
+                          <Typography
+                            variant="h5"
                             sx={{
-                              bgcolor: badgeStyle.bgcolor,
-                              color: badgeStyle.color,
-                              border: `1px solid ${badgeStyle.borderColor}`,
-                              fontSize: "0.72rem",
+                              fontFamily: "var(--storefront-font-title, inherit)",
+                              fontSize: "1.25rem",
                               fontWeight: 700,
-                              height: "26px",
-                              borderRadius: "20px",
-                              px: 0.5,
+                              color: secondaryInk,
+                              mb: 1,
                             }}
-                          />
+                          >
+                            {cat.Title}
+                          </Typography>
+
+                          <Typography
+                            sx={{
+                              fontSize: "0.88rem",
+                              color: mutedText,
+                              lineHeight: 1.6,
+                            }}
+                          >
+                            {cat.Description || details.desc}
+                          </Typography>
                         </Box>
-
-                        <Typography
-                          variant="h5"
-                          sx={{
-                            fontFamily: "Prata, Playfair Display, serif",
-                            fontSize: "1.25rem",
-                            fontWeight: 700,
-                            color: "#cca182",
-                            mb: 1,
-                          }}
-                        >
-                          {cat.Title}
-                        </Typography>
-
-                        <Typography
-                          sx={{
-                            fontSize: "0.88rem",
-                            color: "#5A7180",
-                            lineHeight: 1.6,
-                          }}
-                        >
-                          {cat.Description || details.desc}
-                        </Typography>
-                      </Box>
-                    </Card>
-                  );
-                })}
+                      </Card>
+                    );
+                  })}
+                </Box>
               </Box>
-            </Box>
-          </Container>
+            </Container>
+          )}
         </>
       ) : (
         /* ─── Folder & File Explorer Mode ─────────────────────────────────────── */
@@ -859,7 +823,7 @@ function AssetManagementContent() {
               flexWrap: "wrap",
               gap: 2,
               pb: 2.5,
-              borderBottom: "1px solid #E1EDF3",
+              borderBottom: `1px solid ${borderColor}`,
             }}
           >
             <Button
@@ -867,8 +831,8 @@ function AssetManagementContent() {
               onClick={handleBackToCategories}
               startIcon={<ArrowBackIcon />}
               sx={{
-                color: "#cca182",
-                borderColor: "#cca182",
+                color: buttonBackground,
+                borderColor: buttonBackground,
                 borderRadius: "30px",
                 px: 3,
                 py: 0.9,
@@ -876,8 +840,9 @@ function AssetManagementContent() {
                 fontSize: "0.85rem",
                 textTransform: "none",
                 "&:hover": {
-                  bgcolor: "#cca18238",
-                  borderColor: "#cca182",
+                  bgcolor: secondaryTint,
+                  borderColor: buttonHover,
+                  color: buttonHover,
                 },
               }}
             >
@@ -887,8 +852,8 @@ function AssetManagementContent() {
             <Chip
               label={`Category: ${activeMaster?.Title || "Selected Category"}`}
               sx={{
-                bgcolor: "#cca182",
-                color: "#FFFFFF",
+                bgcolor: buttonBackground,
+                color: buttonText,
                 fontWeight: 700,
                 fontSize: "0.85rem",
                 px: 1.5,
@@ -917,7 +882,7 @@ function AssetManagementContent() {
                         breadcrumbTrail[breadcrumbTrail.length - 2];
                       if (parentNode) handleOpenFolder(parentNode.Id);
                     }}
-                    sx={{ border: "1px solid #eaeaea", borderRadius: "0px" }}
+                    sx={{ border: "1px solid", borderRadius: "0px", ...outlinedButtonColors }}
                   >
                     <ArrowBackIcon fontSize="small" />
                   </IconButton>
@@ -933,7 +898,7 @@ function AssetManagementContent() {
                   return isLast ? (
                     <Typography
                       key={item.Id}
-                      sx={{ color: "#cca182", fontWeight: 700 }}
+                      sx={{ color: secondaryInk, fontWeight: 700 }}
                     >
                       {item.Name || activeMaster?.Title}
                     </Typography>
@@ -959,7 +924,15 @@ function AssetManagementContent() {
                 exclusive
                 onChange={(e, val) => val && setViewMode(val)}
                 size="small"
-                sx={{ border: "1px solid #eaeaea", borderRadius: "0px" }}
+                sx={{
+                  border: `1px solid ${borderColor}`,
+                  borderRadius: "0px",
+                  "& .MuiToggleButton-root.Mui-selected": {
+                    bgcolor: buttonBackground,
+                    color: buttonText,
+                    "&:hover": { bgcolor: buttonHover, color: buttonHoverText },
+                  },
+                }}
               >
                 <ToggleButton value="grid" aria-label="grid view">
                   <Tooltip title="Grid View">
@@ -984,13 +957,18 @@ function AssetManagementContent() {
                   width: "100%",
                   "& .MuiOutlinedInput-root": {
                     borderRadius: "0px",
-                    bgcolor: "#ffffff",
+                    bgcolor: surface,
+                    color: primaryText,
+                    "& .MuiOutlinedInput-notchedOutline": { borderColor },
+                    "&:hover .MuiOutlinedInput-notchedOutline, &.Mui-focused .MuiOutlinedInput-notchedOutline": {
+                      borderColor: buttonBackground,
+                    },
                   },
                 }}
                 InputProps={{
                   startAdornment: (
                     <InputAdornment position="start">
-                      <SearchIcon sx={{ color: "#888", fontSize: "1.2rem" }} />
+                      <SearchIcon sx={{ color: mutedText, fontSize: "1.2rem" }} />
                     </InputAdornment>
                   ),
                 }}
@@ -1010,8 +988,8 @@ function AssetManagementContent() {
                 gap: 2,
               }}
             >
-              <CircularProgress size={32} sx={{ color: "#cca182" }} />
-              <Typography variant="body2" sx={{ color: "#777" }}>
+              <CircularProgress size={32} sx={{ color: buttonBackground }} />
+              <Typography variant="body2" sx={{ color: mutedText }}>
                 Loading folder nodes...
               </Typography>
             </Box>
@@ -1026,7 +1004,7 @@ function AssetManagementContent() {
                   return (
                     <Grid key={item.Id} size={{ xs: 12, sm: 6, md: 4 }}>
                       <Card
-                        className="assetCard"
+                        className="beluxAssetCard"
                         onClick={() => handleOpenFolder(item.Id)}
                         sx={{
                           p: 2.5,
@@ -1038,13 +1016,13 @@ function AssetManagementContent() {
                         }}
                       >
                         <FolderIcon
-                          sx={{ color: "#cca182", fontSize: "2.8rem" }}
+                          sx={{ color: secondaryInk, fontSize: "2.8rem" }}
                         />
                         <Box sx={{ flexGrow: 1, minWidth: 0 }}>
                           <Typography
                             variant="subtitle1"
                             noWrap
-                            sx={{ fontWeight: 600, color: "#1a1a1a" }}
+                            sx={{ fontWeight: 600, color: primaryText }}
                           >
                             {item.Name}
                           </Typography>
@@ -1060,14 +1038,13 @@ function AssetManagementContent() {
                               sx={{
                                 fontSize: "0.65rem",
                                 height: "18px",
-                                bgcolor: "#f0f4f8",
-                                color: "#cca182",
+                                ...secondaryBadgeColors,
                                 fontWeight: 600,
                               }}
                             />
                           </Stack>
                         </Box>
-                        <NavigateNextIcon sx={{ color: "#ccc" }} />
+                        <NavigateNextIcon sx={{ color: mutedText }} />
                       </Card>
                     </Grid>
                   );
@@ -1081,7 +1058,7 @@ function AssetManagementContent() {
                 return (
                   <Grid key={item.Id} size={{ xs: 12, sm: 6, md: 4 }}>
                     <Box
-                      className="assetCard"
+                      className="beluxAssetCard"
                       sx={{
                         p: 2.5,
                         height: "100%",
@@ -1095,8 +1072,8 @@ function AssetManagementContent() {
                         sx={{
                           width: "100%",
                           height: "180px",
-                          bgcolor: "#f9f9f9",
-                          borderBottom: "1px solid #f0f0f0",
+                          bgcolor: secondaryTint,
+                          borderBottom: `1px solid ${borderColor}`,
                           display: "flex",
                           alignItems: "center",
                           justifyContent: "center",
@@ -1134,8 +1111,7 @@ function AssetManagementContent() {
                               label={(item.FileExtension || "").toUpperCase()}
                               size="small"
                               sx={{
-                                bgcolor: "#cca182",
-                                color: "#fff",
+                                ...secondaryBadgeColors,
                                 fontWeight: 700,
                                 fontSize: "0.65rem",
                                 height: "20px",
@@ -1149,7 +1125,7 @@ function AssetManagementContent() {
                                 <StorageIcon
                                   sx={{
                                     fontSize: "0.8rem !important",
-                                    color: "#666",
+                                    color: mutedText,
                                   }}
                                 />
                               }
@@ -1175,7 +1151,8 @@ function AssetManagementContent() {
                               position: "absolute",
                               top: 8,
                               right: 8,
-                              bgcolor: "rgba(255, 255, 255, 0.9)",
+                              bgcolor: surface,
+                              color: primaryText,
                               fontWeight: 600,
                               fontSize: "0.68rem",
                               borderRadius: "2px",
@@ -1184,24 +1161,32 @@ function AssetManagementContent() {
                         )}
 
                         {/* Quick Preview Hover Button */}
-                        <Box
-                          sx={{
-                            position: "absolute",
-                            bottom: 8,
-                            right: 8,
-                            bgcolor: "rgba(0,0,0,0.6)",
-                            color: "#fff",
-                            p: 0.5,
-                            borderRadius: "2px",
-                            display: "flex",
-                            alignItems: "center",
-                            "&:hover": { bgcolor: "#cca182" },
-                          }}
-                        >
-                          <Tooltip title="Preview File">
+                        <Tooltip title="Preview File">
+                          <IconButton
+                            size="small"
+                            aria-label={`Preview ${displayName}`}
+                            onClick={(event) => {
+                              event.stopPropagation();
+                              setPreviewFile(item);
+                            }}
+                            sx={{
+                              position: "absolute",
+                              bottom: 8,
+                              right: 8,
+                              bgcolor: buttonBackground,
+                              color: buttonText,
+                              p: 0.5,
+                              borderRadius: "2px",
+                              "&:hover": { bgcolor: buttonHover, color: buttonHoverText },
+                              "&.Mui-focusVisible": {
+                                outline: `2px solid ${buttonBackground}`,
+                                outlineOffset: 2,
+                              },
+                            }}
+                          >
                             <VisibilityIcon sx={{ fontSize: "1rem" }} />
-                          </Tooltip>
-                        </Box>
+                          </IconButton>
+                        </Tooltip>
                       </Box>
 
                       {/* Meta info */}
@@ -1212,12 +1197,12 @@ function AssetManagementContent() {
                           onClick={() => setPreviewFile(item)}
                           sx={{
                             fontWeight: 600,
-                            color: "#1a1a1a",
+                            color: primaryText,
                             fontSize: "0.95rem",
                             lineHeight: 1.3,
                             wordBreak: "break-word",
                             cursor: "pointer",
-                            "&:hover": { color: "#cca182" },
+                            "&:hover": { color: secondaryInk },
                           }}
                         >
                           {displayName}
@@ -1227,7 +1212,7 @@ function AssetManagementContent() {
                           <Typography
                             variant="caption"
                             sx={{
-                              color: "#888",
+                              color: mutedText,
                               textTransform: "uppercase",
                               letterSpacing: "0.5px",
                               fontWeight: 600,
@@ -1248,8 +1233,7 @@ function AssetManagementContent() {
                           startIcon={<VisibilityIcon />}
                           sx={{
                             borderRadius: "0px",
-                            borderColor: "#eaeaea",
-                            color: "#555",
+                            ...outlinedButtonColors,
                             flex: 1,
                             fontSize: "0.75rem",
                             fontWeight: 600,
@@ -1271,13 +1255,13 @@ function AssetManagementContent() {
                           }
                           sx={{
                             borderRadius: "0px",
-                            bgcolor: "#cca182",
-                            color: "#fff",
+                            bgcolor: buttonBackground,
+                            color: buttonText,
                             flex: 1,
                             fontSize: "0.75rem",
                             fontWeight: 600,
                             boxShadow: "none",
-                            "&:hover": { bgcolor: "#cca182e3" },
+                            "&:hover": { bgcolor: buttonHover, color: buttonHoverText },
                           }}
                         >
                           Download
@@ -1294,18 +1278,18 @@ function AssetManagementContent() {
                     sx={{
                       py: 10,
                       textAlign: "center",
-                      bgcolor: "#fafafa",
-                      border: "1px dashed #e0e0e0",
+                      bgcolor: secondaryTint,
+                      border: `1px dashed ${borderColor}`,
                       p: 4,
                     }}
                   >
                     <Typography
                       variant="h6"
-                      sx={{ color: "#555", mb: 1, fontWeight: 500 }}
+                      sx={{ color: mutedText, mb: 1, fontWeight: 500 }}
                     >
                       No items found in this folder
                     </Typography>
-                    <Typography variant="body2" sx={{ color: "#888" }}>
+                    <Typography variant="body2" sx={{ color: mutedText }}>
                       {searchQuery
                         ? `No files or subfolders match "${searchQuery}"`
                         : "This folder node is currently empty."}
@@ -1316,9 +1300,9 @@ function AssetManagementContent() {
             </Grid>
           ) : (
             /* LIST VIEW TABLE */
-            <Box sx={{ border: "1px solid #eaeaea", bgcolor: "#ffffff" }}>
+            <Box sx={{ border: `1px solid ${borderColor}`, bgcolor: surface }}>
               <Table size="medium">
-                <TableHead sx={{ bgcolor: "#fafafa" }}>
+                <TableHead sx={{ bgcolor: secondaryTint }}>
                   <TableRow>
                     <TableCell sx={{ fontWeight: 700, fontSize: "0.8rem" }}>
                       NAME
@@ -1363,7 +1347,7 @@ function AssetManagementContent() {
                               alignItems="center"
                             >
                               <FolderIcon
-                                sx={{ color: "#cca182", fontSize: "1.5rem" }}
+                                sx={{ color: secondaryInk, fontSize: "1.5rem" }}
                               />
                               <Typography
                                 variant="subtitle2"
@@ -1380,8 +1364,7 @@ function AssetManagementContent() {
                               sx={{
                                 fontSize: "0.7rem",
                                 height: "20px",
-                                bgcolor: "#f0f4f8",
-                                color: "#cca182",
+                                ...secondaryBadgeColors,
                               }}
                             />
                           </TableCell>
@@ -1393,7 +1376,7 @@ function AssetManagementContent() {
                               onClick={() => handleOpenFolder(item.Id)}
                               endIcon={<NavigateNextIcon />}
                               sx={{
-                                color: "#cca182",
+                                color: buttonBackground,
                                 fontWeight: 600,
                                 fontSize: "0.75rem",
                               }}
@@ -1420,7 +1403,7 @@ function AssetManagementContent() {
                               variant="subtitle2"
                               sx={{
                                 fontWeight: 600,
-                                "&:hover": { color: "#cca182" },
+                                "&:hover": { color: secondaryInk },
                               }}
                             >
                               {displayName}
@@ -1436,6 +1419,7 @@ function AssetManagementContent() {
                             ).toUpperCase()}
                             size="small"
                             sx={{
+                              ...secondaryBadgeColors,
                               fontSize: "0.65rem",
                               height: "20px",
                               fontWeight: 700,
@@ -1455,8 +1439,9 @@ function AssetManagementContent() {
                                 size="small"
                                 onClick={() => setPreviewFile(item)}
                                 sx={{
-                                  border: "1px solid #eaeaea",
+                                  border: "1px solid",
                                   borderRadius: "0px",
+                                  ...outlinedButtonColors,
                                 }}
                               >
                                 <VisibilityIcon fontSize="small" />
@@ -1476,12 +1461,12 @@ function AssetManagementContent() {
                               }
                               sx={{
                                 borderRadius: "0px",
-                                bgcolor: "#cca182",
-                                color: "#fff",
+                                bgcolor: buttonBackground,
+                                color: buttonText,
                                 fontSize: "0.75rem",
                                 fontWeight: 600,
                                 boxShadow: "none",
-                                "&:hover": { bgcolor: "#cca182e3" },
+                                "&:hover": { bgcolor: buttonHover, color: buttonHoverText },
                               }}
                             >
                               Download
@@ -1497,7 +1482,7 @@ function AssetManagementContent() {
                       <TableCell
                         colSpan={5}
                         align="center"
-                        sx={{ py: 6, color: "#888" }}
+                        sx={{ py: 6, color: mutedText }}
                       >
                         No items found in this folder.
                       </TableCell>
@@ -1517,7 +1502,7 @@ function AssetManagementContent() {
         maxWidth="md"
         fullWidth
         PaperProps={{
-          sx: { borderRadius: "2px", overflow: "hidden" },
+          sx: { borderRadius: "2px", overflow: "hidden", bgcolor: surface, color: primaryText },
         }}
       >
         {previewFile && (
@@ -1526,8 +1511,8 @@ function AssetManagementContent() {
               sx={{
                 m: 0,
                 p: 2,
-                bgcolor: "#fbfbfb",
-                borderBottom: "1px solid #eaeaea",
+                bgcolor: secondaryTint,
+                borderBottom: `1px solid ${borderColor}`,
                 display: "flex",
                 justifyContent: "space-between",
                 alignItems: "center",
@@ -1602,7 +1587,7 @@ function AssetManagementContent() {
                 <Grid  xs={12} sm={6}>
                   <Typography
                     variant="caption"
-                    sx={{ color: "#888", display: "block" }}
+                    sx={{ color: mutedText, display: "block" }}
                   >
                     File Name
                   </Typography>
@@ -1613,7 +1598,7 @@ function AssetManagementContent() {
                 <Grid  xs={6} sm={3}>
                   <Typography
                     variant="caption"
-                    sx={{ color: "#888", display: "block" }}
+                    sx={{ color: mutedText, display: "block" }}
                   >
                     File Size
                   </Typography>
@@ -1624,7 +1609,7 @@ function AssetManagementContent() {
                 <Grid  xs={6} sm={3}>
                   <Typography
                     variant="caption"
-                    sx={{ color: "#888", display: "block" }}
+                    sx={{ color: mutedText, display: "block" }}
                   >
                     Category
                   </Typography>
@@ -1641,7 +1626,7 @@ function AssetManagementContent() {
                   <Grid  xs={12} sm={6}>
                     <Typography
                       variant="caption"
-                      sx={{ color: "#888", display: "block" }}
+                      sx={{ color: mutedText, display: "block" }}
                     >
                       MIME Type
                     </Typography>
@@ -1654,7 +1639,7 @@ function AssetManagementContent() {
                   <Grid  xs={12} sm={6}>
                     <Typography
                       variant="caption"
-                      sx={{ color: "#888", display: "block" }}
+                      sx={{ color: mutedText, display: "block" }}
                     >
                       Storage Provider
                     </Typography>
@@ -1670,11 +1655,11 @@ function AssetManagementContent() {
             </DialogContent>
 
             <DialogActions
-              sx={{ p: 2, bgcolor: "#fafafa", borderTop: "1px solid #eaeaea" }}
+              sx={{ p: 2, bgcolor: secondaryTint, borderTop: `1px solid ${borderColor}` }}
             >
               <Button
                 onClick={() => setPreviewFile(null)}
-                sx={{ color: "#666" }}
+                sx={{ color: buttonBackground, "&:hover": { color: buttonHover, bgcolor: secondaryTint } }}
               >
                 Close
               </Button>
@@ -1686,9 +1671,9 @@ function AssetManagementContent() {
                 }}
                 startIcon={<CloudDownloadOutlinedIcon />}
                 sx={{
-                  bgcolor: "#cca182",
-                  color: "#fff",
-                  "&:hover": { bgcolor: "#cca182e3" },
+                  bgcolor: buttonBackground,
+                  color: buttonText,
+                  "&:hover": { bgcolor: buttonHover, color: buttonHoverText },
                 }}
               >
                 Download File
@@ -1715,10 +1700,10 @@ export default function AssetManagementPage() {
             gap: 2,
           }}
         >
-          <CircularProgress sx={{ color: "#cca182" }} />
+          <CircularProgress sx={{ color: buttonBackground }} />
           <Typography
             variant="body2"
-            sx={{ color: "#666", letterSpacing: "1px" }}
+            sx={{ color: mutedText, letterSpacing: "1px" }}
           >
             Loading Asset Management...
           </Typography>

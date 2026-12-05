@@ -12,7 +12,6 @@ export default async function TopSection() {
   }
   if (BELUX_JEWEL) {
 
-    console.log("TCL: TopSection -> marquee", marquee)
     if (marquee && marquee?.visible) {
       return (
         <>

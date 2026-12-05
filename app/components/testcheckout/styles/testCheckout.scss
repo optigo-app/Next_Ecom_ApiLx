@@ -1,5 +1,28 @@
 /* testCheckout.scss - Luxury Unified Cart & Checkout Styling with CSS Variables */
 
+/* Portaled Belux controls use the same button tokens as the cart page. */
+.testCheckout_wrapper .btnColorProCatProduct,
+.testCheckout_wrapper .testCheckout_primary_btn,
+[data-storefront-theme="beluxjewel.web"] .tc-root .testCheckout_primary_btn {
+  background-color: var(--checkout-primary, #cca182) !important;
+  border: 1px solid var(--checkout-primary, #cca182) !important;
+  color: var(--checkout-btn-color, #ffffff) !important;
+  transition: all 0.2s ease !important;
+
+  &:hover {
+    background-color: var(--checkout-primary-hover, #b88d6e) !important;
+    border-color: var(--checkout-primary-hover, #b88d6e) !important;
+    color: var(--checkout-btn-hover-color, var(--checkout-btn-color, #ffffff)) !important;
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.1) !important;
+  }
+
+  &:disabled {
+    background-color: var(--tc-border, #e0e0e0) !important;
+    border-color: var(--tc-border, #e0e0e0) !important;
+    color: var(--tc-text-disabled, #999999) !important;
+  }
+}
+
 .testCheckout_wrapper {
   width: 100%;
   min-height: 100vh;
@@ -23,28 +46,6 @@
       padding-inline: 12px;
     }
   }
-  /* Primary Button Override for Checkout UI */
-  .btnColorProCatProduct,
-  .testCheckout_primary_btn {
-    background-color: var(--checkout-primary, #cca182) !important;
-    border: 1px solid var(--checkout-primary, #cca182) !important;
-    color: var(--checkout-btn-color, #ffffff) !important;
-    transition: all 0.2s ease !important;
-
-    &:hover {
-      background-color: var(--checkout-primary-hover, #b88d6e) !important;
-      border-color: var(--checkout-primary-hover, #b88d6e) !important;
-      color: var(--checkout-btn-color, #ffffff) !important;
-      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.1) !important;
-    }
-
-    &:disabled {
-      background-color: var(--tc-border, #e0e0e0) !important;
-      border-color: var(--tc-border, #e0e0e0) !important;
-      color: var(--tc-text-disabled, #999999) !important;
-    }
-  }
-
   .testCheckout_itemCard {
     background-color: var(--tc-surface, #fff);
     &--editing {

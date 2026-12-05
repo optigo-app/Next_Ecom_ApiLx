@@ -134,6 +134,7 @@ const MobileMenu = ({
                     <List sx={{ flex: 1, py: 1, bgcolor: "#fff", overflowY: "auto" }}>
                         {currentMenuItem.param1.map((section, sectionIndex) => (
                             <Box key={sectionIndex}>
+                                {String(section.param1dataname ?? "").trim() && (
                                 <ListItem disablePadding sx={{ bgcolor: "#fff", px: 3, py: 0.8 }}>
                                     <Typography
                                         onClick={(e) => {
@@ -163,9 +164,10 @@ const MobileMenu = ({
                                         {section.param1dataname}
                                     </Typography>
                                 </ListItem>
+                                )}
                                 {section.param2?.length > 0 && (() => {
                                     const validParam2Items = section.param2.filter(
-                                        (p) => p?.param2dataname && p.param2dataname.trim() !== ""
+                                        (p) => String(p?.param2dataname ?? "").trim()
                                     );
                                     if (validParam2Items.length === 0) return null;
                                     return (

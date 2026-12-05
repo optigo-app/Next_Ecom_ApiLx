@@ -6,23 +6,21 @@ import Page from "./Page"
 
 export default async function TopSection() {
   const { showroom, isError, error } = await getWebContentManagement();
- 
+
   if (isError) {
     console.error("[TopSection] Error loading banners:", error);
   }
 
   if (BELUX_JEWEL) {
-   
-   console.log("TCL: TopSection -> showroom",showroom )
-  if (showroom&&showroom?.visible) {
-    return (
-      <>
-        <Page PhysicalStore={showroom} />
-      </>
-    );
+    if (showroom && showroom?.visible) {
+      return (
+        <>
+          <Page PhysicalStore={showroom} />
+        </>
+      );
+    }
+
   }
 
-}
-
-return null;
+  return null;
 }

@@ -17,6 +17,8 @@ import {
 import CloseIcon from "@mui/icons-material/Close";
 import { formatTitleLine } from "@/app/(core)/utils/Glob_Functions/GlobalFunction";
 import QuantityStepper from "./QuantityStepper";
+import CustomizationOptions from "@/app/(core)/components/product/customization/CustomizationOptions";
+import SolitaireCustomization from "@/app/(core)/components/product/customization/SolitaireCustomization";
 import useCurrency from "@/app/(core)/hooks/useCurrency";
 
 const noImageFound = "/image-not-found.jpg";
@@ -31,7 +33,9 @@ export default function ItemCustomizationPanel({
   isPriceLoading,
   metalTypeCombo = [],
   metalColorCombo = [],
-  diamondQualityColorCombo = [],
+  editDiamond,
+  editSolitaire,
+  changeEditSolitaire,
   colorStoneCombo = [],
   sizeCombo = [],
   editQty = 1,
@@ -195,28 +199,6 @@ export default function ItemCustomizationPanel({
     ),
   );
 
-  const selectedDiaVal = (() => {
-    if (!customizingItem) return "";
-    const savedQuality = normalizeOption(customizingItem?.diamondquality);
-    const savedColor = normalizeOption(customizingItem?.diamondcolor);
-    const matchByName = diamondQualityColorCombo?.find(
-      (option) =>
-        savedQuality && savedColor &&
-        normalizeOption(option?.Quality) === savedQuality &&
-        normalizeOption(option?.color) === savedColor,
-    );
-    const match = matchByName || diamondQualityColorCombo?.find(
-      (option) =>
-        customizingItem?.diamondqualityid != null &&
-        customizingItem?.diamondcolorid != null &&
-        String(option?.QualityId) === String(customizingItem.diamondqualityid) &&
-        String(option?.ColorId) === String(customizingItem.diamondcolorid),
-    );
-    return match
-      ? `${match.Quality},${match.color}`
-      : `${customizingItem?.diamondquality || ""},${customizingItem?.diamondcolor || ""}`;
-  })();
-
   const selectedCsVal = (() => {
     if (!customizingItem) return "";
     const savedQuality = normalizeOption(customizingItem?.colorstonequality);
@@ -238,9 +220,6 @@ export default function ItemCustomizationPanel({
       ? `${match.Quality},${match.color}`
       : `${customizingItem?.colorstonequality || ""},${customizingItem?.colorstonecolor || ""}`;
   })();
-  const hasSelectedDiamondOption = diamondQualityColorCombo?.some(
-    (option) => `${option?.Quality},${option?.color}` === selectedDiaVal,
-  );
   const hasSelectedColorStoneOption = colorStoneCombo?.some(
     (option) => `${option?.Quality},${option?.color}` === selectedCsVal,
   );
@@ -469,53 +448,31 @@ export default function ItemCustomizationPanel({
               </Grid>
             )}
 
-            {/* 3. Diamond Quality / Color */}
-            {diamondQualityColorCombo?.length > 0 && hasDiamonds && (
-              <Grid size={{ xs: 12, sm: 6 }}>
-                <FormControl fullWidth>
-                  <FormLabel
-                    sx={{
-                      fontSize: "0.78rem",
-                      fontWeight: 600,
-                      color: "var(--tc-text-secondary, #333)",
-                      mb: 0.6,
-                      letterSpacing: "0.3px",
-                      textTransform: "uppercase",
-                      "&.Mui-focused": { color: "var(--checkout-primary, #cca182)" },
-                    }}
-                  >
-                    Diamond Quality
-                  </FormLabel>
-                  <select
-                    value={selectedDiaVal}
-                    onChange={(e) =>
-                      onCustomizationChange("diamond", e.target.value)
-                    }
-                    className="testCheckout_select"
-                    style={{
-                      width: "100%",
-                      padding: "9px 12px",
-                      borderRadius: "4px",
-                      border: "1px solid var(--tc-border, #dcdcdc)",
-                      fontSize: "0.88rem",
-                      outline: "none",
-                      backgroundColor: "var(--tc-surface, #fff)",
-                      color: "var(--tc-text-body, #222)",
-                    }}
-                  >
-                    {selectedDiaVal && !hasSelectedDiamondOption && (
-                      <option value={selectedDiaVal}>{selectedDiaVal}</option>
-                    )}
-                    {diamondQualityColorCombo.map((opt) => (
-                      <option
-                        key={`${opt.QualityId},${opt.ColorId}`}
-                        value={`${opt.Quality},${opt.color}`}
-                      >
-                        {opt.Quality},{opt.color}
-                      </option>
-                    ))}
-                  </select>
-                </FormControl>
+            {hasDiamonds && editDiamond && (
+              <Grid size={{ xs: 12 }}>
+                <Box sx={{ display: "grid", gap: 2 }}>
+                  {editDiamond.showOrigin && (
+                    <CustomizationOptions
+                      title="Diamond Origin"
+                      columns={2}
+                      options={editDiamond.origins}
+                      value={editDiamond.origin.value}
+                      onChange={(value) => onCustomizationChange("diamondOrigin", value)}
+                    />
+                  )}
+                  <CustomizationOptions
+                    title="Diamond Quality"
+                    options={editDiamond.qualityOptions}
+                    value={customizingItem?.DiaQCid}
+                    onChange={(value) => onCustomizationChange("diamond", value)}
+                  />
+                </Box>
+              </Grid>
+            )}
+
+            {editSolitaire && (
+              <Grid size={{ xs: 12 }}>
+                <SolitaireCustomization options={editSolitaire} onChange={changeEditSolitaire} />
               </Grid>
             )}
 

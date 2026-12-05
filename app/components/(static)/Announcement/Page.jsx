@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useRef } from "react";
+import { useRef } from "react";
 import "./AnnouncementBar.scss";
 import { Box, IconButton, Typography } from "@mui/material";
 import ChevronLeftRoundedIcon from "@mui/icons-material/ChevronLeftRounded";
@@ -18,19 +18,9 @@ export default function AnnouncementBar({ announcementData }) {
   const prevRef = useRef(null);
   const nextRef = useRef(null);
 
-  const { backgroundColor, textColor, items } = useMemo(() => {
-    const content = announcementData || {};
-
-    const list = Array.isArray(content.items)
-      ? content.items.filter((item) => item?.text?.trim())
-      : [];
-
-    return {
-      backgroundColor: content.backgroundColor || "#fff8f0",
-      textColor: content.textColor || "#1f1a17",
-      items: list,
-    };
-  }, [announcementData]);
+  const items = Array.isArray(announcementData?.items)
+    ? announcementData.items.filter((item) => item?.text?.trim())
+    : [];
 
   // Nothing to show
   if (!items.length) return null;
@@ -39,7 +29,7 @@ export default function AnnouncementBar({ announcementData }) {
 
   return (
     <Box
-      className="bar"
+      className="storefront-announcement-bar"
       sx={{
         height: 36,
         display: "flex",
@@ -47,7 +37,6 @@ export default function AnnouncementBar({ announcementData }) {
         px: 2,
         width: "100%",
         marginBottom: "-1px",
-        backgroundColor: `${backgroundColor} !important`,
       }}
     >
       <IconButton
@@ -55,7 +44,7 @@ export default function AnnouncementBar({ announcementData }) {
         aria-label="Previous announcement"
         size="small"
         sx={{
-          color: textColor,
+          color: "inherit",
           p: 0,
           width: 28,
           height: 28,
@@ -109,7 +98,7 @@ export default function AnnouncementBar({ announcementData }) {
                   whiteSpace: "nowrap",
                   overflow: "hidden",
                   textOverflow: "ellipsis",
-                  color: textColor,
+                  color: "inherit",
                 }}
               >
                 {item.text}
@@ -124,7 +113,7 @@ export default function AnnouncementBar({ announcementData }) {
         aria-label="Next announcement"
         size="small"
         sx={{
-          color: textColor,
+          color: "inherit",
           p: 0,
           width: 28,
           height: 28,

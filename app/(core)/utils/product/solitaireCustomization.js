@@ -14,6 +14,8 @@ export function getSolitaireOptions({ enabled, articleId, rd2, master, diamondPr
     Number(stone.IsCenterStone) === 1 && String(stone.ArticleId || stone.id) === String(articleId)
   )).map((stone) => ({
     originId: stone.MaterialTypeId,
+    qualityValue: stone.QualityId != null && stone.ColorId != null
+      ? `${stone.QualityId},${stone.ColorId}` : undefined,
     origin: text(stone.MaterialTypeName) || "Natural",
     quality: text(stone.QualityName || stone.Quality || stone.H),
     color: text(stone.ColorName || stone.Color || stone.J),
@@ -44,10 +46,13 @@ export function getSolitaireOptions({ enabled, articleId, rd2, master, diamondPr
   const currentWeight = originStones.find((stone) => stone.quality === (quality ?? ""))?.weight ??
     (priced ? firstStone.weight : undefined);
   const masterWeights = Array.isArray(master) ? master.map((row) => weight(row?.WT)) : [];
-  const weights = [...new Set([...masterWeights, currentWeight].filter(Boolean))].sort((a, b) => Number(a) - Number(b));
-  const selectedWeight = weights.includes(selected.SolitaireWeight) ? selected.SolitaireWeight : currentWeight;
+  const savedWeight = weight(selected.SolitaireWeight);
+  const weights = [...new Set([...masterWeights, currentWeight, savedWeight].filter(Boolean))].sort((a, b) => Number(a) - Number(b));
+  const selectedWeight = savedWeight || currentWeight;
+  const matchingStone = originStones.find((stone) => stone.quality === quality);
 
   return {
+    usesPriceList: Boolean(priced),
     originOptions: priced
       ? (priced.showOrigin ? priced.origins : [])
       : origins.map((value) => ({ value, label: value })),
@@ -58,9 +63,9 @@ export function getSolitaireOptions({ enabled, articleId, rd2, master, diamondPr
       SolitaireOrigin: origin,
       SolitaireQuality: quality || undefined,
       SolitaireWeight: selectedWeight || undefined,
+      originId: priced?.origin.value ?? matchingStone?.originId,
+      qualityValue: priced?.quality.value ?? matchingStone?.qualityValue,
       ...(priced && {
-        originId: priced.origin.value,
-        qualityValue: priced.quality.value,
         SolitaireColor: priced.quality.color,
       }),
     },
@@ -68,11 +73,22 @@ export function getSolitaireOptions({ enabled, articleId, rd2, master, diamondPr
 }
 
 export function getSolitairePayload(selection, articleId = selection?.ArticleId) {
-  if (!selection?.SolitaireOrigin || String(selection.ArticleId) !== String(articleId)) return {};
+  const typeId = Number(selection?.originId);
+  if (!selection || String(selection.ArticleId) !== String(articleId) ||
+    !text(selection.originId) || !Number.isInteger(typeId) || !selection.qualityValue) {
+    return { SolTypeId: 0, SolQCid: 0, SolWt: 0 };
+  }
   return {
-    SolitaireOrigin: selection.SolitaireOrigin,
-    SolitaireQuality: selection.SolitaireQuality,
-    SolitaireWeight: selection.SolitaireWeight,
-    ...(selection.SolitaireColor && { SolitaireColor: selection.SolitaireColor }),
+    SolTypeId: typeId,
+    SolQCid: selection.qualityValue,
+    SolWt: selection.SolitaireWeight,
   };
+}
+
+export function getSavedSolitaireSelection(item, articleId) {
+  if (Number(item?.isSolitairealterinweb ?? 1) !== 1) return null;
+  const originId = item?.SolTypeId ?? item?.soltypeid;
+  const qualityValue = item?.SolQCid ?? item?.solqcid;
+  if (originId == null || !qualityValue || ["0", "0,0"].includes(text(qualityValue))) return null;
+  return { ArticleId: articleId, originId, qualityValue, SolitaireWeight: weight(item.SolWt ?? item.solwt) };
 }

@@ -38,13 +38,16 @@ export default function WishlistHeader({ count = 0 , handleMovetoCartAll, handle
                     variant="contained"
                     sx={{
                         flex: 1,
-                        background: "#cca182",
-                        color: "#fff",
+                        background: "var(--storefront-button-background)",
+                        color: "var(--storefront-button-text)",
                         fontSize: { xs: "13px", sm: "15px" },
                         textTransform: "none",
                         borderRadius: "10px",
                         py: 0.8,
-                        ":hover": { background: "#a77c5d" },
+                        "&:hover": {
+                            background: "var(--storefront-button-hover-background)",
+                            color: "var(--storefront-button-hover-text)",
+                        },
                     }}
                     onClick={handleMovetoCartAll}
                 >
@@ -55,13 +58,17 @@ export default function WishlistHeader({ count = 0 , handleMovetoCartAll, handle
                     variant="outlined"
                     sx={{
                         flex: 1,
-                        color: "#1a1a1a",
-                        borderColor: "#ccc",
+                        color: "var(--storefront-button-background)",
+                        borderColor: "var(--storefront-button-background)",
                         fontSize: { xs: "13px", sm: "15px" },
                         textTransform: "none",
                         borderRadius: "10px",
                         py: 0.8,
-                        ":hover": { borderColor: "#999", background: "#fafafa" },
+                        "&:hover": {
+                            borderColor: "var(--storefront-button-hover-background)",
+                            color: "var(--storefront-button-hover-background)",
+                            background: "#fafafa",
+                        },
                     }}
                     onClick={handleRemoveAll}
                 >

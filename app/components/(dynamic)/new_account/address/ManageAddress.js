@@ -48,12 +48,12 @@ const inputStyle = {
     bgcolor: '#ffffff',
     '& fieldset': { borderColor: '#d1d5db' },
     '&:hover fieldset': { borderColor: '#9ca3af' },
-    '&.Mui-focused fieldset': { borderColor: '#0b291d', borderWidth: '1.5px' },
+    '&.Mui-focused fieldset': { borderColor: 'var(--account-accent)', borderWidth: '1.5px' },
   },
   '& .MuiInputLabel-root': {
     fontSize: '0.88rem',
     color: '#6b7280',
-    '&.Mui-focused': { color: '#0b291d' },
+    '&.Mui-focused': { color: 'var(--account-accent-ink)' },
   },
 };
 
@@ -64,12 +64,12 @@ const textareaStyle = {
     bgcolor: '#ffffff',
     '& fieldset': { borderColor: '#d1d5db' },
     '&:hover fieldset': { borderColor: '#9ca3af' },
-    '&.Mui-focused fieldset': { borderColor: '#0b291d', borderWidth: '1.5px' },
+    '&.Mui-focused fieldset': { borderColor: 'var(--account-accent)', borderWidth: '1.5px' },
   },
   '& .MuiInputLabel-root': {
     fontSize: '0.88rem',
     color: '#6b7280',
-    '&.Mui-focused': { color: '#0b291d' },
+    '&.Mui-focused': { color: 'var(--account-accent-ink)' },
   },
 };
 
@@ -329,12 +329,12 @@ const ManageAddress = () => {
       bgcolor: '#ffffff',
       '& fieldset': { borderColor: '#d1d5db' },
       '&:hover fieldset': { borderColor: '#9ca3af' },
-      '&.Mui-focused fieldset': { borderColor: '#0b291d', borderWidth: '1.5px' },
+      '&.Mui-focused fieldset': { borderColor: 'var(--account-accent)', borderWidth: '1.5px' },
     },
     '& .MuiInputLabel-root': {
       fontSize: '0.88rem',
       color: '#6b7280',
-      '&.Mui-focused': { color: '#0b291d' },
+      '&.Mui-focused': { color: 'var(--account-accent-ink)' },
     },
   };
 
@@ -345,12 +345,12 @@ const ManageAddress = () => {
       bgcolor: '#ffffff',
       '& fieldset': { borderColor: '#d1d5db' },
       '&:hover fieldset': { borderColor: '#9ca3af' },
-      '&.Mui-focused fieldset': { borderColor: '#0b291d', borderWidth: '1.5px' },
+      '&.Mui-focused fieldset': { borderColor: 'var(--account-accent)', borderWidth: '1.5px' },
     },
     '& .MuiInputLabel-root': {
       fontSize: '0.88rem',
       color: '#6b7280',
-      '&.Mui-focused': { color: '#0b291d' },
+      '&.Mui-focused': { color: 'var(--account-accent-ink)' },
     },
   };
 
@@ -390,8 +390,8 @@ const ManageAddress = () => {
           onClick={() => handleOpen('', null, 'add')}
           sx={{
             width: { xs: '100%', sm: 'auto' },
-            bgcolor: '#0b291d',
-            color: '#ffffff',
+            bgcolor: 'var(--account-accent)',
+            color: 'var(--account-button-text)',
             borderRadius: '4px',
             textTransform: 'none',
             fontWeight: 600,
@@ -400,7 +400,8 @@ const ManageAddress = () => {
             py: 1,
             boxShadow: 'none',
             '&:hover': {
-              bgcolor: '#144230',
+              bgcolor: 'var(--account-accent-hover)',
+              color: 'var(--account-button-hover-text)',
               boxShadow: 'none',
             },
           }}
@@ -411,7 +412,7 @@ const ManageAddress = () => {
 
       {isLoading ? (
         <Box sx={{ display: 'flex', justifyContent: 'center', py: 6 }}>
-          <CircularProgress size={36} sx={{ color: '#0b291d' }} />
+          <CircularProgress size={36} sx={{ color: 'var(--account-accent-ink)' }} />
         </Box>
       ) : addressData?.length === 0 ? (
         <Paper
@@ -436,13 +437,13 @@ const ManageAddress = () => {
             startIcon={<AddIcon />}
             onClick={() => handleOpen('', null, 'add')}
             sx={{
-              bgcolor: '#0b291d',
-              color: '#ffffff',
+              bgcolor: 'var(--account-accent)',
+              color: 'var(--account-button-text)',
               borderRadius: '4px',
               textTransform: 'none',
               fontWeight: 600,
               fontSize: '0.88rem',
-              '&:hover': { bgcolor: '#144230' },
+              '&:hover': { bgcolor: 'var(--account-accent-hover)', color: 'var(--account-button-hover-text)' },
             }}
           >
             Add Address
@@ -468,8 +469,8 @@ const ManageAddress = () => {
                   position: 'relative',
                   p: 2.5,
                   borderRadius: '6px',
-                  border: isDefault ? '1.5px solid #0b291d' : '1px solid #e5e7eb',
-                  bgcolor: isDefault ? '#fbfdfc' : '#ffffff',
+                  border: isDefault ? '1.5px solid var(--account-accent)' : '1px solid #e5e7eb',
+                  bgcolor: isDefault ? 'var(--account-selected-bg)' : '#ffffff',
                   boxShadow: isDefault
                     ? '0 2px 8px rgba(11, 41, 29, 0.06)'
                     : '0 1px 3px rgba(0, 0, 0, 0.02)',
@@ -478,7 +479,7 @@ const ManageAddress = () => {
                   justifyContent: 'space-between',
                   transition: 'all 0.2s ease-in-out',
                   '&:hover': {
-                    borderColor: '#0b291d',
+                    borderColor: 'var(--account-accent)',
                     boxShadow: '0 4px 12px rgba(0, 0, 0, 0.06)',
                   },
                 }}
@@ -506,12 +507,12 @@ const ManageAddress = () => {
 
                     {isDefault && (
                       <Chip
-                        icon={<CheckCircleIcon sx={{ fontSize: '14px !important', color: '#0b291d !important' }} />}
+                        icon={<CheckCircleIcon sx={{ fontSize: '14px !important', color: 'var(--account-accent-ink) !important' }} />}
                         label="Default"
                         size="small"
                         sx={{
-                          bgcolor: '#e8f5e9',
-                          color: '#0b291d',
+                          bgcolor: 'var(--account-badge-bg)',
+                          color: 'var(--account-accent-ink)',
                           fontWeight: 700,
                           fontSize: '0.72rem',
                           height: '24px',
@@ -577,7 +578,7 @@ const ManageAddress = () => {
                         sx={{
                           p: 0.5,
                           color: '#9ca3af',
-                          '&.Mui-checked': { color: '#0b291d' },
+                          '&.Mui-checked': { color: 'var(--account-accent-ink)' },
                         }}
                       />
                     }
@@ -598,7 +599,7 @@ const ManageAddress = () => {
                         textTransform: 'none',
                         fontSize: '0.8rem',
                         fontWeight: 600,
-                        color: '#0b291d',
+                        color: 'var(--account-accent-ink)',
                         p: '3px 8px',
                         borderRadius: '3px',
                         border: '1px solid #e5e7eb',
@@ -651,6 +652,7 @@ const ManageAddress = () => {
         fullWidth
         maxWidth="sm"
         PaperProps={{
+          className: 'account-colors',
           sx: {
             borderRadius: '8px',
             p: { xs: 0.5, sm: 1 },
@@ -851,14 +853,14 @@ const ManageAddress = () => {
               variant="contained"
               sx={{
                 width: { xs: '100%', sm: 'auto' },
-                bgcolor: '#0b291d',
-                color: '#ffffff',
+                bgcolor: 'var(--account-accent)',
+                color: 'var(--account-button-text)',
                 borderRadius: '4px',
                 textTransform: 'none',
                 fontWeight: 600,
                 px: 3.5,
                 py: { xs: 1.1, sm: 0.75 },
-                '&:hover': { bgcolor: '#144230' },
+                '&:hover': { bgcolor: 'var(--account-accent-hover)', color: 'var(--account-button-hover-text)' },
               }}
             >
               {isEditMode ? 'Update Address' : 'Save Address'}

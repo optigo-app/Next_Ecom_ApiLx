@@ -53,10 +53,10 @@ const nextConfig = {
         ],
       },
       {
-        // Home page HTML caching — 60s max-age, stale-while-revalidate for 1 day
+        // Homepage HTML includes the current tenant's theme tokens and visitor state.
         source: '/',
         headers: [
-          { key: 'Cache-Control', value: 'public, max-age=60, s-maxage=3600, stale-while-revalidate=86400' },
+          { key: 'Cache-Control', value: 'private, no-store' },
           { key: 'Vary', value: 'RSC, Next-Router-State-Tree, Next-Router-Prefetch' },
         ],
       },

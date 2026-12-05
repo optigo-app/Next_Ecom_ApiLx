@@ -2,6 +2,8 @@ import { LocalSetup } from "@/app/env";
 import { getSession } from "../../FetchSessionData";
 import { CommonAPI } from "../CommonAPI/CommonAPI";
 import { getPricingPolicyParams } from "@/app/(core)/utils/product/pricingPolicy";
+import { getDiamondOriginPayload, getSavedDiamondOriginId } from "@/app/(core)/utils/product/diamondPriceList";
+import { getSavedSolitaireSelection, getSolitairePayload } from "@/app/(core)/utils/product/solitaireCustomization";
 
 export const updateCartAPI = async (updatedItems, metalID, metalCOLORID, diaIDData, colorStoneID, sizeId, markupData, finalPrice, finalPriceWithMarkup, ObjExtra, articleSelection) => {
     try {
@@ -18,6 +20,7 @@ export const updateCartAPI = async (updatedItems, metalID, metalCOLORID, diaIDDa
         // console.log('jbjasd--', updatedItems, metalID, metalCOLORID, diaIDData, colorStoneID, sizeId, markupData, finalPrice, finalPriceWithMarkup);
 
         const IsElvee = LocalSetup === "elvee.web";
+        const selection = articleSelection ?? updatedItems;
         const combinedValue = JSON.stringify({
             ForEvt: "Cart",
             FrontEnd_RegNo: `${storeInit?.FrontEnd_RegNo ?? ""}`,
@@ -40,7 +43,9 @@ export const updateCartAPI = async (updatedItems, metalID, metalCOLORID, diaIDDa
                     }),
                     "Metalid": metalID ?? 0,
                     "MetalColorId": metalCOLORID ?? 0,
-                    "DiaQCid": `${diaIDData}` ?? "0,0",
+                    "DiaQCid": String(diaIDData ?? "0,0"),
+                    ...getDiamondOriginPayload(getSavedDiamondOriginId(selection)),
+                    ...getSolitairePayload(getSavedSolitaireSelection(selection, selection?.ArticleId)),
                     "CsQCid": `${colorStoneID}` ?? "0,0",
                     "Size": `${sizeId ?? 0}`,
                     "Unitcost": `${articleSelection?.UnitCost ?? updatedItems?.FinalCost ?? 0}`,
