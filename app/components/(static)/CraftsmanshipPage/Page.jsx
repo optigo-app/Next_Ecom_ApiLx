@@ -160,6 +160,7 @@ export default function CraftsmanshipBlock({ craftsmanship }) {
               )}
               {subheading && (
                 <Typography
+                  data-storefront-font="subtitle"
                   variant="body1"
                   className="craftsmanshipBody"
                   sx={{
@@ -286,8 +287,6 @@ export default function CraftsmanshipBlock({ craftsmanship }) {
                             alignItems: "center",
                             justifyContent: "center",
                             fontWeight: 600,
-                            backgroundColor: "#111827",
-                            color: "#ffffff",
                           }}
                         >
                           {item.step}

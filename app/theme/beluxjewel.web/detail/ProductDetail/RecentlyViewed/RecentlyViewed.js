@@ -103,7 +103,6 @@ const LuxuryStarIcon = () => (
       display: "inline-flex",
       alignItems: "center",
       justifyContent: "center",
-      color: "#114D6E",
       mr: 1.2,
     }}
   >
@@ -116,7 +115,7 @@ const LuxuryStarIcon = () => (
     >
       <g
         fill="none"
-        stroke="#114D6E"
+        stroke="var(--storefront-color-secondary-background)"
         strokeLinecap="round"
         strokeLinejoin="round"
         strokeWidth={1.5}
@@ -204,7 +203,7 @@ export default function RecentlyViewed({
                 fontWeight: 600,
                 letterSpacing: "1px",
                 textTransform: "uppercase",
-                color: "#114D6E",
+                color: "var(--storefront-color-secondary-background)",
               }}
             >
               View Design

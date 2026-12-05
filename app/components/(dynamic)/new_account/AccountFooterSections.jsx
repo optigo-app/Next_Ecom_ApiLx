@@ -53,11 +53,11 @@ export default function AccountFooterSections() {
       description: 'Free shipping for order above $180',
       icon: (
         <svg width="44" height="44" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
-          <rect width="48" height="48" rx="8" fill="#edf5f1" />
-          <path d="M24 13L35 19.5V32.5L24 39L13 32.5V19.5L24 13Z" stroke="#0b291d" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
-          <path d="M13 19.5L24 26L35 19.5" stroke="#0b291d" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
-          <path d="M24 26V39" stroke="#0b291d" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
-          <path d="M18.5 16.25L29.5 22.75" stroke="#1b4d3a" strokeWidth="1.5" strokeLinecap="round" />
+          <rect width="48" height="48" rx="8" fill="var(--account-icon-bg)" />
+          <path d="M24 13L35 19.5V32.5L24 39L13 32.5V19.5L24 13Z" stroke="var(--account-accent-ink)" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+          <path d="M13 19.5L24 26L35 19.5" stroke="var(--account-accent-ink)" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+          <path d="M24 26V39" stroke="var(--account-accent-ink)" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+          <path d="M18.5 16.25L29.5 22.75" stroke="var(--account-accent-detail)" strokeWidth="1.5" strokeLinecap="round" />
         </svg>
       ),
     },
@@ -66,10 +66,10 @@ export default function AccountFooterSections() {
       description: 'Multiple secure payment options',
       icon: (
         <svg width="44" height="44" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
-          <rect width="48" height="48" rx="8" fill="#edf5f1" />
-          <path d="M14 18C14 16.3431 15.3431 15 17 15H33C34.6569 15 36 16.3431 36 18V30C36 31.6569 34.6569 33 33 33H17C15.3431 33 14 31.6569 14 30V18Z" stroke="#0b291d" strokeWidth="2" />
-          <path d="M14 20H36" stroke="#0b291d" strokeWidth="2" />
-          <path d="M29 26H32" stroke="#1b4d3a" strokeWidth="2" strokeLinecap="round" />
+          <rect width="48" height="48" rx="8" fill="var(--account-icon-bg)" />
+          <path d="M14 18C14 16.3431 15.3431 15 17 15H33C34.6569 15 36 16.3431 36 18V30C36 31.6569 34.6569 33 33 33H17C15.3431 33 14 31.6569 14 30V18Z" stroke="var(--account-accent-ink)" strokeWidth="2" />
+          <path d="M14 20H36" stroke="var(--account-accent-ink)" strokeWidth="2" />
+          <path d="M29 26H32" stroke="var(--account-accent-detail)" strokeWidth="2" strokeLinecap="round" />
         </svg>
       ),
     },
@@ -78,11 +78,11 @@ export default function AccountFooterSections() {
       description: 'We support online all days.',
       icon: (
         <svg width="44" height="44" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
-          <rect width="48" height="48" rx="8" fill="#edf5f1" />
-          <path d="M15 25V23C15 18.0294 19.0294 14 24 14C28.9706 14 33 18.0294 33 23V25" stroke="#0b291d" strokeWidth="2" strokeLinecap="round" />
-          <rect x="13" y="24" width="4" height="8" rx="2" fill="#0b291d" />
-          <rect x="31" y="24" width="4" height="8" rx="2" fill="#0b291d" />
-          <path d="M33 30V32C33 33.1046 32.1046 34 31 34H26" stroke="#0b291d" strokeWidth="2" strokeLinecap="round" />
+          <rect width="48" height="48" rx="8" fill="var(--account-icon-bg)" />
+          <path d="M15 25V23C15 18.0294 19.0294 14 24 14C28.9706 14 33 18.0294 33 23V25" stroke="var(--account-accent-ink)" strokeWidth="2" strokeLinecap="round" />
+          <rect x="13" y="24" width="4" height="8" rx="2" fill="var(--account-accent-ink)" />
+          <rect x="31" y="24" width="4" height="8" rx="2" fill="var(--account-accent-ink)" />
+          <path d="M33 30V32C33 33.1046 32.1046 34 31 34H26" stroke="var(--account-accent-ink)" strokeWidth="2" strokeLinecap="round" />
         </svg>
       ),
     },
@@ -180,11 +180,11 @@ export default function AccountFooterSections() {
           }}
         >
           <svg width="180" height="220" viewBox="0 0 180 240" fill="none" xmlns="http://www.w3.org/2000/svg">
-            <path d="M90 230C90 150 110 80 140 20" stroke="#0b291d" strokeWidth="1.5" strokeLinecap="round" />
-            <path d="M90 200C60 170 40 130 50 80C70 100 85 140 90 200Z" fill="none" stroke="#0b291d" strokeWidth="1.2" />
-            <path d="M100 160C130 140 150 110 140 60C120 80 105 110 100 160Z" fill="none" stroke="#0b291d" strokeWidth="1.2" />
-            <path d="M110 110C80 90 70 60 75 30C90 45 105 70 110 110Z" fill="none" stroke="#0b291d" strokeWidth="1.2" />
-            <path d="M125 70C150 55 160 35 155 15C140 25 130 45 125 70Z" fill="none" stroke="#0b291d" strokeWidth="1.2" />
+            <path d="M90 230C90 150 110 80 140 20" stroke="var(--account-accent-ink)" strokeWidth="1.5" strokeLinecap="round" />
+            <path d="M90 200C60 170 40 130 50 80C70 100 85 140 90 200Z" fill="none" stroke="var(--account-accent-ink)" strokeWidth="1.2" />
+            <path d="M100 160C130 140 150 110 140 60C120 80 105 110 100 160Z" fill="none" stroke="var(--account-accent-ink)" strokeWidth="1.2" />
+            <path d="M110 110C80 90 70 60 75 30C90 45 105 70 110 110Z" fill="none" stroke="var(--account-accent-ink)" strokeWidth="1.2" />
+            <path d="M125 70C150 55 160 35 155 15C140 25 130 45 125 70Z" fill="none" stroke="var(--account-accent-ink)" strokeWidth="1.2" />
           </svg>
         </Box>
 
@@ -201,11 +201,11 @@ export default function AccountFooterSections() {
           }}
         >
           <svg width="180" height="220" viewBox="0 0 180 240" fill="none" xmlns="http://www.w3.org/2000/svg">
-            <path d="M90 230C90 150 110 80 140 20" stroke="#0b291d" strokeWidth="1.5" strokeLinecap="round" />
-            <path d="M90 200C60 170 40 130 50 80C70 100 85 140 90 200Z" fill="none" stroke="#0b291d" strokeWidth="1.2" />
-            <path d="M100 160C130 140 150 110 140 60C120 80 105 110 100 160Z" fill="none" stroke="#0b291d" strokeWidth="1.2" />
-            <path d="M110 110C80 90 70 60 75 30C90 45 105 70 110 110Z" fill="none" stroke="#0b291d" strokeWidth="1.2" />
-            <path d="M125 70C150 55 160 35 155 15C140 25 130 45 125 70Z" fill="none" stroke="#0b291d" strokeWidth="1.2" />
+            <path d="M90 230C90 150 110 80 140 20" stroke="var(--account-accent-ink)" strokeWidth="1.5" strokeLinecap="round" />
+            <path d="M90 200C60 170 40 130 50 80C70 100 85 140 90 200Z" fill="none" stroke="var(--account-accent-ink)" strokeWidth="1.2" />
+            <path d="M100 160C130 140 150 110 140 60C120 80 105 110 100 160Z" fill="none" stroke="var(--account-accent-ink)" strokeWidth="1.2" />
+            <path d="M110 110C80 90 70 60 75 30C90 45 105 70 110 110Z" fill="none" stroke="var(--account-accent-ink)" strokeWidth="1.2" />
+            <path d="M125 70C150 55 160 35 155 15C140 25 130 45 125 70Z" fill="none" stroke="var(--account-accent-ink)" strokeWidth="1.2" />
           </svg>
         </Box>
 
@@ -213,7 +213,7 @@ export default function AccountFooterSections() {
           {/* Kicker */}
           <Typography
             sx={{
-              color: '#0b291d',
+              color: 'var(--account-accent-ink)',
               fontWeight: 700,
               fontSize: '0.8rem',
               letterSpacing: '0.12em',
@@ -270,7 +270,7 @@ export default function AccountFooterSections() {
               borderRadius: '4px',
               transition: 'all 0.15s ease-in-out',
               '&:focus-within': {
-                borderColor: '#0b291d',
+                borderColor: 'var(--account-accent)',
                 boxShadow: '0 0 0 2px rgba(11, 41, 29, 0.1)',
               },
             }}
@@ -295,8 +295,8 @@ export default function AccountFooterSections() {
               variant="contained"
               disabled={loading}
               sx={{
-                bgcolor: '#0b291d',
-                color: '#ffffff',
+                bgcolor: 'var(--account-accent)',
+                color: 'var(--account-button-text)',
                 fontWeight: 600,
                 fontSize: '0.9rem',
                 textTransform: 'none',
@@ -305,7 +305,8 @@ export default function AccountFooterSections() {
                 borderRadius: '3px',
                 boxShadow: 'none',
                 '&:hover': {
-                  bgcolor: '#144230',
+                  bgcolor: 'var(--account-accent-hover)',
+                  color: 'var(--account-button-hover-text)',
                   boxShadow: 'none',
                 },
               }}

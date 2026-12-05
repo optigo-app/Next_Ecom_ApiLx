@@ -638,7 +638,7 @@ const PendingMemo = () => {
   return (
     <div className="memo_Account_SMR">
       <Box>
-        <Box
+        <Box className="account-report-summary"
           sx={{
             display: "flex",
             alignItems: "center",
@@ -746,8 +746,8 @@ const PendingMemo = () => {
               {NumberWithCommas(total?.TotalAmount, 2)}
             </Typography>
           </Box> */}
-            <Box className="salesReportImgSec" sx={{ width: "135px", height: "135px", paddingBottom: "20px", overflow: "hidden", }} >
-            <Box sx={{ border: "1px solid #d6d6d6", height: "117px", marginTop: "17px", }} >
+            <Box className="salesReportImgSec account-report-preview" sx={{ display: filterData?.length ? "block" : "none" }} >
+            <Box sx={{ border: "1px solid var(--report-border)" }} >
               {hoverImg !== "" && (
                 <img
                   src={hoverImg}
@@ -755,13 +755,13 @@ const PendingMemo = () => {
                   onError={(e) => { e.target.src = "/image-not-found.jpg"; }}
                   onContextMenu={(e) => e.preventDefault()}
                   alt="pendingMemo"
-                  style={{ width: "100%", objectFit: "contain", minHeight: "114px", maxHeight: "114px", }}
+                  style={{ width: "100%", objectFit: "contain", }}
                 />
               )}
             </Box>
           </Box>
         </Box>
-        <Box sx={{ display: "flex", flexWrap: "wrap", alignItems: "center" }}>
+        <Box className="account-report-toolbar" sx={{ display: "flex", flexWrap: "wrap", alignItems: "center" }}>
           <Box sx={{ paddingBottom: "15px", position: "relative", top: "-2px", paddingRight: "15px", }} >
             <Button variant="contained" sx={{ background: "#7d7f85" }} className="muiSmilingRocksBtn" onClick={(eve) => resetAllFilters(eve)} >
               All
@@ -843,10 +843,8 @@ const PendingMemo = () => {
               <SearchIcon sx={{ color: "#fff !important" }} />
             </Button>
           </Box>
-          <Box sx={{ paddingRight: "10px", paddingBottom: "20px" }}>
+          <Box className="account-report-filter-group account-report-weight">
             <Typography>Gross Wt : </Typography>
-          </Box>
-          <Box sx={{ paddingRight: "15px", paddingBottom: "20px" }}>
             <TextField
               placeholder="From"
               name="from"
@@ -855,8 +853,6 @@ const PendingMemo = () => {
               value={grossWtInput?.from}
               onChange={(eve) => handleChangegrossWt(eve)}
             />
-          </Box>
-          <Box sx={{ paddingRight: "15px", paddingBottom: "20px" }}>
             <TextField
               placeholder="To"
               name="to"
@@ -865,8 +861,6 @@ const PendingMemo = () => {
               value={grossWtInput?.to}
               onChange={(eve) => handleChangegrossWt(eve)}
             />
-          </Box>
-          <Box sx={{ paddingRight: "15px", paddingBottom: "20px" }}>
             <Button
               variant="contained"
               className="muiSmilingRocksBtn"
@@ -883,8 +877,8 @@ const PendingMemo = () => {
         ) : (
           <>
             <Paper sx={{ width: "100%", mb: 2 }} className="salesReportTableSecWeb">
-              <TableContainer sx={{ maxHeight: 580, overflowX: "auto", overflowY: "auto" }} className="memoSeaction">
-                <Table sx={{ minWidth: 750 }} aria-labelledby="tableTitle">
+              <TableContainer tabIndex={0} role="region" aria-label="Memo table scroll area" sx={{ maxHeight: 580, overflowX: "auto", overflowY: "auto" }} className="memoSeaction">
+                <Table sx={{ minWidth: 750 }} aria-label="Memo">
                   <EnhancedTableHead
                     numSelected={selected.length}
                     order={order}
@@ -932,6 +926,7 @@ const PendingMemo = () => {
                   </TableBody>
                 </Table>
               </TableContainer>
+              {!filterData?.length && <div className="account-report-empty" role="status">No records found.</div>}
               <TablePagination
                 rowsPerPageOptions={[10, 25, 100]}
                 component="div"

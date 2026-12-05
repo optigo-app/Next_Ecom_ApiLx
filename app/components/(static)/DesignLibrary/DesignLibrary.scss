@@ -1,5 +1,3 @@
-@use "../../../theme/beluxjewel.web/style/variable.scss" as *;
-
 .designLibContainer {
   background-color: #fbfbfb;
   border-top: 1px solid #eaeaea;
@@ -7,7 +5,7 @@
 }
 
 .designLibOverline {
-  color: $btnBg !important;
+  color: var(--storefront-color-secondary-text) !important;
 }
 
 .designLibTitle {

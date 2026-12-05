@@ -371,7 +371,7 @@ const Appointment = () => {
                                     {errors.AppointmentMessage && <p className="for_error-message">{errors.AppointmentMessage}</p>}
                                 </div>
                                 <div className="btn_el_vee">
-                                    <button disabled={loading} style={{ backgroundColor: loading ? "#00487C" : "#00185a" }} type="submit">{loading ? "Booking Appointment" : "Book Appointment"}</button>
+                                    <button disabled={loading} type="submit">{loading ? "Booking Appointment" : "Book Appointment"}</button>
                                 </div>
                             </form>
                         </div>

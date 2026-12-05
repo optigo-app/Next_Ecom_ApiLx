@@ -29,7 +29,7 @@ export function useSolitaireDraft({ open, enabled, articleId, rd2, selection }) 
 
 export default function SolitaireCustomization({ options, onChange, availability }) {
   if (!options) return null;
-  const { originOptions, qualityOptions, weights, selection } = options;
+  const { originOptions, qualityOptions, weights, selection, usesPriceList } = options;
   const row = (title, field, values, columns, previewCount) => (
     <CustomizationOptions
       title={title}
@@ -46,7 +46,7 @@ export default function SolitaireCustomization({ options, onChange, availability
       <CustomizationOptions
         title="Solitaire Origin"
         columns={2}
-        value={selection.originId ?? selection.SolitaireOrigin}
+        value={usesPriceList ? selection.originId : selection.SolitaireOrigin}
         options={originOptions}
         onChange={(value) => {
           const origin = originOptions.find((option) => option.value === value);
@@ -67,13 +67,13 @@ export default function SolitaireCustomization({ options, onChange, availability
       />
       <CustomizationOptions
         title="Solitaire Quality"
-        value={selection.qualityValue ?? selection.SolitaireQuality}
+        value={usesPriceList ? selection.qualityValue : selection.SolitaireQuality}
         options={qualityOptions.map((option) => ({ ...option, note: availability }))}
         onChange={(value) => {
           const selected = qualityOptions.find((option) => option.value === value);
           onChange({
             ...selection,
-            qualityValue: selection.qualityValue != null ? value : undefined,
+            qualityValue: usesPriceList ? value : undefined,
             SolitaireQuality: selected?.Quality ?? value,
             SolitaireColor: selected?.color,
           });

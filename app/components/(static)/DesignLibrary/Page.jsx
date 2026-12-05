@@ -11,6 +11,7 @@ import {
 import Link from "next/link";
 import LockOutlinedIcon from "@mui/icons-material/LockOutlined";
 import WorkspacePremiumOutlinedIcon from "@mui/icons-material/WorkspacePremiumOutlined";
+import { Gem, Sparkles } from "lucide-react";
 import { useStore } from "@/app/(core)/contexts/StoreProvider";
 import "./DesignLibrary.scss";
 
@@ -134,6 +135,7 @@ export default function MaxDesignLibrary(props) {
 
               <Typography
                 variant="body1"
+                data-storefront-font="subtitle"
                 className="designLibBody"
                 sx={{
                   fontSize: "1.05rem",
@@ -147,7 +149,7 @@ export default function MaxDesignLibrary(props) {
               </Typography>
 
               <Stack direction="row" spacing={1.5} alignItems="center" sx={{ mb: 4 }}>
-                <WorkspacePremiumOutlinedIcon sx={{ color: "#cca182" }} />
+                <WorkspacePremiumOutlinedIcon sx={{ color: "var(--storefront-color-secondary-text)" }} />
                 <Typography variant="body2" sx={{ fontWeight: 600, color: "#1a1a1a" }}>
                   {islogin ? badgeText || DEFAULT_BADGE : LOGGED_OUT_BADGE}
                 </Typography>
@@ -169,7 +171,6 @@ export default function MaxDesignLibrary(props) {
                   transition: "all 0.3s ease",
                   border: "1px solid #1a1a1a",
                   width: { xs: "100%", sm: "auto" },
-                  // color:"#cca182"
                 }}
               >
                 {islogin ? buttonLabel : LOGGED_OUT_BUTTON_LABEL}
@@ -381,8 +382,8 @@ export default function MaxDesignLibrary(props) {
                   top: "20px",
                   left: { xs: "10px", sm: "30px" },
                   zIndex: 5,
-                  bgcolor: "#cca182",
-                  color: "#ffffff",
+                  bgcolor: "var(--storefront-color-secondary-background)",
+                  color: "var(--storefront-color-secondary-text)",
                   px: 2,
                   py: 0.8,
                   borderRadius: "50px",
@@ -396,7 +397,8 @@ export default function MaxDesignLibrary(props) {
                   pointerEvents: "none",
                 }}
               >
-                ✨ 10,000+ DESIGNS
+                <Sparkles size={13} aria-hidden="true" />
+                10,000+ DESIGNS
               </Box>
 
               {/* Badge 2: Premium features */}
@@ -406,20 +408,24 @@ export default function MaxDesignLibrary(props) {
                   bottom: "30px",
                   right: { xs: "10px", sm: "30px" },
                   zIndex: 5,
-                  bgcolor: "#ffffff",
-                  color: "#1a1a1a",
-                  border: "1px solid #1a1a1a",
+                  bgcolor: "var(--storefront-color-secondary-background)",
+                  color: "var(--storefront-color-secondary-text)",
+                  border: "1px solid currentColor",
                   px: 2,
                   py: 0.8,
                   borderRadius: "50px",
                   boxShadow: "0 6px 20px rgba(0,0,0,0.08)",
+                  display: "flex",
+                  alignItems: "center",
+                  gap: 0.5,
                   fontWeight: 600,
                   fontSize: "0.75rem",
                   transform: "rotate(6deg)",
                   pointerEvents: "none",
                 }}
               >
-                💎 PRINT-READY CAD
+                <Gem size={13} aria-hidden="true" />
+                PRINT-READY CAD
               </Box>
 
               {/* Sparkle SVG 1 */}
@@ -434,7 +440,7 @@ export default function MaxDesignLibrary(props) {
                 }}
               >
                 <svg width="32" height="32" viewBox="0 0 24 24" fill="none">
-                  <path d="M12 0L14.8 9.2L24 12L14.8 14.8L12 24L9.2 14.8L0 12L9.2 9.2L12 0Z" fill="#cca182" />
+                  <path d="M12 0L14.8 9.2L24 12L14.8 14.8L12 24L9.2 14.8L0 12L9.2 9.2L12 0Z" fill="var(--storefront-color-secondary-text)" />
                 </svg>
               </Box>
 
@@ -450,7 +456,7 @@ export default function MaxDesignLibrary(props) {
                 }}
               >
                 <svg width="22" height="22" viewBox="0 0 24 24" fill="none">
-                  <path d="M12 0L14.8 9.2L24 12L14.8 14.8L12 24L9.2 14.8L0 12L9.2 9.2L12 0Z" fill="#B8933A" />
+                  <path d="M12 0L14.8 9.2L24 12L14.8 14.8L12 24L9.2 14.8L0 12L9.2 9.2L12 0Z" fill="var(--storefront-color-secondary-text)" />
                 </svg>
               </Box>
 

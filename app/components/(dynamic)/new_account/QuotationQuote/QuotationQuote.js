@@ -195,9 +195,6 @@ const QuotationQuote = () => {
         scrollToTop();
     };
 
-    const emptyRows =
-        page > 0 ? Math.max(0, (1 + page) * rowsPerPage - filterData.length) : 0;
-
     const visibleRows = React.useMemo(
         () =>
             stableSort(filterData, getComparator(order, orderBy)).slice(
@@ -394,7 +391,7 @@ const QuotationQuote = () => {
     return (
         <div className="quotationQuote_Account_SMR">
             <Box className='smilingSavedAddressMain salesApiSectionQWeb' sx={{ padding: "20px", }}>
-                {!isSmallScreen && <Box className="d_flex_quote" sx={{ display: "flex", flexWrap: "wrap" }}>
+                {!isSmallScreen && <Box className="d_flex_quote account-report-toolbar" sx={{ display: "flex", flexWrap: "wrap" }}>
                     <Box sx={{ paddingRight: "15px" }} className="AllQuoteBtn QuotePadSec">
                         <Button variant="contained" className="muiSmilingRocksBtn" sx={{ background: "#7d7f85", display: "flex", alignItems: "center", marginBottom: 0, padding: "6px 0", }} onClick={eve => resetAllFilters(eve)}>
                             All
@@ -408,9 +405,8 @@ const QuotationQuote = () => {
                         <Button sx={{ padding: 0, maxWidth: "max-content", minWidth: "max-content", position: "absolute", right: "8px", color: "#757575" }}
                             onClick={eve => handleSearch(eve, searchVal, fromDate, toDate)}><SearchIcon /></Button>
                     </Box>
-                    <Box sx={{ display: "flex", alignItems: "center", flexWrap: "wrap" }} className="d_flex_quote w_q">
+                    <Box sx={{ display: "flex", alignItems: "center", flexWrap: "wrap" }} className="d_flex_quote w_q account-report-filter-group">
                         <Box sx={{ display: "flex", alignItems: "center", paddingRight: "15px", paddingBottom: "35px" }} className="QuotePadSec w_q">
-                            <p className='w_20_q' style={{ paddingRight: "8px", fontSize: '14px', marginBottom: '0px' }}>Date: </p>
                             <Box className="w_80_q">
                                 <LocalizationProvider dateAdapter={AdapterDayjs}>
                                     <DatePicker
@@ -446,7 +442,6 @@ const QuotationQuote = () => {
                             </Box>
                         </Box>
                         <Box sx={{ display: "flex", alignItems: "center", paddingBottom: "35px", paddingRight: "15px" }} className="QuotePadSec w_q">
-                            <p className='w_20_q ' style={{ paddingRight: "8px", fontSize: '14px', marginBottom: '0px' }}>To: </p>
                             <Box className="w_80_q">
                                 <LocalizationProvider dateAdapter={AdapterDayjs}>
                                     <DatePicker
@@ -584,10 +579,10 @@ const QuotationQuote = () => {
                     <Box sx={{ display: "flex", justifyContent: "center", paddingTop: "10px" }}><CircularProgress className='loadingBarManage' /></Box> :
                     <>
                         {<Paper sx={{ width: '100%', mb: 2 }} className="salesApiTableQWeb">
-                            <><TableContainer style={{ maxHeight: 580, overflowX: 'auto', overflowY: 'auto' }}>
+                            <><TableContainer tabIndex={0} role="region" aria-label="Quotes table scroll area" style={{ maxHeight: 580, overflowX: 'auto', overflowY: 'auto' }}>
                                 <Table
-                                    sx={{ minWidth: 750, border: "1px solid rgba(224, 224, 224, 1)", overflowX: 'auto', overflowY: 'auto' }}
-                                    aria-labelledby="tableTitle"
+                                    sx={{ minWidth: 520 }}
+                                    aria-label="Quotes"
                                     size={dense ? 'small' : 'medium'}
                                 >
                                     <EnhancedTableHead
@@ -636,19 +631,11 @@ const QuotationQuote = () => {
 
                                                 </TableRow>
                                             );
-                                        }) : <TableCell colSpan={10} align="center" style={{ color: 'grey', fontWeight: 'bold' }}>Data Not Present</TableCell>}
-                                        {emptyRows > 0 && (
-                                            <TableRow
-                                                style={{
-                                                    height: (dense ? 33 : 53) * emptyRows,
-                                                }}
-                                            >
-                                                <TableCell colSpan={6} />
-                                            </TableRow>
-                                        )}
+                                        }) : null}
                                     </TableBody>
                                 </Table>
                             </TableContainer>
+                            {!filterData?.length && <div className="account-report-empty" role="status">No records found.</div>}
                                 <TablePagination
                                     rowsPerPageOptions={[10, 25, 100]}
                                     component="div"

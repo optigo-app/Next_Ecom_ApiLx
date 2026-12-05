@@ -11,7 +11,7 @@ const labgrown = { TypeId: 69, TypeName: "Labgrown-2", QualityId: 3, Quality: "V
 const labgrownOtherColor = { ...labgrown, ColorId: 7, color: "EF" };
 
 test("only named origins make the origin selector visible", async () => {
-  const { groupDiamondPriceList, resolveDiamondPriceSelection } = await loadGrouping();
+  const { groupDiamondPriceList, resolveDiamondPriceSelection, getDiamondOriginPayload } = await loadGrouping();
   const any = resolveDiamondPriceSelection(groupDiamondPriceList([wildcard]));
   assert.equal(any.showOrigin, false);
   assert.equal(any.originLabel, "");
@@ -21,6 +21,10 @@ test("only named origins make the origin selector visible", async () => {
   const mixed = resolveDiamondPriceSelection(groupDiamondPriceList([wildcard, natural]), { originId: "-1" });
   assert.equal(mixed.showOrigin, true);
   assert.equal(mixed.originLabel, "");
+  assert.deepEqual(getDiamondOriginPayload(mixed.origin.value), { DiaTypeId: 0, MaterialTypeId: 0 });
+  assert.equal(resolveDiamondPriceSelection(groupDiamondPriceList([natural, wildcard]), {
+    originId: 0, originName: "Natural",
+  }).origin.value, "-1");
   const named = resolveDiamondPriceSelection(groupDiamondPriceList([natural]));
   assert.equal(named.showOrigin, true);
   assert.equal(named.originLabel, "Natural");
@@ -83,7 +87,31 @@ test("solitaire keeps the flag and article context while using price-list origin
   assert.deepEqual(options.originOptions.map((item) => item.label), ["Any", "Natural", "Labgrown-2"]);
   assert.deepEqual(options.weights, ["0.500", "1.000"]);
   assert.deepEqual(getSolitairePayload(options.selection, 7), {
-    SolitaireOrigin: "Labgrown-2", SolitaireQuality: "VVS1", SolitaireColor: "EF", SolitaireWeight: "0.500",
+    SolTypeId: 69, SolQCid: "3,7", SolWt: "0.500",
   });
-  assert.deepEqual(getSolitairePayload(options.selection, 8), {});
+  assert.deepEqual(getSolitairePayload(options.selection, 8), { SolTypeId: 0, SolQCid: 0, SolWt: 0 });
+  assert.deepEqual(getSolitairePayload(getSolitaireOptions({ ...props, enabled: 0 })?.selection), {
+    SolTypeId: 0, SolQCid: 0, SolWt: 0,
+  });
+});
+
+test("cart article edits serialize diamond MaterialTypeId and the selected solitaire IDs", async () => {
+  const { buildArticleCartSelection } = await import("../app/(core)/utils/product/articleCartSelection.js");
+  const { getSavedSolitaireSelection, getSolitairePayload } = await import("../app/(core)/utils/product/solitaireCustomization.js");
+  const saved = { SolTypeId: "69", SolQCid: "7,14", SolWt: 0.35 };
+  const solitaire = getSavedSolitaireSelection(saved, 7);
+  const result = buildArticleCartSelection({
+    article: { ArticleId: 7, ArticleNo: "7-001" },
+    diamond: { MaterialTypeId: 66, QualityId: 12, ColorId: 5 },
+    solitaire,
+  });
+  assert.equal(result.diaQc, "12,5");
+  const { DiaTypeId, MaterialTypeId, SolTypeId, SolQCid, SolWt } = result.articleSelection;
+  assert.deepEqual({ DiaTypeId, MaterialTypeId, SolTypeId, SolQCid, SolWt }, {
+    DiaTypeId: 66, MaterialTypeId: 66, SolTypeId: 69, SolQCid: "7,14", SolWt: "0.350",
+  });
+  assert.equal(result.articleSelection.SolitaireOrigin, undefined);
+  assert.deepEqual(getSolitairePayload(solitaire, 8), { SolTypeId: 0, SolQCid: 0, SolWt: 0 });
+  assert.equal(getSavedSolitaireSelection({ ...saved, isSolitairealterinweb: 0 }, 7), null);
+  assert.equal(getSavedSolitaireSelection({ SolTypeId: 0, SolQCid: 0, SolWt: 0 }, 7), null);
 });

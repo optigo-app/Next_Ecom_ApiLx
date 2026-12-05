@@ -111,12 +111,12 @@
 
                     .smr_item-content {
                         width: 50%;
-                        .smr_btn_a{
-                            border: none;
-                            background-color: #cca182;
+                        .belux-book-now,
+                        .belux-book-now:hover {
+                            background-color: var(--storefront-button-background, #cca182);
                             font-weight: 500;
-                            border: 1px solid gray;
-                            color: #ffffff;
+                            border: 1px solid var(--storefront-button-background, #cca182);
+                            color: var(--storefront-button-text, #fff);
                         }
 
                         h2 {

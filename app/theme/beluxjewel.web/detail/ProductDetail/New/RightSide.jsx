@@ -41,6 +41,14 @@ import {
 const MotionButton = motion(Button);
 const MotionCheckbox = motion(Checkbox);
 
+const productTabColors = (active) => ({
+  backgroundColor: active ? "var(--storefront-button-background)" : "transparent",
+  color: active ? "var(--storefront-button-text)" : "#000000",
+  "&:hover": {
+    backgroundColor: active ? "var(--storefront-button-background)" : "#e0e0e0",
+  },
+});
+
 const RightSide = ({
   TitleLine,
   DesignNo,
@@ -1019,13 +1027,7 @@ const RightSide = ({
                       fontWeight: 700,
                       letterSpacing: "0.5px",
                       textTransform: "uppercase",
-                      backgroundColor:
-                        activeTab === "details" ? "#000000" : "transparent",
-                      color: activeTab === "details" ? "#ffffff" : "#000000",
-                      "&:hover": {
-                        backgroundColor:
-                          activeTab === "details" ? "#000000" : "#e0e0e0",
-                      },
+                      ...productTabColors(activeTab === "details"),
                     }}
                   >
                     PRODUCT DETAILS
@@ -1043,13 +1045,7 @@ const RightSide = ({
                       textTransform: "uppercase",
                       borderLeft: "1px solid #E5E5E5",
                       borderRight: "1px solid #E5E5E5",
-                      backgroundColor:
-                        activeTab === "care" ? "#000000" : "transparent",
-                      color: activeTab === "care" ? "#ffffff" : "#000000",
-                      "&:hover": {
-                        backgroundColor:
-                          activeTab === "care" ? "#000000" : "#e0e0e0",
-                      },
+                      ...productTabColors(activeTab === "care"),
                     }}
                   >
                     PRODUCT CARE
@@ -1066,20 +1062,7 @@ const RightSide = ({
                         fontWeight: 700,
                         letterSpacing: "0.5px",
                         textTransform: "uppercase",
-                        backgroundColor:
-                          activeTab === "pricebreakup" || activeTab === "shipping"
-                            ? "#000000"
-                            : "transparent",
-                        color:
-                          activeTab === "pricebreakup" || activeTab === "shipping"
-                            ? "#ffffff"
-                            : "#000000",
-                        "&:hover": {
-                          backgroundColor:
-                            activeTab === "pricebreakup" || activeTab === "shipping"
-                              ? "#000000"
-                              : "#e0e0e0",
-                        },
+                        ...productTabColors(activeTab === "pricebreakup" || activeTab === "shipping"),
                       }}
                     >
                       PRICE BREAKUP

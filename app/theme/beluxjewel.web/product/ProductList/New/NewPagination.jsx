@@ -61,18 +61,14 @@ const NewPagination = ({
             height: '38px',
             backgroundColor: '#fff',
             boxShadow: '0 1px 2px rgba(0,0,0,0.03)',
-            '&.Mui-selected': {
-              backgroundColor: '#0a1f47',
-              color: '#fff',
-              borderColor: '#0a1f47',
+            '&.Mui-selected, &.Mui-selected:hover': {
+              backgroundColor: 'var(--storefront-button-background)',
+              color: 'var(--storefront-button-text)',
+              borderColor: 'var(--storefront-button-background)',
               boxShadow: '0 2px 4px rgba(10,31,71,0.15)',
-              '&:hover': {
-                backgroundColor: '#0a1f47',
-              },
             },
-            '&:hover': {
-              backgroundColor: '#f1f3f8',
-              borderColor: '#b6b6b6',
+            '&:not(.Mui-selected):hover': {
+              backgroundColor: '#fff',
             },
           },
         }}

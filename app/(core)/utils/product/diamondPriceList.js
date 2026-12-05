@@ -1,6 +1,15 @@
 const text = (value) => String(value ?? "").trim();
 const normalize = (value) => text(value).toLowerCase();
 
+export function getDiamondOriginPayload(value) {
+  const id = text(value) === "-1" ? 0 : Number(value);
+  return text(value) && Number.isInteger(id) ? { DiaTypeId: id, MaterialTypeId: id } : {};
+}
+
+export function getSavedDiamondOriginId(item) {
+  return item?.DiaTypeId ?? item?.diatypeid ?? item?.MaterialTypeId ?? item?.materialtypeid ?? item?.DiamondTypeId;
+}
+
 export function groupDiamondPriceList(rows) {
   const origins = new Map();
   for (const row of Array.isArray(rows) ? rows : []) {
@@ -52,6 +61,7 @@ export function resolveDiamondPriceSelection(groups, {
     group.qualities.find((option) => normalize(option.Quality) === normalize(qualityName) &&
       (!colorName || normalize(option.color) === normalize(colorName)));
   const origin = groups.find((group) => group.value === text(originId)) ??
+    (text(originId) === "0" ? groups.find((group) => group.value === "-1") : undefined) ??
     groups.find((group) => normalize(group.label) === normalize(originName)) ??
     groups.find((group) => group.qualities.some((option) => option.value === qualityValue)) ??
     groups.find(findQuality) ??

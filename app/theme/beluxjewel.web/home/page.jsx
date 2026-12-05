@@ -154,6 +154,7 @@ const BeluxJewelHome = async () => {
 
   return (
     <Box
+      data-belux-home=""
       sx={{
         width: "100%",
         height: "100%",

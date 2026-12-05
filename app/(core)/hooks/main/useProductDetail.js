@@ -6,7 +6,6 @@ import Pako from "pako";
 import { SingleArticleProdListAPI } from "@/app/(core)/utils/API/ArticleSingleProdListAPI/ArticleSingleProdListAPI";
 import { getSizeData } from "@/app/(core)/utils/API/CartAPI/GetCategorySizeAPI";
 import { MetalTypeComboAPI } from "@/app/(core)/utils/API/Combo/MetalTypeComboAPI";
-import { DiamondQualityColorComboAPI } from "@/app/(core)/utils/API/Combo/DiamondQualityColorComboAPI";
 import { MetalColorCombo } from "@/app/(core)/utils/API/Combo/MetalColorCombo";
 import { ColorStoneQualityColorComboAPI } from "@/app/(core)/utils/API/Combo/ColorStoneQualityColorComboAPI";
 import { trackAlbumAction } from "@/app/(core)/utils/API/Album/albumTracker";
@@ -29,7 +28,7 @@ import { useBroadcaster } from "@/app/(core)/contexts/BoardCastContext";
 import { useSyncDataStore } from "@/app/(core)/hooks/useStore";
 import { useStore } from "@/app/(core)/contexts/StoreProvider";
 import { useMaster } from "@/app/(core)/contexts/MasterProvider";
-import { resolveDiamondPriceSelection } from "@/app/(core)/utils/product/diamondPriceList";
+import { getDiamondOriginPayload, getSavedDiamondOriginId, resolveDiamondPriceSelection } from "@/app/(core)/utils/product/diamondPriceList";
 import { useImageZoom } from "@/app/(core)/hooks/UseImageZoom";
 import { useNextRouterLikeRR } from "@/app/(core)/hooks/useLocationRd";
 import { usePathname } from "next/navigation";
@@ -37,7 +36,7 @@ import { ParseAndDecodeSearchParams } from "@/app/(core)/utils/GlobalFunctions/P
 import { getSession } from "@/app/(core)/utils/FetchSessionData";
 import { decodeAndDecompress } from "@/app/(core)/utils/seo/seo-utils";
 import { convertNetWeightByMetal } from "@/app/(core)/utils/product/metalWeightConversion";
-import { getSolitairePayload } from "@/app/(core)/utils/product/solitaireCustomization";
+import { getSavedSolitaireSelection, getSolitaireOptions, getSolitairePayload } from "@/app/(core)/utils/product/solitaireCustomization";
 import { clampProductQuantity } from "@/app/(core)/utils/product/productQuantity";
 
 const imageNotFound = "/image-not-found.jpg";
@@ -138,7 +137,7 @@ export function useProductDetail({ storeinit, searchParams, params }) {
   const [selectDiaQc, setSelectDiaQc] = useState();
   const [designDiamondChoice, setDesignDiamondChoice] = useState(null);
   const [showtDiaQc, setShowDiaQc] = useState();
-  const [diaQcCombo, setDiaQcCombo] = useState([]);
+  const diaQcCombo = useMemo(() => (diamondPriceGroups ?? []).flatMap((group) => group.qualities), [diamondPriceGroups]);
   const [csQcCombo, setCsQcCombo] = useState([]);
   const [selectCsQC, setSelectCsQC] = useState();
   const [metalWiseColorImg, setMetalWiseColorImg] = useState([]);
@@ -187,7 +186,7 @@ export function useProductDetail({ storeinit, searchParams, params }) {
   const solitaireProduct = initialDecodeUrl?.b || initialDecodeUrl?.a;
   const solitaireSelection = confirmedSolitaire?.product === solitaireProduct
     ? confirmedSolitaire?.selection
-    : undefined;
+    : getSavedSolitaireSelection(initialDecodeUrl, initialDecodeUrl?.ArticleId);
   const updateSolitaireSelection = (selection) => setConfirmedSolitaire({ product: solitaireProduct, selection });
   // Default ArticleId passed from product listing page via URL param.
   // Declare it before effects that use it during hook initialization.
@@ -522,7 +521,6 @@ export function useProductDetail({ storeinit, searchParams, params }) {
   }, [location, searchParams]);
 
   const mTypeLocal = getSession("metalTypeCombo");
-  const diaQcLocal = getSession("diamondQualityColorCombo");
   const csQcLocal = getSession("ColorStoneQualityColorCombo");
   const mtColorLocal = getSession("MetalColorCombo");
 
@@ -636,7 +634,8 @@ export function useProductDetail({ storeinit, searchParams, params }) {
     ? resolveDiamondPriceSelection(diamondPriceGroups, designDiamondChoice?.key === diamondChoiceKey
       ? designDiamondChoice
       : {
-          originId: restoredDiamond ? undefined : defaultDiamond?.MaterialTypeId,
+          originId: getSavedDiamondOriginId(initialDecodeUrl) ??
+            (restoredDiamond ? undefined : defaultDiamond?.MaterialTypeId),
           originName: restoredDiamond ? undefined : defaultDiamond?.MaterialTypeName,
           qualityValue: initialDecodeUrl?.d || customizationDetail?.DiaQCid,
           qualityName: defaultQuality,
@@ -646,6 +645,12 @@ export function useProductDetail({ storeinit, searchParams, params }) {
   const changeDesignDiamond = (originId, qualityValue) => {
     setDesignDiamondChoice({ key: diamondChoiceKey, originId, qualityValue });
   };
+  const diamondOrigin = getDiamondOriginPayload(
+    designDiamond?.origin.value ??
+      (isDesignBaseWeb ? getSavedDiamondOriginId(initialDecodeUrl) : undefined) ??
+      customizationDetail?.MaterialTypeId ??
+      defaultDiamond?.MaterialTypeId,
+  );
 
   // ── Cart quantity / remark (product detail) ──────────────────────────────
   // Seeded from GetCount rd1 (Quantity / Remarks) so refresh & navigation keep
@@ -688,6 +693,17 @@ export function useProductDetail({ storeinit, searchParams, params }) {
     };
   };
 
+  const getSelectedSolitairePayload = (articleId) => {
+    const options = getSolitaireOptions({
+      enabled: singleProd?.isSolitairealterinweb ?? initialDecodeUrl?.isSolitairealterinweb,
+      articleId,
+      rd2: rd2Data,
+      diamondPriceGroups,
+      selection: solitaireSelection,
+    });
+    return getSolitairePayload(options?.selection, articleId);
+  };
+
   // Finds the cart row (GetCount rd1 row or GetCart_Details row) that belongs
   // to the variant currently shown on the detail page.
   const matchActiveCartRow = (rows = []) => {
@@ -728,8 +744,10 @@ export function useProductDetail({ storeinit, searchParams, params }) {
         );
       }
       if (designDiamond) {
-        narrow((row) => row.DiamondTypeId == null ||
-          String(row.DiamondTypeId) === designDiamond.origin.value);
+        narrow((row) => {
+          const typeId = getSavedDiamondOriginId(row);
+          return typeId == null || getDiamondOriginPayload(typeId).DiaTypeId === diamondOrigin.DiaTypeId;
+        });
       }
       if (sizeData) {
         narrow(
@@ -990,8 +1008,8 @@ export function useProductDetail({ storeinit, searchParams, params }) {
 
     const prodObj = {
       IsDesignBaseWeb: isDesignBaseWeb ? 1 : 0,
-      ...(designDiamond && { DiamondTypeId: Number(designDiamond.origin.value) }),
-      ...getSolitairePayload(solitaireSelection, articleIdentity?.ArticleId),
+      ...diamondOrigin,
+      ...getSelectedSolitairePayload(articleIdentity?.ArticleId),
       autocode:
         cartCustomization?.autocode ||
         (isDesignBaseWeb ? articleIdentity?.autocode : null) ||
@@ -1013,6 +1031,8 @@ export function useProductDetail({ storeinit, searchParams, params }) {
       DiaQCid:
         cartCustomization?.DiaQCid ||
         designDiamond?.quality.value ||
+        (isDesignBaseWeb && initialDecodeUrl?.d) ||
+        customizationDetail?.DiaQCid ||
         `${dia?.QualityId ?? 0},${dia?.ColorId ?? 0}`,
       CsQCid:
         cartCustomization?.CsQCid ||
@@ -1267,8 +1287,8 @@ export function useProductDetail({ storeinit, searchParams, params }) {
 
     let prodObj = {
       IsDesignBaseWeb: isDesignBaseWeb ? 1 : 0,
-      ...(designDiamond && { DiamondTypeId: Number(designDiamond.origin.value) }),
-      ...getSolitairePayload(solitaireSelection, articleIdentity?.ArticleId),
+      ...diamondOrigin,
+      ...getSelectedSolitairePayload(articleIdentity?.ArticleId),
       autocode:
         cartCustomization?.autocode ||
         (isDesignBaseWeb ? articleIdentity?.autocode : null) ||
@@ -1290,6 +1310,8 @@ export function useProductDetail({ storeinit, searchParams, params }) {
       DiaQCid:
         cartCustomization?.DiaQCid ||
         designDiamond?.quality.value ||
+        (isDesignBaseWeb && initialDecodeUrl?.d) ||
+        customizationDetail?.DiaQCid ||
         (dia?.length
           ? `${dia[0]?.QualityId},${dia[0]?.ColorId}`
           : (logininfoInside?.cmboDiaQCid ?? storeinitInside?.cmboDiaQCid)),
@@ -1482,14 +1504,12 @@ export function useProductDetail({ storeinit, searchParams, params }) {
 
     let mtTypeLocal = getSession("metalTypeCombo");
 
-    let diaQcLocal = getSession("diamondQualityColorCombo");
 
     let csQcLocal = getSession("ColorStoneQualityColorCombo");
 
     setTimeout(() => {
       if (decodeUrl) {
         let metalArr;
-        let diaArr;
         let csArr;
 
         let storeinitInside = storeinit;
@@ -1502,26 +1522,6 @@ export function useProductDetail({ storeinit, searchParams, params }) {
               (decodeobj?.m
                 ? decodeobj?.m
                 : (logininfoInside?.MetalId ?? storeinitInside?.MetalId)),
-          )[0];
-        }
-
-        if (diaQcLocal?.length) {
-          diaArr = diaQcLocal?.filter(
-            (ele) =>
-              ele?.QualityId ==
-              (decodeobj?.d
-                ? decodeobj?.d?.split(",")[0]
-                : (
-                  logininfoInside?.cmboDiaQCid ??
-                  storeinitInside?.cmboDiaQCid
-                ).split(",")[0]) &&
-              ele?.ColorId ==
-              (decodeobj?.d
-                ? decodeobj?.d?.split(",")[1]
-                : (
-                  logininfoInside?.cmboDiaQCid ??
-                  storeinitInside?.cmboDiaQCid
-                ).split(",")[1]),
           )[0];
         }
 
@@ -1567,7 +1567,6 @@ export function useProductDetail({ storeinit, searchParams, params }) {
         // own diamond (rd2) is applied by the dedicated effect below, never the
         // store-wide default.
         if (Number(decodeobj?.fromCart) === 1) {
-          setSelectDiaQc(`${diaArr?.Quality},${diaArr?.color}`);
           setSelectCsQC(`${csArr?.Quality},${csArr?.color}`);
         }
       }
@@ -1596,16 +1595,14 @@ export function useProductDetail({ storeinit, searchParams, params }) {
           Number(r?.StoneTypeid) === stoneTypeId,
       );
       if (!stone) return null;
-      const comboMatch = getSession(comboName)?.find(
+      const comboMatch = comboName && getSession(comboName)?.find(
         (ele) =>
           ele?.QualityId == stone.QualityId && ele?.ColorId == stone.ColorId,
       );
-      const firstCombo = stoneTypeId === 1 && !comboMatch ? getSession(comboName)?.[0] : null;
-      const pick = comboMatch ?? firstCombo;
-      return `${pick?.Quality ?? stone.Quality},${pick?.color ?? stone.Color}`;
+      return `${comboMatch?.Quality ?? stone.Quality},${comboMatch?.color ?? stone.Color}`;
     };
 
-    const diaValue = toValue(1, "diamondQualityColorCombo");
+    const diaValue = toValue(1);
     const csValue = toValue(2, "ColorStoneQualityColorCombo");
     articleDiaInitKeyRef.current = initKey;
     if (diaValue) setSelectDiaQc(diaValue);
@@ -1658,27 +1655,16 @@ export function useProductDetail({ storeinit, searchParams, params }) {
 
     let mtTypeLocal = getSession("metalTypeCombo");
 
-    let diaQcLocal = getSession("diamondQualityColorCombo");
 
     let csQcLocal = getSession("ColorStoneQualityColorCombo");
 
     let metalArr;
-    let diaArr;
     let csArr;
 
     if (mtTypeLocal?.length) {
       metalArr =
         mtTypeLocal?.filter((ele) => ele?.Metalid == decodeobj?.m)[0]
           ?.Metalid ?? decodeobj?.m;
-    }
-
-    if (diaQcLocal) {
-      diaArr =
-        diaQcLocal?.filter(
-          (ele) =>
-            ele?.QualityId == decodeobj?.d?.split(",")[0] &&
-            ele?.ColorId == decodeobj?.d?.split(",")[1],
-        )[0] ?? `${decodeobj?.d?.split(",")[0]},${decodeobj?.d?.split(",")[1]}`;
     }
 
     if (csQcLocal) {
@@ -1698,9 +1684,7 @@ export function useProductDetail({ storeinit, searchParams, params }) {
     const FetchProductData = async () => {
       let obj1 = {
         mt: logininfoInside?.MetalId ?? storeinitInside?.MetalId,
-        diaQc: diaArr
-          ? `${diaArr?.QualityId ?? 0},${diaArr?.ColorId ?? 0}`
-          : (logininfoInside?.cmboDiaQCid ?? storeinitInside?.cmboDiaQCid),
+        diaQc: decodeobj?.d ?? logininfoInside?.cmboDiaQCid ?? storeinitInside?.cmboDiaQCid,
         csQc: csArr
           ? `${csArr?.QualityId ?? 0},${csArr?.ColorId ?? 0}`
           : (logininfoInside?.cmboCSQCid ?? storeinitInside?.cmboCSQCid),
@@ -1710,9 +1694,7 @@ export function useProductDetail({ storeinit, searchParams, params }) {
         mt: metalArr
           ? metalArr
           : (logininfoInside?.MetalId ?? storeinitInside?.MetalId),
-        diaQc: diaArr
-          ? `${diaArr?.QualityId ?? 0},${diaArr?.ColorId ?? 0}`
-          : (logininfoInside?.cmboDiaQCid ?? storeinitInside?.cmboDiaQCid),
+        diaQc: decodeobj?.d ?? logininfoInside?.cmboDiaQCid ?? storeinitInside?.cmboDiaQCid,
         csQc: csArr
           ? `${csArr?.QualityId ?? 0},${csArr?.ColorId ?? 0}`
           : (logininfoInside?.cmboCSQCid ?? storeinitInside?.cmboCSQCid),
@@ -1974,6 +1956,7 @@ export function useProductDetail({ storeinit, searchParams, params }) {
               DiaQCid: diaStone
                 ? `${diaStone.QualityId},${diaStone.ColorId}`
                 : "0,0",
+              MaterialTypeId: diaStone?.MaterialTypeId,
               DiaQCLabel: diaStone
                 ? `${diaStone.Quality}-${diaStone.Color}`
                 : null,
@@ -2070,7 +2053,6 @@ export function useProductDetail({ storeinit, searchParams, params }) {
 
   const callAllApi = async () => {
     let mtTypeLocal = getSession("metalTypeCombo");
-    let diaQcLocal = getSession("diamondQualityColorCombo");
     let csQcLocal = getSession("ColorStoneQualityColorCombo");
     let mtColorLocal = getSession("MetalColorCombo");
 
@@ -2092,24 +2074,6 @@ export function useProductDetail({ storeinit, searchParams, params }) {
       );
     } else {
       setMetalTypeCombo(mtTypeLocal);
-    }
-
-    if (!diaQcLocal || diaQcLocal?.length === 0) {
-      comboTasks.push(
-        DiamondQualityColorComboAPI()
-          .then((res) => {
-            if (res?.Data?.rd) {
-              sessionStorage.setItem(
-                "diamondQualityColorCombo",
-                JSON.stringify(res.Data.rd),
-              );
-              setDiaQcCombo(res.Data.rd);
-            }
-          })
-          .catch((err) => console.log("diaQcCombo err", err)),
-      );
-    } else {
-      setDiaQcCombo(diaQcLocal);
     }
 
     if (!csQcLocal || csQcLocal?.length === 0) {
@@ -2590,6 +2554,7 @@ export function useProductDetail({ storeinit, searchParams, params }) {
     // Resolve stones for the matched article from rd2Data
     let diaQcVal = "0,0";
     let diaQcLabel = null;
+    let materialTypeId;
     let csQcVal = "0,0";
 
     if (matchedArticle && rd2Data?.length) {
@@ -2601,6 +2566,7 @@ export function useProductDetail({ storeinit, searchParams, params }) {
       if (diaStone) {
         diaQcVal = `${diaStone.QualityId ?? 0},${diaStone.ColorId ?? 0}`;
         diaQcLabel = `${diaStone.Quality}-${diaStone.Color}`;
+        materialTypeId = diaStone.MaterialTypeId;
       }
 
       const csStone = rd2Data.find(
@@ -2649,6 +2615,7 @@ export function useProductDetail({ storeinit, searchParams, params }) {
       MetalColor: matchedArticle?.MetalColor,
       DiaQCid: diaQcVal,
       DiaQCLabel: diaQcLabel,
+      MaterialTypeId: materialTypeId,
       CsQCid: csQcVal,
       Size: matchedArticle?.Size,
       NetWeight: matchedArticle?.NetWeight,
@@ -2759,7 +2726,6 @@ export function useProductDetail({ storeinit, searchParams, params }) {
       return;
     }
 
-    const diaQcLocal = getSession("diamondQualityColorCombo") || [];
     const csQcLocal = getSession("ColorStoneQualityColorCombo") || [];
 
     // Resolve current dia/cs or keep existing selection
@@ -2768,10 +2734,7 @@ export function useProductDetail({ storeinit, searchParams, params }) {
     const articleDiamond = articleDiamonds.find((stone) =>
       `${stone.Quality}-${stone.Color ?? stone.color}`.toUpperCase() === diaQcKey?.toUpperCase()) ??
       articleDiamonds[0];
-    const diaArr = articleDiamond ?? diaQcLocal.find(
-      (ele) =>
-        `${ele?.Quality}-${ele?.color}`.toUpperCase() === diaQcKey?.toUpperCase(),
-    );
+    const diaArr = articleDiamond;
 
     const csArr = csQcLocal.find(
       (ele) =>
@@ -2803,6 +2766,7 @@ export function useProductDetail({ storeinit, searchParams, params }) {
       MetalType: selectedArticleObj?.MetalType,
       MetalColor: selectedArticleObj?.MetalColor,
       DiaQCid: `${diaArr?.QualityId ?? 0},${diaArr?.ColorId ?? 0}`,
+      MaterialTypeId: diaArr?.MaterialTypeId,
       DiaQCLabel: diaArr ? `${diaArr.Quality}-${diaArr.Color ?? diaArr.color}` : null,
       CsQCid: `${csArr?.QualityId ?? 0},${csArr?.ColorId ?? 0}`,
       Size: selectedArticleObj?.Size,

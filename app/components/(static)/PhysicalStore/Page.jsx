@@ -167,6 +167,7 @@ export default function MaxPhysicalStore(props) {
               {subheading && (
                 <Typography
                   variant="body1"
+                  data-storefront-font="subtitle"
                   className="physicalStoreBody"
                   sx={{
                     fontSize: "1rem",

@@ -593,7 +593,7 @@ const DesignWiseSalesReport = () => {
         <div className='designWiseSaleReport_Account_SMR'>
             <Box className="designWiseSalesReport">
 
-                {!isSmallScreen && <Box sx={{ display: "flex", flexWrap: "wrap", alignItems: "center" }}>
+                {!isSmallScreen && <Box className="account-report-toolbar">
                     <Box sx={{ paddingRight: "15px", paddingBottom: "10px", }}>
                         <Button variant="contained" sx={{ background: "#7d7f85" }} className='muiSmilingRocksBtn' onClick={eve => resetAllFilters(eve)}>All</Button>
                     </Box>
@@ -662,11 +662,12 @@ const DesignWiseSalesReport = () => {
                             <SearchIcon sx={{ color: "#fff !important" }} /></Button>
                     </Box>
 
-                    <Box sx={{ marginRight: "45px", paddingBottom: "10px", width: 190 }}>
-                        <Typography sx={{ textAlign: "center" }}>NetWt(gm)</Typography>
+                    <Box className="account-report-design-ranges">
+                    <Box className="account-report-design-range">
+                        <Typography sx={{ textAlign: "center" }}>Net Weight (g)</Typography>
                         <Slider
                             className='netWtSecSlider'
-                            getAriaLabel={() => 'NetWt(gm)'}
+                            getAriaLabel={() => "Net weight (g)"}
                             value={netWtSlider}
                             onChange={handleNetWtSlider}
                             valueLabelDisplay="auto"
@@ -677,16 +678,16 @@ const DesignWiseSalesReport = () => {
                         />
 
                         <Box sx={{ display: "flex", justifyContent: "space-between" }} className="netWtSliderSec">
-                            <Box sx={{ maxWidth: "50px" }}>
-                                <TextField type="number" value={(netWtSlider[0])} sx={{ maxWidth: "50px", width: "50px", minWidth: "65px" }}
+                            <Box>
+                                <TextField type="number" value={(netWtSlider[0])} sx={{ width: 72, maxWidth: "100%" }}
                                     onChange={handleNetWtSliderCustom(0)}
                                     onBlur={handleBlurNetWt(0)}
                                     inputProps={{ min: netWtLimit?.min, max: netWtSlider[1], type: 'number', step: 1 }}
                                 />
                             </Box>
-                            <Box sx={{ maxWidth: "50px" }}>
+                            <Box>
                                 <TextField type="number" value={(netWtSlider[1])}
-                                    sx={{ maxWidth: "50px", width: "50px", minWidth: "65px" }}
+                                    sx={{ width: 72, maxWidth: "100%" }}
                                     inputProps={{ min: netWtSlider[0], max: netWtLimit?.max, type: 'number', step: 1 }}
                                     onChange={handleNetWtSliderCustom(1)}
                                     onBlur={handleBlurNetWt(1)}
@@ -695,11 +696,11 @@ const DesignWiseSalesReport = () => {
                         </Box>
                     </Box>
 
-                    <Box sx={{ marginRight: "45px", paddingBottom: "10px", width: 190 }}>
-                        <Typography sx={{ textAlign: "center" }}>GrossWt</Typography>
+                    <Box className="account-report-design-range">
+                        <Typography sx={{ textAlign: "center" }}>Gross Weight (g)</Typography>
                         <Slider
                             className='netWtSecSlider'
-                            getAriaLabel={() => 'GrossWt'}
+                            getAriaLabel={() => "Gross weight (g)"}
                             value={grossWtSlider}
                             onChange={handleGrossWtSlider}
                             valueLabelDisplay="auto"
@@ -708,16 +709,16 @@ const DesignWiseSalesReport = () => {
                             max={grossWtLimit?.max}
                         />
                         <Box sx={{ display: "flex", justifyContent: "space-between" }} className="netWtSliderSec">
-                            <Box sx={{ maxWidth: "50px" }}>
-                                <TextField type="number" value={grossWtSlider[0]} sx={{ maxWidth: "50px", width: "50px", minWidth: "65px" }}
+                            <Box>
+                                <TextField type="number" value={grossWtSlider[0]} sx={{ width: 72, maxWidth: "100%" }}
                                     onChange={handleGrossWtSliderCustom(0)}
                                     onBlur={handleBlurGrossWt(0)}
                                     inputProps={{ min: grossWtLimit?.min, max: grossWtSlider[1], type: 'number', step: 1 }}
                                 />
                             </Box>
-                            <Box sx={{ maxWidth: "50px" }}>
+                            <Box>
                                 <TextField type="number" value={grossWtSlider[1]}
-                                    sx={{ maxWidth: "50px", width: "50px", minWidth: "65px" }}
+                                    sx={{ width: 72, maxWidth: "100%" }}
                                     inputProps={{ min: grossWtSlider[0], max: grossWtLimit?.max, type: 'number', step: 1 }}
                                     onChange={handleGrossWtSliderCustom(1)}
                                     onBlur={handleBlurGrossWt(1)}
@@ -726,8 +727,10 @@ const DesignWiseSalesReport = () => {
                         </Box>
                     </Box>
 
-                    <Box sx={{ paddingRight: "15px", paddingBottom: "10px", }}>
-                        <Typography sx={{ paddingBottom: "3px" }}>Purchase Count</Typography>
+                    </Box>
+                    <Box className="account-report-design-fields">
+                    <Box>
+                        <Typography>Purchase Count</Typography>
                         <Box
                         >
                             <Select
@@ -739,7 +742,7 @@ const DesignWiseSalesReport = () => {
                                 sx={{ width: "80px" }}
                             >
                                 {purchaseCountList?.map((ele, ind) => {
-                                    return <MenuItem value={ele?.value}>{ele?.label}</MenuItem>
+                                    return <MenuItem key={ele?.value ?? ind} value={ele?.value}>{ele?.label}</MenuItem>
                                 })}
                             </Select>
                         </Box>
@@ -764,7 +767,7 @@ const DesignWiseSalesReport = () => {
                             sx={{ width: "200px" }}
                         >
                             {metalList?.map((ele, ind) => {
-                                return <MenuItem value={ele?.value} sx={{ textTransform: 'uppercase' }}>{ele?.label}</MenuItem>
+                                return <MenuItem key={ele?.value ?? ind} value={ele?.value} sx={{ textTransform: 'uppercase' }}>{ele?.label}</MenuItem>
                             })}
                         </Select>
                     </Box>
@@ -780,7 +783,7 @@ const DesignWiseSalesReport = () => {
                             sx={{ width: "200px" }}
                         >
                             {productTypeList?.map((ele, ind) => {
-                                return <MenuItem value={ele?.value} sx={{ textTransform: 'uppercase' }}>{ele?.label}</MenuItem>
+                                return <MenuItem key={ele?.value ?? ind} value={ele?.value} sx={{ textTransform: 'uppercase' }}>{ele?.label}</MenuItem>
                             })}
                         </Select>
                     </Box>
@@ -796,7 +799,7 @@ const DesignWiseSalesReport = () => {
                             sx={{ width: "200px" }}
                         >
                             {metalColorList?.map((ele, ind) => {
-                                return <MenuItem value={ele?.value} sx={{ textTransform: 'uppercase' }}>{ele?.label}</MenuItem>
+                                return <MenuItem key={ele?.value ?? ind} value={ele?.value} sx={{ textTransform: 'uppercase' }}>{ele?.label}</MenuItem>
                             })}
                         </Select>
                     </Box>
@@ -812,7 +815,7 @@ const DesignWiseSalesReport = () => {
                             sx={{ width: "200px" }}
                         >
                             {categorylist?.map((ele, ind) => {
-                                return <MenuItem value={ele?.value} sx={{ textTransform: 'uppercase' }}>{ele?.label}</MenuItem>
+                                return <MenuItem key={ele?.value ?? ind} value={ele?.value} sx={{ textTransform: 'uppercase' }}>{ele?.label}</MenuItem>
                             })}
                         </Select>
                     </Box>
@@ -828,7 +831,7 @@ const DesignWiseSalesReport = () => {
                             sx={{ width: "200px" }}
                         >
                             {subCategoryList?.map((ele, ind) => {
-                                return <MenuItem value={ele?.value} sx={{ textTransform: 'uppercase' }}>{ele?.label}</MenuItem>
+                                return <MenuItem key={ele?.value ?? ind} value={ele?.value} sx={{ textTransform: 'uppercase' }}>{ele?.label}</MenuItem>
                             })}
                         </Select>
                     </Box>
@@ -837,6 +840,7 @@ const DesignWiseSalesReport = () => {
                         <Button variant="contained" sx={{ background: "#7d7f85" }} className='muiSmilingRocksBtn' onClick={() => handleDWSRprint(filterData)}><PrintIcon titleAccess='click here for print' /></Button>
                     </Box>
 
+                    </Box>
                 </Box>}
 
                 {isSmallScreen &&
@@ -912,11 +916,11 @@ const DesignWiseSalesReport = () => {
                                     </Box>
                                 </Box>
                                 <Box style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', width: '100%' }}>
-                                    <Box sx={{ paddingBottom: "10px", width: 250 }}>
-                                        <Typography sx={{ textAlign: "center" }}>NetWt(gm)</Typography>
+                                    <Box className="account-report-design-range" sx={{ maxWidth: 300, mb: 1.5 }}>
+                                        <Typography sx={{ textAlign: "center" }}>Net Weight (g)</Typography>
                                         <Slider
                                             className='netWtSecSlider'
-                                            getAriaLabel={() => 'NetWt(gm)'}
+                                            getAriaLabel={() => "Net weight (g)"}
                                             value={netWtSlider}
                                             onChange={handleNetWtSlider}
                                             valueLabelDisplay="auto"
@@ -926,16 +930,16 @@ const DesignWiseSalesReport = () => {
                                             max={(netWtLimit?.max)}
                                         />
                                         <Box sx={{ display: "flex", justifyContent: "space-between" }} className="netWtSliderSec">
-                                            <Box sx={{ maxWidth: "50px" }}>
-                                                <TextField type="number" value={(netWtSlider[0])} sx={{ maxWidth: "50px", width: "50px", minWidth: "65px" }}
+                                            <Box>
+                                                <TextField type="number" value={(netWtSlider[0])} sx={{ width: 72, maxWidth: "100%" }}
                                                     onChange={handleNetWtSliderCustom(0)}
                                                     onBlur={handleBlurNetWt(0)}
                                                     inputProps={{ min: netWtLimit?.min, max: netWtSlider[1], type: 'number', step: 1 }}
                                                 />
                                             </Box>
-                                            <Box sx={{ maxWidth: "50px" }}>
+                                            <Box>
                                                 <TextField type="number" value={(netWtSlider[1])}
-                                                    sx={{ maxWidth: "50px", width: "50px", minWidth: "65px" }}
+                                                    sx={{ width: 72, maxWidth: "100%" }}
                                                     inputProps={{ min: netWtSlider[0], max: netWtLimit?.max, type: 'number', step: 1 }}
                                                     onChange={handleNetWtSliderCustom(1)}
                                                     onBlur={handleBlurNetWt(1)}
@@ -945,11 +949,11 @@ const DesignWiseSalesReport = () => {
                                     </Box>
                                 </Box>
                                 <Box style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', width: '100%' }}>
-                                    <Box sx={{ paddingBottom: "10px", width: 250 }}>
-                                        <Typography sx={{ textAlign: "center" }}>GrossWt</Typography>
+                                    <Box className="account-report-design-range" sx={{ maxWidth: 300, mb: 1.5 }}>
+                                        <Typography sx={{ textAlign: "center" }}>Gross Weight (g)</Typography>
                                         <Slider
                                             className='netWtSecSlider'
-                                            getAriaLabel={() => 'GrossWt'}
+                                            getAriaLabel={() => "Gross weight (g)"}
                                             value={grossWtSlider}
                                             onChange={handleGrossWtSlider}
                                             valueLabelDisplay="auto"
@@ -958,16 +962,16 @@ const DesignWiseSalesReport = () => {
                                             max={grossWtLimit?.max}
                                         />
                                         <Box sx={{ display: "flex", justifyContent: "space-between" }} className="netWtSliderSec">
-                                            <Box sx={{ maxWidth: "50px" }}>
-                                                <TextField type="number" value={grossWtSlider[0]} sx={{ maxWidth: "50px", width: "50px", minWidth: "65px" }}
+                                            <Box>
+                                                <TextField type="number" value={grossWtSlider[0]} sx={{ width: 72, maxWidth: "100%" }}
                                                     onChange={handleGrossWtSliderCustom(0)}
                                                     onBlur={handleBlurGrossWt(0)}
                                                     inputProps={{ min: grossWtLimit?.min, max: grossWtSlider[1], type: 'number', step: 1 }}
                                                 />
                                             </Box>
-                                            <Box sx={{ maxWidth: "50px" }}>
+                                            <Box>
                                                 <TextField type="number" value={grossWtSlider[1]}
-                                                    sx={{ maxWidth: "50px", width: "50px", minWidth: "65px" }}
+                                                    sx={{ width: 72, maxWidth: "100%" }}
                                                     inputProps={{ min: grossWtSlider[0], max: grossWtLimit?.max, type: 'number', step: 1 }}
                                                     onChange={handleGrossWtSliderCustom(1)}
                                                     onBlur={handleBlurGrossWt(1)}
@@ -995,7 +999,7 @@ const DesignWiseSalesReport = () => {
                                             sx={{ width: "100%" }}
                                         >
                                             {purchaseCountList?.map((ele, ind) => {
-                                                return <MenuItem value={ele?.value}>{ele?.label}</MenuItem>
+                                                return <MenuItem key={ele?.value ?? ind} value={ele?.value}>{ele?.label}</MenuItem>
                                             })}
                                         </Select>
                                     </Box>
@@ -1011,7 +1015,7 @@ const DesignWiseSalesReport = () => {
                                         sx={{ width: "100%" }}
                                     >
                                         {metalList?.map((ele, ind) => {
-                                            return <MenuItem value={ele?.value} sx={{ textTransform: 'uppercase' }}>{ele?.label}</MenuItem>
+                                            return <MenuItem key={ele?.value ?? ind} value={ele?.value} sx={{ textTransform: 'uppercase' }}>{ele?.label}</MenuItem>
                                         })}
                                     </Select>
                                 </Box>
@@ -1027,7 +1031,7 @@ const DesignWiseSalesReport = () => {
                                         sx={{ width: "100%" }}
                                     >
                                         {productTypeList?.map((ele, ind) => {
-                                            return <MenuItem value={ele?.value} sx={{ textTransform: 'uppercase' }}>{ele?.label}</MenuItem>
+                                            return <MenuItem key={ele?.value ?? ind} value={ele?.value} sx={{ textTransform: 'uppercase' }}>{ele?.label}</MenuItem>
                                         })}
                                     </Select>
                                 </Box>
@@ -1043,7 +1047,7 @@ const DesignWiseSalesReport = () => {
                                         sx={{ width: "100%" }}
                                     >
                                         {metalColorList?.map((ele, ind) => {
-                                            return <MenuItem value={ele?.value} sx={{ textTransform: 'uppercase' }}>{ele?.label}</MenuItem>
+                                            return <MenuItem key={ele?.value ?? ind} value={ele?.value} sx={{ textTransform: 'uppercase' }}>{ele?.label}</MenuItem>
                                         })}
                                     </Select>
                                 </Box>
@@ -1059,7 +1063,7 @@ const DesignWiseSalesReport = () => {
                                         sx={{ width: "100%" }}
                                     >
                                         {categorylist?.map((ele, ind) => {
-                                            return <MenuItem value={ele?.value} sx={{ textTransform: 'uppercase' }}>{ele?.label}</MenuItem>
+                                            return <MenuItem key={ele?.value ?? ind} value={ele?.value} sx={{ textTransform: 'uppercase' }}>{ele?.label}</MenuItem>
                                         })}
                                     </Select>
                                 </Box>
@@ -1075,7 +1079,7 @@ const DesignWiseSalesReport = () => {
                                         sx={{ width: "100%" }}
                                     >
                                         {subCategoryList?.map((ele, ind) => {
-                                            return <MenuItem value={ele?.value} sx={{ textTransform: 'uppercase' }}>{ele?.label}</MenuItem>
+                                            return <MenuItem key={ele?.value ?? ind} value={ele?.value} sx={{ textTransform: 'uppercase' }}>{ele?.label}</MenuItem>
                                         })}
                                     </Select>
                                 </Box>
@@ -1089,7 +1093,7 @@ const DesignWiseSalesReport = () => {
                 {isLoading ?
                     <Box sx={{ display: "flex", justifyContent: "center", paddingTop: "10px", margin: "0 auto" }}><CircularProgress className='loadingBarManage' /></Box> :
                     <>
-                        {filterData?.length > 0 ? <Box sx={{ display: "grid", gap: "15px", paddingTop: "10px", gridTemplateColumns: "repeat(auto-fill, minmax(250px, 1fr))", }} className="designWiseSalesProducts">
+                        {filterData?.length > 0 ? <Box sx={{ display: "grid", gap: "15px", paddingTop: "10px", gridTemplateColumns: "repeat(auto-fill, minmax(min(100%, 250px), 1fr))", }} className="designWiseSalesProducts">
                             {filteredDataPaginated?.map((products, i) => (
                                 <div
                                     style={{
@@ -1104,6 +1108,7 @@ const DesignWiseSalesReport = () => {
                                         flexDirection: 'column',
                                         justifyContent: 'space-between'
                                     }}
+                                    key={i}
                                     className="smilingProductImageBox designWiseSalesReportProduct"
                                 >
                                     <Box sx={{ paddingBottom: "10px" }}>
@@ -1146,7 +1151,7 @@ const DesignWiseSalesReport = () => {
 
                                 </div>
                             ))}
-                        </Box> : <div style={{ width: '100%', display: 'flex', justifyContent: 'center', alignItems: 'center', color: 'grey', fontWeight: 'bold', marginTop: '3%' }}>Data Not Present</div>}
+                        </Box> : <div className="account-report-empty" role="status">No records found.</div>}
                     </>
 
                 }

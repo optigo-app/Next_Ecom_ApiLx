@@ -5,9 +5,7 @@
  * CheckoutThemeProvider sets brand defaults inline higher up, but .tc-root
  * sits inside it, so declarations here WIN for the whole page.
  *
- * TO RECOLOR THE PAGE: edit the --checkout-* hexes below. Everything
- * (buttons, edit borders, badges, steppers) follows automatically.
- * Later this file can move to :root / per-theme to go global.
+ * Belux overrides the checkout accents below with the storefront theme.
  */
 .tc-root {
   /* ── Page accent (edit these) ─────────────────────────────────── */
@@ -71,6 +69,27 @@
   --tc-gold: #ffd700;
   --tc-overlay-shadow: 0 16px 48px rgba(60, 50, 35, 0.18);
   --tc-radius: 12px;
+}
+
+[data-storefront-theme="beluxjewel.web"] .tc-root {
+  --checkout-primary: var(--storefront-button-background);
+  --checkout-primary-hover: var(--storefront-button-hover-background);
+  --checkout-primary-active: color-mix(in srgb, var(--checkout-primary) 80%, black);
+  --checkout-primary-light: color-mix(in srgb, var(--checkout-primary) 7%, white);
+  --checkout-primary-light-border: color-mix(in srgb, var(--checkout-primary) 26%, white);
+  --checkout-primary-text: color-mix(in srgb, var(--checkout-primary) 40%, #222);
+  --checkout-badge-bg: color-mix(in srgb, var(--checkout-primary) 15%, white);
+  --checkout-badge-text: var(--checkout-primary-text);
+  --checkout-btn-color: var(--storefront-button-text);
+  --checkout-btn-hover-color: var(--storefront-button-hover-text);
+  --tc-surface-beige: var(--checkout-primary-light);
+  --tc-border-warm: var(--checkout-primary-light-border);
+  --tc-border-warm-strong: var(--checkout-primary-light-border);
+  --tc-border-focus: var(--checkout-primary);
+  --tc-border-focus-deep: var(--checkout-primary);
+  --tc-text-warm: var(--tc-text-body);
+  --tc-text-warm-muted: var(--tc-text-muted);
+  --tc-text-warm-accent: var(--checkout-primary-text);
 }
 
 /* ── Extended neutrals & one-offs (auto-added: full testcheckout sweep) ── */

@@ -845,14 +845,18 @@ const FilterSidebar = ({
                     variant="outlined"
                     sx={{
                         textTransform: "none",
-                        bgcolor: "#fff",
-                        color: "#111",
-                        border: "1px solid #111",
+                        bgcolor: "var(--storefront-button-background)",
+                        color: "var(--storefront-button-text)",
+                        borderColor: "var(--storefront-button-background)",
                         borderRadius: 0,
                         fontSize: "14px",
                         py: 1.2,
                         fontWeight: 500,
-                        "&:hover": { bgcolor: "#111", color: "#fff", border: "1px solid #111" },
+                        "&:hover": {
+                            bgcolor: "var(--storefront-button-hover-background)",
+                            color: "var(--storefront-button-hover-text)",
+                            borderColor: "var(--storefront-button-hover-background)",
+                        },
                     }}
                     onClick={() => onClose()}
                 >
