@@ -197,6 +197,9 @@ const ProductDetail = ({ storeinit, searchParams, params }) => {
                 rd1={rd1Data}
                 rd2={rd2Data}
                 initialDecodeUrl={pd.initialDecodeUrl}
+                designDiamond={pd.designDiamond}
+                changeDesignDiamond={pd.changeDesignDiamond}
+                isInitialVariantLoading={pd.isInitialVariantLoading}
                 defaultArticleId={defaultArticleId}
                 customizationDetail={customizationDetail}
                 rd1CartMap={rd1CartMap}

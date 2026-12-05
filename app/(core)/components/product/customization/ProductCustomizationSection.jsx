@@ -9,7 +9,7 @@ import { resolveProductStockStatus } from "@/app/(core)/utils/product/stockUtils
 /**
  * Single customization section for the product detail page of every theme.
  *
- *   IsDesignBaseWeb = 1 -> inline design-based dropdowns (values are only stored; they go to the API
+ *   IsDesignBaseWeb = 1 -> design-based option tiles (values are only stored; they go to the API
  *                          when the item is added to cart / wishlist)
  *   otherwise           -> article-based "Customize Design" button + the theme's article drawer
  *
@@ -59,6 +59,7 @@ const ProductCustomizationSection = ({
   const hasDesignOptions =
     (Number(storeInit?.IsMetalCustomization) === 1 && designProps.metalTypeCombo?.length > 0) ||
     designProps.metalColorCombo?.length > 0 ||
+    Boolean(designProps.designDiamond) ||
     (Number(storeInit?.IsDiamondCustomization) === 1 && designProps.diaQcCombo?.length > 0) ||
     (designProps.showColorStoneCustomization !== false &&
       Number(storeInit?.IsCsCustomization) === 1 && designProps.csQcCombo?.length > 0) ||
@@ -83,9 +84,10 @@ const ProductCustomizationSection = ({
     { value: designProps.selectDiaQc?.replace(",", " / ") },
     {
       value:
-        designProps.articleIdentity?.DiamondOrigin ||
-        designProps.articleIdentity?.DiamondOriginName ||
-        designProps.articleIdentity?.DiaOrigin,
+        designProps.designDiamond?.originLabel ??
+        (designProps.articleIdentity?.DiamondOrigin ||
+          designProps.articleIdentity?.DiamondOriginName ||
+          designProps.articleIdentity?.DiaOrigin),
     },
     {
       value:
@@ -201,13 +203,13 @@ const ProductCustomizationSection = ({
               ))}
             </Box>
           </Box>
-          <Box sx={{ p: { xs: 2, sm: 3 }, bgcolor: "var(--catalog-canvas, #f8fafc)", flex: 1, minHeight: 0, overflowY: "auto", overscrollBehaviorY: "contain" }}>
+          <Box sx={{ p: { xs: 2, sm: 3 }, bgcolor: "#fff", flex: 1, minHeight: 0, overflowY: "auto", overscrollBehaviorY: "contain", display: "grid", alignContent: "start", gap: 2.5 }}>
             {isBottomDrawer && !hasDesignOptions && !designSolitaireOptions ? (
               <Typography sx={{ fontSize: 14, color: "#475569" }}>
                 No customization options are available for this design.
               </Typography>
             ) : (
-              <DesignBaseCustomization storeInit={storeInit} stacked {...designProps} />
+              <DesignBaseCustomization storeInit={storeInit} {...designProps} />
             )}
             <SolitaireCustomization options={designSolitaireOptions} onChange={solitaireCustomization?.onChange} availability={designAvailability} />
           </Box>

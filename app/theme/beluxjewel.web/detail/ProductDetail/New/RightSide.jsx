@@ -57,6 +57,8 @@ const RightSide = ({
   diaQcCombo,
   diaList,
   selectDiaQc,
+  designDiamond,
+  changeDesignDiamond,
   SizeSorting,
   handleCustomChange,
   handleDesignCustomChange,
@@ -88,6 +90,7 @@ const RightSide = ({
   rd1 = [],
   rd2 = [],
   initialDecodeUrl,
+  isInitialVariantLoading,
   defaultArticleId,
   customizationDetail,
   onCustomizerConfirm,
@@ -154,6 +157,7 @@ const RightSide = ({
         .join("-") || null
     : null;
   const defaultDiaOrigin = String(defaultDiaStone?.MaterialTypeName ?? "").trim();
+  const diamondOrigin = designDiamond?.originLabel ?? defaultDiaOrigin;
 
   const selectedDiaLabel =
     selectDiaQc && !String(selectDiaQc).includes("undefined")
@@ -180,7 +184,7 @@ const RightSide = ({
   const [selectedDiamondQuality, selectedDiamondColor] = String(
     selectDiaQc || "",
   ).split(",");
-  const selectedDiamondOption = diaQcCombo?.find(
+  const selectedDiamondOption = designDiamond?.quality ?? diaQcCombo?.find(
     (option) =>
       normalizedOption(option?.Quality) ===
         normalizedOption(selectedDiamondQuality) &&
@@ -447,8 +451,8 @@ const RightSide = ({
                     textTransform: "uppercase",
                   }}
                 >
-                  {isLoading && !activeArticle && metalPurityLabel === "-" ? (
-                    <Skeleton variant="text" width={60} />
+                  {isInitialVariantLoading || (isLoading && !activeArticle && metalPurityLabel === "-") ? (
+                    <Skeleton variant="text" width={60} aria-label="Loading metal purity" />
                   ) : (
                     metalPurityLabel
                   )}
@@ -499,7 +503,7 @@ const RightSide = ({
               )}
 
               {/* Diamond Origin */}
-              {(isLoading || defaultDiaOrigin) && (
+              {(diamondOrigin || (isLoading && !designDiamond)) && (
                 <Grid
                   item
                   size={{
@@ -510,10 +514,10 @@ const RightSide = ({
                     Diamond Origin
                   </Typography>
                   <Typography sx={{ fontSize: "15px", fontWeight: 600 }}>
-                    {isLoading && !defaultDiaStone ? (
+                    {isLoading && !diamondOrigin ? (
                       <Skeleton variant="text" width={80} />
                     ) : (
-                      defaultDiaOrigin
+                      diamondOrigin
                     )}
                   </Typography>
                 </Grid>
@@ -665,6 +669,8 @@ const RightSide = ({
               metalTypeCombo,
               metalColorCombo,
               diaQcCombo,
+              designDiamond,
+              changeDesignDiamond,
               diaList,
               selectDiaQc,
               csQcCombo,

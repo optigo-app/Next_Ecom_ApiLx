@@ -4,6 +4,7 @@ import React, { useEffect, useState } from "react";
 import { Box, IconButton } from "@mui/material";
 import RemoveIcon from "@mui/icons-material/Remove";
 import AddIcon from "@mui/icons-material/Add";
+import { MAX_PRODUCT_QUANTITY } from "@/app/(core)/utils/product/productQuantity";
 
 const REEL_DIGITS = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9];
 
@@ -30,10 +31,13 @@ export default function QuantityStepper({
   sx = {},
 }) {
   const isSquare = variant === "square";
+  const upperBound = Math.min(max ?? MAX_PRODUCT_QUANTITY, MAX_PRODUCT_QUANTITY);
   const parsed = parseInt(value, 10);
   const numValue = isNaN(parsed) ? null : parsed;
-  const displayValue = max != null && numValue != null ? Math.min(max, numValue) : numValue;
+  const displayValue = numValue == null ? null : Math.max(min, Math.min(Number.MAX_SAFE_INTEGER, numValue));
   const displayStr = displayValue == null ? "" : String(displayValue);
+  const canDecrease = displayValue == null || displayValue > min;
+  const canIncrease = displayValue == null || displayValue < upperBound;
 
   const [focused, setFocused] = useState(false);
   const [text, setText] = useState(displayStr);
@@ -46,12 +50,16 @@ export default function QuantityStepper({
   const commit = (raw) => {
     let next = parseInt(raw, 10);
     if (isNaN(next)) next = min;
-    next = Math.max(min, max != null ? Math.min(max, next) : next);
+    next = Math.max(min, Math.min(upperBound, next));
     setText(String(next));
     if (next !== numValue) onChange?.(next);
   };
 
-  const step = (delta) => commit(String((displayValue ?? min) + delta));
+  const step = (delta) => {
+    if (delta < 0 ? canDecrease : canIncrease) {
+      commit(String((displayValue ?? min) + delta));
+    }
+  };
 
   return (
     <Box
@@ -80,7 +88,7 @@ export default function QuantityStepper({
         size="small"
         aria-label="decrease quantity"
         onClick={() => step(-1)}
-        disabled={disabled || (numValue != null && numValue <= min)}
+        disabled={disabled || !canDecrease}
         sx={{
           width: isSquare ? 32 : 23,
           height: isSquare ? 32 : 23,
@@ -123,18 +131,23 @@ export default function QuantityStepper({
             e.target.select();
           }}
           onChange={(e) => {
-            const v = e.target.value;
-            if (!/^\d*$/.test(v)) return;
-            const typed = parseInt(v, 10);
-            const next = max != null ? Math.min(max, typed) : typed;
-            setText(next !== typed && !isNaN(typed) ? String(next) : v);
+            const raw = e.target.value;
+            if (!/^\d*$/.test(raw)) return;
+            const typed = Number(raw);
+            if (raw === "" || (typed === 0 && min > 0)) {
+              setText("");
+              return;
+            }
+
+            const next = Math.min(upperBound, typed);
+            setText(String(next));
             if (commitOnType && next >= min && next !== numValue) {
               onChange?.(next);
             }
           }}
           onBlur={() => {
             setFocused(false);
-            commit(text);
+            if (text && text !== displayStr) commit(text);
           }}
           onKeyDown={(e) => {
             if (e.key === "Enter") e.target.blur();
@@ -219,7 +232,7 @@ export default function QuantityStepper({
         size="small"
         aria-label="increase quantity"
         onClick={() => step(1)}
-        disabled={disabled || (max != null && numValue != null && numValue >= max)}
+        disabled={disabled || !canIncrease}
         sx={{
           width: isSquare ? 32 : 23,
           height: isSquare ? 32 : 23,

@@ -24,6 +24,7 @@ import { normalizeWebContent } from "./normalizeWebContent";
  *   collectionConfig: object|null,
  *   collections: Array,
  *   branding: object|null,
+ *   social: object|null,
  *   seo: object|null,
  *   announcement: object|null,
  *   showroom: object|null,

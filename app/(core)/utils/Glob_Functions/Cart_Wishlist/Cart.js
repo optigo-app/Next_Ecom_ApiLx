@@ -13,6 +13,7 @@ import { formatRedirectTitleLine } from "@/app/(core)/utils/Glob_Functions/Globa
 import { useNextRouterLikeRR } from "@/app/(core)/hooks/useLocationRd";
 import { useBroadcaster } from "@/app/(core)/contexts/BoardCastContext";
 import { LocalSetup } from "@/app/env";
+import { clampProductQuantity, MAX_PRODUCT_QUANTITY } from "@/app/(core)/utils/product/productQuantity";
 import { getSession } from "../../FetchSessionData";
 
 const useCart = () => {
@@ -523,51 +524,34 @@ const useCart = () => {
     }
 
     const updatedSelectedItem =
-      selectedItem.id === item.id
+      selectedItem?.id === item.id
         ? { ...selectedItem, Quantity: quantity, FinalCost: priceQty }
         : selectedItem;
     setSelectedItem(updatedSelectedItem);
   };
 
-  const handleIncrement = async (item) => {
-    const newQuantity = (item?.Quantity || 0) + 1;
+  const stepQuantity = async (item, delta) => {
+    if (!item?.id) return;
+    const currentQuantity = parseInt(item.Quantity, 10) || 0;
+    if (delta < 0 ? currentQuantity <= 1 : currentQuantity >= MAX_PRODUCT_QUANTITY) return;
+
+    const newQuantity = clampProductQuantity(currentQuantity + delta);
     const priceQty = item?.UnitCostWithMarkUp * newQuantity;
 
     updateCartAndSelectedItem(item, newQuantity, priceQty);
-    setQtyCount((prevCount) => prevCount + 1);
+    if (selectedItem?.id === item.id) setQtyCount(newQuantity);
 
     if (storeInit?.Themeno != 3) {
       try {
-        const response = await updateQuantity(item.id, newQuantity, visiterId);
-        // console.log("Quantity updated successfully:", response);
+        await updateQuantity(item.id, newQuantity, visiterId);
       } catch (error) {
         console.error("Failed to update quantity:", error);
       }
     }
   };
 
-  const handleDecrement = async (item) => {
-    if (item?.Quantity > 1) {
-      const newQuantity = item.Quantity - 1;
-      const priceQty = item?.UnitCostWithMarkUp * newQuantity;
-
-      updateCartAndSelectedItem(item, newQuantity, priceQty);
-      setQtyCount((prevCount) => (prevCount > 1 ? prevCount - 1 : 1));
-
-      if (storeInit?.Themeno != 3) {
-        try {
-          const response = await updateQuantity(
-            item.id,
-            newQuantity,
-            visiterId,
-          );
-          // console.log("Quantity updated successfully:", response);
-        } catch (error) {
-          console.error("Failed to update quantity:", error);
-        }
-      }
-    }
-  };
+  const handleIncrement = (item) => stepQuantity(item, 1);
+  const handleDecrement = (item) => stepQuantity(item, -1);
 
   // for dropdown changes
   const handleMetalTypeChange = async (event) => {
