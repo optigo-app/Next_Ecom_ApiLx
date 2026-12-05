@@ -3,8 +3,8 @@
   border-top: 1px solid #eaeaea;
 }
 
-.physicalStoreOverline {
-  color: var(--storefront-color-secondary-text) !important;
+.physicalStoreContainer .physicalStoreOverline {
+  color: var(--storefront-color-secondary-background, #cca182) !important;
 }
 
 .physicalStoreTitle {
@@ -15,8 +15,8 @@
   color: #555555 !important;
 }
 
-.physicalStoreIcon {
-  color: var(--storefront-color-secondary-text) !important;
+.physicalStoreContainer .physicalStoreIcon {
+  color: var(--storefront-color-secondary-background, #cca182) !important;
 }
 
 .physicalStoreDetailText {
