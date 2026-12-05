@@ -65,6 +65,7 @@ async function fetchGroupedContentFromApi(bypassCache = false) {
  *   craftsmanship: object|null,
  *   exhibitionconfig: object|null,
  *   designlibrary: object|null,
+ *  social: object|null,
  *   sequenceconfig: object|null,
  *   banners: Array,
  *   bannersByType: object,

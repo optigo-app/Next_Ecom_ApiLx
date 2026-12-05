@@ -209,6 +209,8 @@ export async function getGroupedWebsiteConfig(options = {}) {
     const domainInfo = await getDomainInfo().catch(() => ({}));
     targetDomain = domainInfo?.hostname || "";
   }
+
+ 
   // SQLite is authoritative. Memory/disk snapshots can be stale when a push is
   // handled by another server process, so they are never used to serve requests.
   // Keep writing the disk snapshot for diagnostics and offline inspection only.
@@ -231,6 +233,14 @@ export async function getGroupedWebsiteConfig(options = {}) {
 
   const rows = result?.Data?.rd || [];
   const groupedData = groupWebsiteContent(rows);
+  console.log("[WCC]", {
+    targetDomain,
+    dbFile: db?.name,                         // better-sqlite3 exposes the file path
+    rowCount: rows.length,
+    maxId: Math.max(...rows.map(r => Number(r.Id))),
+    types: [...new Set(rows.map(r => r.ContentType))],
+    socialRows: rows.filter(r => String(r.ContentType).toLowerCase() === "social").length,
+  });
 
   // Refresh the diagnostic JSON snapshot from the database.
   await writeDiskCache(targetDomain, groupedData);

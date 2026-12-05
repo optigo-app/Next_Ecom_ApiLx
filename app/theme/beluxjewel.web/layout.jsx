@@ -45,13 +45,14 @@ const layout = async ({ children }) => {
   const webContentRes = await getWebContentManagement({ domain: storeData?.domain }).catch(() => null);
 
 
-  const { pageTemplates, isError, error } = await getWebContentManagement();
-  const {social }= await getWebContentManagement();
+  const { pageTemplates, social,isError, error } = await getWebContentManagement();
+ 
   const footerTemplates = (pageTemplates || []).filter(
     (t) => t?.PageKey?.toLowerCase() === "footer"
   );
+  
+  console.log("TCL: layout -> social?.ContentJson",social)
 
- 
  
 
   return (

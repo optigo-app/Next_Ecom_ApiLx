@@ -53,6 +53,9 @@ export function normalizeWebContent(rawGroupedData = {}) {
   const  designlibraryItem = data?.designlibrary?.[0] || null;
   const designlibrary = designlibraryItem?.ContentJson || null;
 
+  const  socialItem = data?.social?.[0] || null;
+  const social = socialItem?.ContentJson || null;
+
   const  sequenceconfigItem = data?.sequenceconfig?.[0] || null;
   const sequenceconfig = sequenceconfigItem?.ContentJson || null;
 
@@ -94,6 +97,7 @@ export function normalizeWebContent(rawGroupedData = {}) {
     craftsmanship,
     exhibitionconfig,
     designlibrary,
+    social,
     sequenceconfig,
     banners,
     bannersByType,

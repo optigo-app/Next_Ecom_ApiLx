@@ -97,6 +97,9 @@ const getActiveSocials = (socialData) => {
 function SocialLinks({ socialData, linkClass, size = 20, style }) {
   const target = socialData?.settings?.openInNewTab ? "_blank" : "_self";
 
+  
+  console.log("TCL: SocialLinks -> socialData", socialData)
+
   return getActiveSocials(socialData).map((social) => (
     <a
       key={social.key}

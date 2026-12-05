@@ -31,6 +31,7 @@ import { normalizeWebContent } from "./normalizeWebContent";
  *   craftsmanship: object|null,
  *   exhibitionconfig: object|null,
  *   designlibrary: object|null,
+ *    social: Array,
  *   sequenceconfig: object|null,
  *   banners: Array,
  *   bannersByType: object,
