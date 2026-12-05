@@ -71,6 +71,8 @@ const MobileProductDetail = ({ storeinit, searchParams, params }) => {
     solitaireCustomization,
     handleMetalWiseColorImgWithFlag, HandleImageDialogOpen, HandleImageDialogClose, handleMoveToDetail,
     handleCartandWish, storeCartArr, storeWishArr, initialDecodeUrl, decodeUrl, hasUserChangedCartMetal, productSchema, SizeSorting,
+    isInitialVariantLoading,
+    designDiamond, changeDesignDiamond,
   } = pd;
 
   const { format: formatCurrency, symbol } = useCurrency();
@@ -87,7 +89,8 @@ const MobileProductDetail = ({ storeinit, searchParams, params }) => {
 
   const { metalOpt, colorOpt, activeVariant } = resolveDetailSelection({
     isDesignBase, displayArticle, activeArticle, singleProd, metalType, metalColor,
-    selectDiaQc, sizeData, metalTypeCombo, metalColorCombo, diaQcCombo,
+    selectDiaQc, sizeData, metalTypeCombo, metalColorCombo,
+    diaQcCombo: designDiamond ? [designDiamond.quality] : diaQcCombo,
   });
   const cartEntry = rd1CartMap?.[cartIdentityArticle?.ArticleId];
   const inMap = isDesignBase ? isDesignBaseItemInMap : isItemInMap;
@@ -131,7 +134,7 @@ const MobileProductDetail = ({ storeinit, searchParams, params }) => {
   const defDiaLabel = defDia ? [defDia.Quality, defDia.Color].map((v) => String(v ?? "").trim().toUpperCase()).filter(Boolean).join("-") || null : null;
   const selDiaLabel = selectDiaQc && !String(selectDiaQc).includes("undefined") ? String(selectDiaQc).replace(",", "-").toUpperCase() : null;
   const diaLabel = isDesignBase ? selDiaLabel || defDiaLabel : defDiaLabel;
-  const diaOrigin = String(defDia?.MaterialTypeName ?? "").trim();
+  const diaOrigin = designDiamond?.originLabel ?? String(defDia?.MaterialTypeName ?? "").trim();
   const metalLabel = isDesignBase
     ? metalOpt?.metaltype || metalType || displayArticle?.MetalType || singleProd?.MetalTypePurity
     : activeArticle?.MetalType || metalOpt?.metaltype || displayArticle?.MetalType || metalType || singleProd?.MetalTypePurity;
@@ -163,13 +166,15 @@ const MobileProductDetail = ({ storeinit, searchParams, params }) => {
   const metalColorLabel = colorOpt?.metalcolorname || displayArticle?.MetalColor;
   const currentSize = sizeData || displayArticle?.Size;
   const configuration = [
-    ["Metal", [metalLabel, metalColorLabel].filter(Boolean).join(" · ")],
+    ["Metal", isInitialVariantLoading ? null : [metalLabel, metalColorLabel].filter(Boolean).join(" · ")],
     ["Diamond", diaLabel],
     ["Color stone", Number(storeInit?.IsCsCustomization) === 1 ? selectCsQC?.replace(",", "-") : null],
     ["Size", currentSize],
   ].filter(([, value]) => value);
   const specs = [
-    ["Metal purity", metalLabel],
+    ["Metal purity", isInitialVariantLoading
+      ? <Skeleton variant="text" width={60} aria-label="Loading metal purity" />
+      : metalLabel],
     ["Metal color", metalColorLabel],
     ["Diamond quality", diaLabel],
     ["Diamond origin", diaOrigin],
@@ -275,6 +280,8 @@ const MobileProductDetail = ({ storeinit, searchParams, params }) => {
                 metalTypeCombo,
                 metalColorCombo,
                 diaQcCombo,
+                designDiamond,
+                changeDesignDiamond,
                 diaList,
                 selectDiaQc,
                 csQcCombo,
@@ -287,7 +294,6 @@ const MobileProductDetail = ({ storeinit, searchParams, params }) => {
                 handleMetalWiseColorImg,
                 handleMetalWiseColorImgWithFlag,
                 showColorStoneCustomization: true,
-                sheetSelect: true,
               }}
               ArticleDrawer={CustomizerDrawer}
               solitaireCustomization={solitaireCustomization}

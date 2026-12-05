@@ -3,7 +3,7 @@
 import { useId, useState } from "react";
 import { Box, ButtonBase, Typography } from "@mui/material";
 
-export default function CustomizationOptions({ title, options, value, onChange, columns = 3, previewCount }) {
+export default function CustomizationOptions({ title, options, value, onChange, columns = 3, previewCount = columns * 2, disabled = false }) {
   const id = useId();
   const [expanded, setExpanded] = useState(false);
   if (!options.length) return null;
@@ -20,6 +20,7 @@ export default function CustomizationOptions({ title, options, value, onChange, 
         {title}
       </Typography>
       <Box
+        id={`${id}-options`}
         role="group"
         aria-labelledby={id}
         sx={{ display: "grid", gap: { xs: 1, sm: 1.25 }, gridTemplateColumns: {
@@ -32,6 +33,7 @@ export default function CustomizationOptions({ title, options, value, onChange, 
             key={option.value}
             type="button"
             disableRipple
+            disabled={disabled}
             aria-pressed={value === option.value}
             onClick={() => onChange(option.value)}
             sx={{
@@ -63,10 +65,11 @@ export default function CustomizationOptions({ title, options, value, onChange, 
         <ButtonBase
           type="button"
           aria-expanded={expanded}
-          onClick={() => setExpanded(!expanded)}
+          aria-controls={`${id}-options`}
+          onClick={() => setExpanded((current) => !current)}
           sx={{ mt: 0.5, minHeight: 36, color: "#333", fontSize: 12, textDecoration: "underline", textUnderlineOffset: 3 }}
         >
-          {expanded ? "Show fewer carat options" : `Show all ${options.length} carat options`}
+          {expanded ? "Show fewer options" : `Show all ${options.length} options`}
         </ButtonBase>
       )}
     </Box>

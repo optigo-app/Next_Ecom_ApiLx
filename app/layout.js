@@ -87,16 +87,16 @@ export default async function RootLayout({ children }) {
       <EmotionRegistry>
         <body className={`${defaultFont.variable}`} style={{ '--font-default': `var(${defaultFontVariable})` }}>
           <ClientErrorTracker />
-          <MasterProvider
-            getCompanyInfoData={companyInfo}
-            getStoreInit={storeInit}
-            getMyAccountFlags={myAccountFlags}
-            theme={themeData?.page}
+          <StoreProvider
+            storeInit={storeInit}
+            initialIsLoggedIn={initialAuth.isLoggedIn}
+            initialLoginUserDetail={initialAuth.loginUserDetail}
           >
-            <StoreProvider
-              storeInit={storeInit}
-              initialIsLoggedIn={initialAuth.isLoggedIn}
-              initialLoginUserDetail={initialAuth.loginUserDetail}
+            <MasterProvider
+              getCompanyInfoData={companyInfo}
+              getStoreInit={storeInit}
+              getMyAccountFlags={myAccountFlags}
+              theme={themeData?.page}
             >
               <BroadcasterProvider>
                 <AuthProvider theme={themeData?.page} storeInit={storeInit}>
@@ -104,8 +104,8 @@ export default async function RootLayout({ children }) {
                   {/* <JewelrySnackbar /> */}
                 </AuthProvider>
               </BroadcasterProvider>
-            </StoreProvider>
-          </MasterProvider>
+            </MasterProvider>
+          </StoreProvider>
         </body>
       </EmotionRegistry>
     </html>

@@ -186,7 +186,9 @@ test("master initialization no longer sends logged-in mobile users home when nat
   const modules = {
     react: h.react,
     "js-cookie": defaults({ get: () => "visitor" }),
-    "../utils/FetchSessionData": { getSession: (key) => key === "LoginUser" ? true : key === "loginUserDetail" ? { id: 42 } : null, setSession: () => {} },
+    "../utils/FetchSessionData": { getSession: (key) => key === "LoginUser" ? true : key === "loginUserDetail" ? { id: 42 } : null, removeSession: () => {}, setSession: () => {} },
+    "../utils/product/pricingPolicy": { getPricingPolicyParams: () => ({}) },
+    "./StoreProvider": { useStore: () => ({ islogin: true, loginUserDetail: { id: 42 } }) },
     "../utils/VisitorId": { getOrCreateVisitorId: () => "visitor" },
     "next/navigation": { useSearchParams: () => new URLSearchParams() },
     "../hooks/useLocationRd": { useNextRouterLikeRR: () => ({ push: (route) => routes.push(route) }) },
@@ -197,6 +199,78 @@ test("master initialization no longer sends logged-in mobile users home when nat
   h.commit();
   await new Promise((done) => setImmediate(done));
   assert.equal(routes.length, 0);
+});
+
+test("master loads the active diamond price list and discards responses after an account change", async () => {
+  const h = hooks();
+  const session = new Map([["diamondPriceList", [{ rate: "stale" }]]]);
+  const requests = [];
+  const oldUser = { id: 42, userid: "customer@example.test", Customerdiamondpricelistname: "Customer", diamondpricelistname: "Policy" };
+  const store = { islogin: false, loginUserDetail: oldUser };
+  const pricing = await load("app/(core)/utils/product/pricingPolicy.js", {
+    "../FetchSessionData.js": { getSession: () => true },
+  }, { window: {} });
+  const api = await load("app/(core)/utils/API/Combo/DiamondPriceList.js", {
+    "../CommonAPI/CommonAPI": {
+      CommonAPI: (body) => new Promise((resolve) => requests.push({
+        con: JSON.parse(body.con), payload: JSON.parse(body.p), resolve,
+      })),
+    },
+  });
+  const diamondGrouping = await load("app/(core)/utils/product/diamondPriceList.js");
+  const master = await load("app/(core)/contexts/MasterProvider.js", {
+    react: h.react,
+    "js-cookie": defaults({ get: () => "visitor" }),
+    "../utils/FetchSessionData": {
+      getSession: (key) => session.get(key),
+      removeSession: (key) => session.delete(key),
+      setSession: (key, value) => session.set(key, value),
+    },
+    "../utils/VisitorId": { getOrCreateVisitorId: () => "visitor" },
+    "../utils/product/pricingPolicy": pricing,
+    "../utils/product/diamondPriceList": diamondGrouping,
+    "./StoreProvider": { useStore: () => store },
+    "@/app/(core)/utils/API/Combo/DiamondPriceList": api,
+  }, { window: {}, setTimeout: () => 0, clearTimeout: () => {}, console: { log: () => {}, error: () => {} } });
+  const props = { getStoreInit: { FrontEnd_RegNo: "store", diamondpricelistname: "Default" } };
+  const render = () => {
+    const output = h.render(() => master.MasterProvider(props));
+    h.commit();
+    return output.props.value;
+  };
+  const settle = () => new Promise((resolve) => setImmediate(resolve));
+
+  render();
+  assert.equal(session.has("diamondPriceList"), false);
+  assert.equal(requests[0].con.mode, "getDiamondPriceList");
+  assert.equal(requests[0].con.appuserid, "");
+  assert.deepEqual(requests[0].payload, { FrontEnd_RegNo: "store", Customerdiamondpricelistname: "Default" });
+
+  store.islogin = true;
+  render();
+  assert.equal(requests[1].con.appuserid, oldUser.userid);
+  assert.equal(requests[1].payload.Customerdiamondpricelistname, "Customer");
+  requests[1].resolve({ Data: { rd: [{
+    rate: 123, TypeId: 66, TypeName: "Natural", QualityId: 12, Quality: "VS", ColorId: 7, color: "EF",
+  }] } });
+  requests[0].resolve({ Data: { rd: [{ rate: 999 }] } });
+  await settle();
+  assert.equal(session.get("diamondPriceList")[0].rate, 123);
+  assert.equal(render().diamondPriceGroups[0].label, "Natural");
+
+  store.loginUserDetail = { id: 43, diamondpricelistName: "Other policy" };
+  assert.equal(render().diamondPriceGroups.length, 0);
+  assert.equal(requests[2].payload.Customerdiamondpricelistname, "Other policy");
+  assert.equal(session.has("diamondPriceList"), false);
+  requests[2].resolve({ Data: { rd: [{ stat: "0" }] } });
+  await settle();
+  assert.equal(session.has("diamondPriceList"), false);
+
+  store.islogin = false;
+  render();
+  assert.equal(requests[3].payload.Customerdiamondpricelistname, "Default");
+  render();
+  assert.equal(requests.length, 4);
 });
 
 test("profile displays restored compact or full users without a login prompt", async () => {
