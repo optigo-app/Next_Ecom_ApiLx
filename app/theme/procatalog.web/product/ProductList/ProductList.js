@@ -72,7 +72,7 @@ const CustomFormControlLabel = styled(FormControlLabel)(() => ({
   flexDirection: "row-reverse",
 }));
 
-const ProductList = ({ storeinit, searchParams, params, initialData, initialFilterData }) => {
+const ProductList = ({ storeinit, searchParams, params, initialData, initialFilterData, listingFilterFlags }) => {
   const { setCartCountNum, setWishCountNum, loginUserDetail, finalId } = useStore();
   const location = usePathname();
   let cookie = Cookies.get("visiterId");
@@ -283,6 +283,7 @@ const ProductList = ({ storeinit, searchParams, params, initialData, initialFilt
   };
 
   const filterSidebarProps = {
+    listingFilterFlags,
     CustomLabel,
     CustomFormControlLabel,
     PriceRangeInputs,

@@ -1,4 +1,5 @@
 import { isPriceHidden } from "@/app/(core)/utils/storeFlags";
+import { getListingFilterFlag, getListingSidebarFilters } from "@/app/(core)/utils/product/listingSidebarFilters";
 import React from "react";
 import {
     Drawer,
@@ -89,6 +90,7 @@ const FilterSidebar = ({
     filterCount,
     handelFilterClearAll,
     filterData,
+    listingFilterFlags,
     storeInit: storeInitProp,
     storeinit: storeinitProp,
     loginCurrency,
@@ -157,6 +159,8 @@ const FilterSidebar = ({
     setSelectedDiaId,
     isBelow768
 }) => {
+    const metalFilter = getListingFilterFlag(listingFilterFlags, "metal");
+    const diamondQualityFilter = getListingFilterFlag(listingFilterFlags, "diamond quality");
   const { format: formatCurrency, symbol: currencySymbol } = useCurrency();
     const storeInit = storeInitProp || storeinitProp;
     return (
@@ -241,7 +245,7 @@ const FilterSidebar = ({
                     px: 2.5,
                 }}
             >
-                {filterData?.map((item, index) => {
+                {getListingSidebarFilters(filterData, listingFilterFlags)?.map((item, index) => {
                     // 💡 Category, collection, brand, etc.
                     if (!item?.id?.includes("Range") && !item?.id?.includes("Price")) {
                         let parsedOpts = [];
@@ -261,7 +265,7 @@ const FilterSidebar = ({
                                     }}
                                 >
                                     <Typography sx={{ fontWeight: 600, fontSize: "15px", color: "#000", letterSpacing: "0.2px" }}>
-                                        {formatFilterTitle(item?.Fil_DisName)}
+                                        {item.sidebarLabel || formatFilterTitle(item?.Fil_DisName)}
                                     </Typography>
                                 </AccordionSummary>
 
@@ -341,7 +345,7 @@ const FilterSidebar = ({
                                     }}
                                 >
                                     <Typography sx={{ fontWeight: 600, fontSize: "15px", color: "#000", letterSpacing: "0.2px" }}>
-                                        {formatFilterTitle(item?.Fil_DisName)}
+                                        {item.sidebarLabel || formatFilterTitle(item?.Fil_DisName)}
                                     </Typography>
                                 </AccordionSummary>
                                 <AccordionDetails
@@ -485,7 +489,7 @@ const FilterSidebar = ({
                                     }}
                                     expandIcon={<AddRoundedIcon sx={{ fontSize: 20, color: "#222" }} />}>
                                     <Typography sx={{ fontWeight: 600, fontSize: "15px", color: "#000", letterSpacing: "0.2px" }}>
-                                        {formatFilterTitle(item?.Fil_DisName)}
+                                        {item.sidebarLabel || formatFilterTitle(item?.Fil_DisName)}
                                     </Typography>
                                 </AccordionSummary>
                                 <AccordionDetails sx={{ px: 2, display: "flex", flexDirection: "column", gap: 1 }}>
@@ -512,7 +516,7 @@ const FilterSidebar = ({
                                     sx={{ px: 0, py: 1.5, "& .MuiAccordionSummary-content": { margin: 0 } }}
                                     expandIcon={<AddRoundedIcon sx={{ fontSize: 20, color: "#222" }} />}>
                                     <Typography sx={{ fontWeight: 600, fontSize: "15px", color: "#000", letterSpacing: "0.2px" }}>
-                                        {formatFilterTitle(item?.Fil_DisName)}
+                                        {item.sidebarLabel || formatFilterTitle(item?.Fil_DisName)}
                                     </Typography>
                                 </AccordionSummary>
                                 <AccordionDetails sx={{ px: 2, display: "flex", flexDirection: "column", gap: 1 }}>
@@ -543,7 +547,7 @@ const FilterSidebar = ({
                                     }}
                                     expandIcon={<AddRoundedIcon sx={{ fontSize: 20, color: "#222" }} />}>
                                     <Typography sx={{ fontWeight: 600, fontSize: "15px", color: "#000", letterSpacing: "0.2px" }}>
-                                        {formatFilterTitle(item?.Fil_DisName)}
+                                        {item.sidebarLabel || formatFilterTitle(item?.Fil_DisName)}
                                     </Typography>
                                 </AccordionSummary>
                                 <AccordionDetails sx={{ px: 2, display: "flex", flexDirection: "column", gap: 1 }}>
@@ -574,7 +578,7 @@ const FilterSidebar = ({
                                     }}
                                     expandIcon={<AddRoundedIcon sx={{ fontSize: 20, color: "#222" }} />}>
                                     <Typography sx={{ fontWeight: 600, fontSize: "15px", color: "#000", letterSpacing: "0.2px" }}>
-                                        {formatFilterTitle(item?.Fil_DisName)}
+                                        {item.sidebarLabel || formatFilterTitle(item?.Fil_DisName)}
                                     </Typography>
                                 </AccordionSummary>
                                 <AccordionDetails sx={{ px: 2, display: "flex", flexDirection: "column", gap: 1 }}>
@@ -671,7 +675,7 @@ const FilterSidebar = ({
                     </Accordion>
 
                     {/* 💍 METAL CUSTOMIZATION */}
-                    {storeInit?.IsMetalCustomization === 1 && (
+                    {metalFilter.visible && storeInit?.IsMetalCustomization === 1 && (
                         <Accordion disableGutters elevation={0} sx={{ borderBottom: "1px solid #eee" }}>
                             <AccordionSummary
                                 expandIcon={<AddRoundedIcon sx={{ fontSize: 20, color: "#222" }} />}
@@ -682,7 +686,7 @@ const FilterSidebar = ({
                                 }}
                             >
                                 <Typography sx={{ fontWeight: 600, fontSize: "15px", color: "#000", letterSpacing: "0.2px" }}>
-                                    Metal
+                                    {metalFilter.label || "Metal"}
                                 </Typography>
                             </AccordionSummary>
                             <AccordionDetails
@@ -735,7 +739,7 @@ const FilterSidebar = ({
                     )}
 
                     {/* 💎 DIAMOND CUSTOMIZATION */}
-                    {storeInit?.IsDiamondCustomization === 1 && (
+                    {diamondQualityFilter.visible && storeInit?.IsDiamondCustomization === 1 && (
                         <Accordion disableGutters elevation={0} >
                             <AccordionSummary
                                 expandIcon={<AddRoundedIcon sx={{ fontSize: 20, color: "#222" }} />}
@@ -746,7 +750,7 @@ const FilterSidebar = ({
                                 }}
                             >
                                 <Typography sx={{ fontWeight: 600, fontSize: "15px", color: "#000", letterSpacing: "0.2px" }}>
-                                    Diamond
+                                    {diamondQualityFilter.label || "Diamond"}
                                 </Typography>
                             </AccordionSummary>
                             <AccordionDetails

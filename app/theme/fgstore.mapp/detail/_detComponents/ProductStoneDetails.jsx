@@ -3,6 +3,7 @@ import React, { useState, useMemo } from "react";
 import { Box, Typography, Collapse } from "@mui/material";
 import ExpandMoreIcon from "@mui/icons-material/ExpandMore";
 import DiamondOutlinedIcon from "@mui/icons-material/DiamondOutlined";
+import { getStoneDetails } from "@/app/(core)/utils/product/stoneDetails";
 
 const ACCENT = "var(--catalog-accent, #78266b)";
 const DEEP = "var(--catalog-accent-deep, #59194f)";
@@ -10,39 +11,22 @@ const PALE = "var(--catalog-pale, #f6eef8)";
 const LINE = "#eadcee";
 const MUTED = "#8a7286";
 
-const mapStone = (r) => ({
-  F: r.ShapeName || r.Shape || r.F || "-",
-  H: r.QualityName || r.Quality || r.H || "-",
-  J: r.ColorName || r.Color || r.J || "-",
-  L: r.MMsize || r.Size || r.SizeName || r.L || "-",
-  M: Number(r.Pieces ?? r.Pcs ?? r.PcsCount ?? r.M ?? 0),
-  N: Number(r.Wt || r.Weight || r.N || 0),
-});
-
 export default function ProductStoneDetails({ diaList = [], csList = [], rd1 = [], rd2 = [], defaultArticleId, customizationDetail }) {
   const targetArticleId = customizationDetail?.ArticleId || defaultArticleId || rd1?.[0]?.ArticleId;
 
-  const derived = useMemo(() => {
-    if (!rd2?.length || !targetArticleId) return { dia: [], cs: [] };
-    const stones = rd2.filter((r) => r.ArticleId == targetArticleId || r.id == targetArticleId);
-    return {
-      dia: stones.filter((r) => r.StoneTypeid === 1).map(mapStone),
-      cs: stones
-        .filter((r) => r.StoneTypeid === 2 || r.StoneTypeid === 3 || r.D === "MISC")
-        .map((r) => ({ ...mapStone(r), D: r.StoneTypeid === 3 || r.D === "MISC" ? "MISC" : r.D || r.StoneTypeName || "" })),
-    };
-  }, [rd2, targetArticleId]);
-
-  const dia = diaList?.length ? diaList : derived.dia;
-  const cs = csList?.length ? csList : derived.cs;
+  const { dia, cs, solitaire } = useMemo(
+    () => getStoneDetails({ diaList, csList, rd2, targetArticleId }),
+    [diaList, csList, rd2, targetArticleId],
+  );
   const color = cs.filter((e) => e?.D !== "MISC");
   const misc = cs.filter((e) => e?.D === "MISC");
 
-  if (!dia.length && !color.length && !misc.length) return null;
+  if (!dia.length && !solitaire.length && !color.length && !misc.length) return null;
 
   return (
     <Box sx={{ width: "100%", mt: 2, display: "flex", flexDirection: "column", gap: 1.5 }}>
       {dia.length > 0 && <StoneCard title="Diamond Details" list={dia} showSize />}
+      {solitaire.length > 0 && <StoneCard title="Solitaire Details" list={solitaire} showSize />}
       {color.length > 0 && <StoneCard title="Color Stone Details" list={color} />}
       {misc.length > 0 && <StoneCard title="MISC Details" list={misc} unit="gm" />}
     </Box>

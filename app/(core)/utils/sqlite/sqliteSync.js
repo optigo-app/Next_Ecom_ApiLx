@@ -1,7 +1,7 @@
-import { saveSqliteProducts, saveSqliteFilters } from "./sqliteActions";
+import { saveSqliteProducts } from "./sqliteActions";
 
 /**
- * SQLite Client Helper for synchronizing product listings and menu filters.
+ * SQLite client helper for synchronizing product listings.
  * Controlled by ENABLE_AUTO_SQLITE_SYNC flag.
  */
 
@@ -69,31 +69,6 @@ export async function syncProductsToSqlite(productsOrMenu, productsOrDomain, dom
 }
 
 /**
- * Syncs filter options from GETFILTERLIST into SQLite in the background if manual sync is enabled or forced.
- * @param {string|object} menuIdentifier
- * @param {Array<object>} filters
- * @param {string} [domain]
- * @param {object} [options={ force: false }]
- */
-export async function syncFiltersToSqlite(menuIdentifier, filters, domain, options = {}) {
-  // Respect manual sync flag
-  const isForced = options?.force === true || (typeof domain === "object" && domain?.force === true);
-  if (!ENABLE_AUTO_SQLITE_SYNC && !isForced) {
-    return;
-  }
-
-  try {
-    if (!Array.isArray(filters) || filters.length === 0) return;
-    const cleanMenu = normalizeMenuIdentifier(menuIdentifier);
-    const targetDomain = typeof domain === "string" ? domain : undefined;
-
-    saveSqliteFilters(cleanMenu, filters, targetDomain).catch(() => {});
-  } catch (err) {
-    console.warn("[sqliteSync] Filter sync error:", err.message);
-  }
-}
-
-/**
  * Queries products from SQLite for given filters or menu
  * @param {object|string} [filtersOrMenu={}]
  * @param {object|string} [filterParamsOrDomain={}]
@@ -128,27 +103,5 @@ export async function getProductsFromSqlite(filtersOrMenu = {}, filterParamsOrDo
   } catch (err) {
     console.warn("[sqliteSync] getProductsFromSqlite error:", err.message);
     return { rd: [], totalCount: 0 };
-  }
-}
-
-/**
- * Queries stored filter options from SQLite for a given menu
- * @param {string|object} menuIdentifier
- * @param {string} [domain]
- * @returns {Promise<Array<object>>}
- */
-export async function getFiltersFromSqlite(menuIdentifier, domain) {
-  try {
-    const cleanMenu = normalizeMenuIdentifier(menuIdentifier);
-    const params = new URLSearchParams({ menu: cleanMenu });
-    if (domain) params.set("domain", domain);
-
-    const res = await fetch(`/api/sqlite/filters?${params.toString()}`);
-    if (!res.ok) return [];
-    const json = await res.json();
-    return json.data || [];
-  } catch (err) {
-    console.warn("[sqliteSync] getFiltersFromSqlite error:", err.message);
-    return [];
   }
 }

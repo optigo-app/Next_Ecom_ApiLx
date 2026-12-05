@@ -6,6 +6,10 @@ import { savePackageMaster } from "../../../../db/procedures/savePackageMaster.j
 import { logger } from "../../../../db/logger.js";
 import { getDomainInfo } from "../getDomainInfo.js";
 
+const MENU_ERP_MODES = ["GetFullMenuList"
+  // , "GETFullMENU"
+];
+
 /**
  * Resolves the target tenant domain name.
  */
@@ -30,7 +34,7 @@ function resolveStoreInit(db, targetDomain, inputStoreInit) {
   if (!storeInit || !storeInit.token || !storeInit.YearCode) {
     try {
       storeInit = getStoreInit(db, { domain: targetDomain })?.Data?.rd?.[0];
-    } catch (_) {}
+    } catch (_) { }
   }
   return storeInit;
 }
@@ -142,7 +146,7 @@ export async function syncPackageMaster(options = {}) {
         totalReceived: 0,
         savedCount: 0,
         error: `ERP PackageMst HTTP ${res.status}: ${errorText}`,
-    headers
+        headers
 
       };
     }
@@ -158,7 +162,7 @@ export async function syncPackageMaster(options = {}) {
         totalReceived: 0,
         savedCount: 0,
         message: "ERP PackageMst returned 0 records.",
-    headers
+        headers
 
       };
     }
@@ -169,7 +173,7 @@ export async function syncPackageMaster(options = {}) {
       domain: targetDomain,
       totalReceived: saveResult.totalReceived,
       savedCount: saveResult.savedCount,
-    headers
+      headers
 
     });
 
@@ -237,10 +241,10 @@ export async function syncMenus(options = {}) {
   const appuserid = options.appuserid || storeInit.companyorderemail || storeInit.companysupportemail || "neha@gmail.com";
   const customerId = String(options.customerId ?? options.CustomerId ?? "10");
 
-  const requestBody = {
+  const buildRequestBody = (mode) => ({
     con: JSON.stringify({
       id: "",
-      mode: "GETFullMENU",
+      mode,
       appuserid,
       IPAddress: "103.206.139.196",
     }),
@@ -250,54 +254,90 @@ export async function syncMenus(options = {}) {
       Customerid: customerId,
       domainname: toDomainName(targetDomain),
     }),
-  };
-
-  logger.info("MENUS_SYNC", `Calling ERP GETFullMENU for tenant '${targetDomain}'`, {
-    domain: targetDomain,
-    endpoint,
-    appuserid,
-    customerId,
   });
 
-  try {
-    const res = await fetch(endpoint, {
-      method: "POST",
-      headers,
-      body: JSON.stringify(requestBody),
-    });
+  const modes = options.mode ? [options.mode] : MENU_ERP_MODES;
 
-    if (!res.ok) {
-      const errorText = await res.text().catch(() => "");
-      logger.error("MENUS_SYNC", `ERP GETFullMENU HTTP ${res.status}: ${errorText}`, { domain: targetDomain });
-      return {
-        success: false,
+  try {
+    let rows = [];
+    let usedMode = modes[0];
+
+    for (const mode of modes) {
+      logger.info("MENUS_SYNC", `Calling ERP ${mode} for tenant '${targetDomain}'`, {
         domain: targetDomain,
-        totalReceived: 0,
-        savedCount: 0,
-        error: `ERP GETFullMENU HTTP ${res.status}: ${errorText}`,
-      };
+        endpoint,
+        mode,
+        appuserid,
+        customerId,
+      });
+
+      const res = await fetch(endpoint, {
+        method: "POST",
+        headers,
+        body: JSON.stringify(buildRequestBody(mode)),
+      });
+
+      if (!res.ok) {
+        const errorText = await res.text().catch(() => "");
+        logger.error("MENUS_SYNC", `ERP ${mode} HTTP ${res.status}: ${errorText}`, { domain: targetDomain, mode });
+        if (mode === modes[modes.length - 1] && rows.length === 0) {
+          return {
+            success: false,
+            domain: targetDomain,
+            totalReceived: 0,
+            savedCount: 0,
+            error: `ERP ${mode} HTTP ${res.status}: ${errorText}`,
+          };
+        }
+        continue;
+      }
+
+      const data = await res.json();
+      const modeRows = data?.Data?.rd || data?.rd || [];
+      const count = Array.isArray(modeRows) ? modeRows.length : 0;
+
+      logger.info("MENUS_SYNC", `ERP ${mode} responded: ${count} record(s) for '${targetDomain}'`, {
+        domain: targetDomain,
+        mode,
+        erpStatus: data?.Status ?? data?.Data?.Status,
+        erpMessage: data?.Message ?? data?.Data?.Message,
+        responseKeys: Object.keys(data || {}),
+        dataKeys: Object.keys(data?.Data || {}),
+        rowKeys: count ? Object.keys(modeRows[0]) : [],
+        sampleRow: count ? modeRows[0] : null,
+      });
+
+      if (count > 0) {
+        rows = modeRows;
+        usedMode = mode;
+        break;
+      }
     }
 
-    const data = await res.json();
-    const rows = data?.Data?.rd || data?.rd || [];
-
-    if (!Array.isArray(rows) || rows.length === 0) {
-      logger.warn("MENUS_SYNC", `ERP GETFullMENU returned 0 records for '${targetDomain}'`, { domain: targetDomain });
+    if (rows.length === 0) {
+      logger.warn("MENUS_SYNC", `ERP returned 0 menu records for '${targetDomain}' (tried ${modes.join(", ")}) — existing menus kept`, {
+        domain: targetDomain,
+        modes,
+      });
       return {
         success: true,
         domain: targetDomain,
         totalReceived: 0,
         savedCount: 0,
-        message: "ERP GETFullMENU returned 0 records.",
+        deletedCount: 0,
+        triedModes: modes,
+        message: `ERP returned 0 menu records (tried ${modes.join(", ")}); existing menus kept.`,
       };
     }
 
     const saveResult = saveMenus(db, rows);
 
-    logger.info("MENUS_SYNC", `Synced ${saveResult.savedCount} menu items for '${targetDomain}' in ${saveResult.elapsedMs}ms`, {
+    logger.info("MENUS_SYNC", `Synced ${saveResult.savedCount} menu items via ${usedMode} for '${targetDomain}' (deleted ${saveResult.deletedCount} old) in ${saveResult.elapsedMs}ms`, {
       domain: targetDomain,
+      mode: usedMode,
       totalReceived: saveResult.totalReceived,
       savedCount: saveResult.savedCount,
+      deletedCount: saveResult.deletedCount,
     });
 
     return {
@@ -305,6 +345,7 @@ export async function syncMenus(options = {}) {
       domain: targetDomain,
       totalReceived: saveResult.totalReceived,
       savedCount: saveResult.savedCount,
+      deletedCount: saveResult.deletedCount,
       elapsedMs: saveResult.elapsedMs,
     };
   } catch (err) {

@@ -4,13 +4,15 @@ import {
 } from "../schema/dynamicArticles.js";
 import { getDynamicDesignTableName, PRICE_BREAKUP_COLUMNS } from "../schema/dynamicDesigns.js";
 
-const DISCOUNTED_COMPONENT_FIELDS = PRICE_BREAKUP_COLUMNS.map(({ name }) => name)
-  .filter((name) => /^Total.*CostWith(?:Discount|MarkUp)$/.test(name));
+const PRICE_COMPONENT_FIELDS = PRICE_BREAKUP_COLUMNS.map(({ name }) => name)
+  .filter((name) => name === "TotalFindingSettingCost" ||
+    /^(?:Total.*CostWith(?:Discount|MarkUp)|Solitaire(?:Handling)?Amount(?:With(?:Discount|MarkUp))?)$/.test(name));
 
 const DESIGN_PRICE_BREAKUP_FIELDS = [
   "FinalAmount",
   "UnitCostWithMarkUp",
   "IsMrpBase",
+  "isSolitairealterinweb",
   "Metal_Cost",
   "Diamond_Cost",
   "ColorStone_Cost",
@@ -18,12 +20,13 @@ const DESIGN_PRICE_BREAKUP_FIELDS = [
   "Labour_Cost",
   "Other_Cost",
   "Diamond_SettingCost",
+  "TotalDiamondhandlingCost",
   "TotalDiamondhandlingCostWithMarkUp",
   "ColorStone_SettingCost",
   "Misc_SettingCost",
   "Size_MarkUp",
   "DesignMarkUpAmount",
-  ...DISCOUNTED_COMPONENT_FIELDS.filter((name) => name !== "TotalDiamondhandlingCostWithMarkUp"),
+  ...PRICE_COMPONENT_FIELDS.filter((name) => name !== "TotalDiamondhandlingCostWithMarkUp"),
 ];
 
 function optionalPriceColumns(columns, fields, prefix = "") {
@@ -181,7 +184,7 @@ export function getProductArticle(db, options = {}) {
 
     if (hasArtTable) {
       const columns = new Set(db.prepare("SELECT lower(name) FROM pragma_table_info(?)").pluck().all(articleTable));
-      const articlePriceFields = ["FinalAmount", ...DISCOUNTED_COMPONENT_FIELDS];
+      const articlePriceFields = ["FinalAmount", ...PRICE_COMPONENT_FIELDS];
       const hasMatTable = db
         .prepare("SELECT name FROM sqlite_master WHERE type='table' AND name = ? COLLATE NOCASE")
         .get(matTable);

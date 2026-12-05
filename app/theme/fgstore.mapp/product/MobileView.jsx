@@ -56,6 +56,7 @@ const MobileProductListing = ({
   storeinit,
   initialData,
   initialFilterData,
+  listingFilterFlags,
 }) => {
   const { loginUserDetail, finalId } = useStore();
   const navigate = useNextRouterLikeRR();
@@ -243,6 +244,7 @@ const MobileProductListing = ({
           filterCount={afterFilterCount || 0}
           /* Core Filter Data */
           filterData={filterData}
+          listingFilterFlags={listingFilterFlags}
           storeInit={storeinit}
           loginCurrency={loginUserDetail}
           formatter={formatter}

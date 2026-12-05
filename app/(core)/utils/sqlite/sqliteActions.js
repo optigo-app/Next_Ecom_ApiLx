@@ -7,9 +7,7 @@ import {
   getHomeNewArrivals,
   getHomeTrending,
 } from "@/db/procedures/getHomeProducts.js";
-import { getMenuFilters } from "@/db/procedures/getMenuFilters.js";
 import { batchInsertDesigns } from "@/db/procedures/batchInsertDesigns.js";
-import { saveMenuFilters } from "@/db/procedures/saveMenuFilters.js";
 import { getStoreInit } from "@/db/procedures/getStoreInit.js";
 import { saveStoreInit } from "@/db/procedures/saveStoreInit.js";
 import { getMenus } from "@/db/procedures/getMenus.js";
@@ -297,36 +295,6 @@ export async function saveSqliteProducts(products = [], menuIdentifier = "GLOBAL
   } catch (err) {
     console.error("[sqliteActions] saveSqliteProducts error:", err.message);
     return { success: false, error: err.message, insertedCount: 0, updatedCount: 0, totalReceived: 0 };
-  }
-}
-
-/**
- * Server Action to sync and persist filter options into SQLite
- * @param {string} menuIdentifier
- * @param {Array<object>} filterList
- * @param {string} [domain]
- * @returns {Promise<{ success: boolean, count: number }>}
- */
-export async function saveSqliteFilters(menuIdentifier = "GLOBAL", filterList = [], domain) {
-  try {
-    if (!Array.isArray(filterList) || filterList.length === 0) {
-      return { success: true, count: 0 };
-    }
-    let targetDomain = domain;
-    if (!targetDomain) {
-      const info = await getDomainInfo().catch(() => ({}));
-      targetDomain = info?.hostname || "";
-    }
-    targetDomain = sanitizeDomain(targetDomain);
-    const db = getTenantDb(targetDomain);
-    const result = saveMenuFilters(db, filterList, menuIdentifier);
-    return {
-      success: true,
-      ...result,
-    };
-  } catch (err) {
-    console.error("[sqliteActions] saveSqliteFilters error:", err.message);
-    return { success: false, error: err.message, count: 0 };
   }
 }
 

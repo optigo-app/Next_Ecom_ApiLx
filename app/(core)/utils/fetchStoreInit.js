@@ -10,7 +10,7 @@ import { getDomainInfo } from "./getDomainInfo.js";
  * SQLite action barrel to the client module graph during hot updates.
  * 
  * @param {string} [customDomain=""] - Optional explicit domain
- * @returns {Promise<object>} Complete storeInit payload { Status, Message, Data, rd, rd1, rd2 }
+ * @returns {Promise<object>} Complete storeInit payload { Status, Message, Data, rd, rd1, rd2, rd3 }
  */
 export async function fetchStoreInitData(customDomain = "") {
   try {
@@ -61,7 +61,8 @@ export async function fetchStoreInitData(customDomain = "") {
       Data: storeInitResp.Data,
       rd: storeInitResp.Data.rd,
       rd1: storeInitResp.Data.rd1,
-      rd2: storeInitResp.Data.rd2
+      rd2: storeInitResp.Data.rd2,
+      rd3: storeInitResp.Data.rd3
     };
   } catch (error) {
     console.error("❌ Error loading StoreInit data from SQLite:", error.message);

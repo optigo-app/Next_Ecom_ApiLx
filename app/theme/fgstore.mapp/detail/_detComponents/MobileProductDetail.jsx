@@ -68,6 +68,7 @@ const MobileProductDetail = ({ storeinit, searchParams, params }) => {
     isImageDialogOpen, SelectedImageIndex, loadingdata, SimilarBrandArr, recentlyViewedArr, stockItemArr, cartArr,
     defaultArticleId, handleCart, cartQty, cartRemark, isCartExtrasSaving, handleCartQtyChange, handleCartRemarkChange,
     handleWishList, handleCustomChange, handleDesignCustomChange, handleCustomizerConfirm, handleMetalWiseColorImg,
+    solitaireCustomization,
     handleMetalWiseColorImgWithFlag, HandleImageDialogOpen, HandleImageDialogClose, handleMoveToDetail,
     handleCartandWish, storeCartArr, storeWishArr, initialDecodeUrl, decodeUrl, hasUserChangedCartMetal, productSchema, SizeSorting,
   } = pd;
@@ -289,6 +290,7 @@ const MobileProductDetail = ({ storeinit, searchParams, params }) => {
                 sheetSelect: true,
               }}
               ArticleDrawer={CustomizerDrawer}
+              solitaireCustomization={solitaireCustomization}
               articleDrawerProps={{ rd1, rd2, defaultArticleId, onConfirm: handleCustomizerConfirm, loginData }}
             />
             {(articleLabel || stockLabel) && (
