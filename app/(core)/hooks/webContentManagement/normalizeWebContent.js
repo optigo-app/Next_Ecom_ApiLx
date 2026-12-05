@@ -27,6 +27,7 @@ export function normalizeWebContent(rawGroupedData = {}) {
   // Branding Configuration (logos, brandName, tagline, etc.)
   const brandingItem = data?.branding?.[0] || null;
   const branding = brandingItem?.ContentJson || null;
+  const social = data?.social?.[0]?.ContentJson ?? null;
 
   // SEO Configuration (meta, og, twitter, keywords, etc.)
   const seoItem = data?.seo?.[0] || null;
@@ -90,6 +91,7 @@ export function normalizeWebContent(rawGroupedData = {}) {
     collectionConfig,
     collections,
     branding,
+    social,
     seo,
     announcement,
     showroom,

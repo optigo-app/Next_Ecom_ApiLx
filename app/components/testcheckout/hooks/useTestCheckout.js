@@ -2,6 +2,7 @@
 
 import { isStoreInitFlagEnabled } from "@/app/(core)/utils/storeFlags";
 import { buildArticleCartSelection } from "@/app/(core)/utils/product/articleCartSelection";
+import { clampProductQuantity } from "@/app/(core)/utils/product/productQuantity";
 import { useState, useEffect, useCallback, useMemo, useRef } from "react";
 import Cookies from "js-cookie";
 import { toast } from "react-toastify";
@@ -520,8 +521,7 @@ export function useTestCheckout(initialStoreInit) {
         setEditQty("");
         return;
       }
-      const parsed = parseInt(valOrDelta, 10);
-      const newQty = isNaN(parsed) || parsed < 1 ? 1 : parsed;
+      const newQty = clampProductQuantity(valOrDelta);
       setEditQty(newQty);
       if (customizingItem) {
         setCustomizingItem((prev) => ({
@@ -532,7 +532,7 @@ export function useTestCheckout(initialStoreInit) {
       }
     } else {
       const current = typeof editQty === "number" ? editQty : parseInt(editQty, 10) || 1;
-      const newQty = Math.max(1, current + valOrDelta);
+      const newQty = clampProductQuantity(current + valOrDelta);
       setEditQty(newQty);
       if (customizingItem) {
         setCustomizingItem((prev) => ({
@@ -590,7 +590,11 @@ export function useTestCheckout(initialStoreInit) {
       return;
     }
 
-    const sel = buildArticleCartSelection({ article, diamond, colorStone, size, quantity: requestedQty, cartItem });
+    const currentQty = Number(cartItem.Quantity) || 1;
+    const nextQty = requestedQty == null || Number(requestedQty) === currentQty
+      ? currentQty
+      : clampProductQuantity(requestedQty);
+    const sel = buildArticleCartSelection({ article, diamond, colorStone, size, quantity: nextQty, cartItem });
     const { unitCost, quantity } = sel;
     const updatedItem = {
       ...cartItem,
@@ -631,7 +635,7 @@ export function useTestCheckout(initialStoreInit) {
       );
 
       // Persist quantity when the drawer stepper changed it
-      if (quantity !== (Number(cartItem?.Quantity) || 1)) {
+      if (quantity !== currentQty) {
         await updateQuantity(cartItem.id, quantity, Cookies.get("visiterId"));
       }
 
@@ -648,7 +652,7 @@ export function useTestCheckout(initialStoreInit) {
   // 9b. Direct Quantity Update (from bag item stepper)
   const [qtyUpdatingId, setQtyUpdatingId] = useState(null);
   const handleUpdateItemQty = async (item, newQty) => {
-    const qty = Math.max(1, parseInt(newQty, 10) || 1);
+    const qty = clampProductQuantity(newQty);
     const currentQty = Number(item?.Quantity) || 1;
     if (qty === currentQty || !item?.id) return;
 

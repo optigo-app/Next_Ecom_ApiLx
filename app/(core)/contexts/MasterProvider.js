@@ -5,6 +5,7 @@ import { CurrencyComboAPI } from "@/app/(core)/utils/API/Combo/CurrencyComboAPI"
 import { MetalColorCombo } from "@/app/(core)/utils/API/Combo/MetalColorCombo";
 import { ColorStoneQualityColorComboAPI } from "@/app/(core)/utils/API/Combo/ColorStoneQualityColorComboAPI";
 import { DiamondQualityColorComboAPI } from "@/app/(core)/utils/API/Combo/DiamondQualityColorComboAPI";
+import { DiamondPriceList } from "@/app/(core)/utils/API/Combo/DiamondPriceList";
 import { CountryCodeListApi } from "@/app/(core)/utils/API/Auth/CountryCodeListApi";
 import { RegisterMasterApi } from "@/app/(core)/utils/API/Auth/RegisterMasterApi";
 import { MetalTypeComboAPI } from "@/app/(core)/utils/API/Combo/MetalTypeComboAPI";
@@ -12,7 +13,10 @@ import { fetchPayMaster } from "@/app/(core)/utils/API/OrderFlow/Paymaster";
 import { GetSolitaireMaster } from "@/app/(core)/utils/API/Combo/SolitaireMaster";
 import Cookies from "js-cookie";
 
-import { getSession, setSession } from "../utils/FetchSessionData";
+import { getSession, removeSession, setSession } from "../utils/FetchSessionData";
+import { getPricingPolicyParams } from "../utils/product/pricingPolicy";
+import { groupDiamondPriceList } from "../utils/product/diamondPriceList";
+import { useStore } from "./StoreProvider";
 import { CURRENCY_CHANGE_EVENT } from "../utils/Glob_Functions/Currency";
 // import { GetCacheList } from "../utils/API/Cache/CacheApi";
 // import { fetchStoreInitData } from "../utils/fetchStoreInit";
@@ -25,6 +29,7 @@ const masterContext = createContext({
   isMasterReady: false,
   clearAllCacheData: () => { },
 });
+const emptyDiamondPriceGroups = [];
 
 export const MasterProvider = ({
   children,
@@ -42,6 +47,41 @@ export const MasterProvider = ({
   }
   const [cacheList, setCacheList] = useState(null);
   const [isMasterReady, setIsMasterReady] = useState(false);
+  const [loadedDiamondPrices, setLoadedDiamondPrices] = useState(null);
+  const { islogin, loginUserDetail } = useStore();
+  const activeUser = islogin ? loginUserDetail : null;
+  const accountId = activeUser?.id ?? null;
+  const appUserId = activeUser?.userid || activeUser?.email || "";
+  const { FrontEnd_RegNo: frontEndRegNo, Customerdiamondpricelistname, diamondpricelistname } =
+    getPricingPolicyParams({ storeinit: getStoreInit ?? {}, loginUserDetail: activeUser ?? {}, islogin });
+  const priceListName = Customerdiamondpricelistname || diamondpricelistname;
+  const diamondPriceKey = JSON.stringify([frontEndRegNo, islogin, accountId, appUserId, priceListName]);
+  const diamondPriceGroups = loadedDiamondPrices?.key === diamondPriceKey
+    ? loadedDiamondPrices.groups
+    : emptyDiamondPriceGroups;
+
+  useEffect(() => {
+    removeSession("diamondPriceList");
+    if (!frontEndRegNo) return;
+
+    let active = true;
+    DiamondPriceList({ frontEndRegNo, priceListName, appUserId })
+      .then((response) => {
+        const rows = response?.Data?.rd;
+        if (active && !response?.transportError && Array.isArray(rows) && rows[0]?.stat != 0) {
+          setSession("diamondPriceList", rows);
+          setLoadedDiamondPrices({ key: diamondPriceKey, groups: groupDiamondPriceList(rows) });
+        }
+      })
+      .catch((error) => {
+        if (active) console.error("Error fetching diamond price list:", error);
+      });
+
+    return () => {
+      active = false;
+    };
+  }, [appUserId, diamondPriceKey, frontEndRegNo, priceListName]);
+
   const fetchVisitorId = async () => {
     const storeInitData = getStoreInit;
     const CompanyinfoData = getCompanyInfoData;
@@ -165,14 +205,16 @@ export const MasterProvider = ({
     }
     setCacheList(null);
     setIsMasterReady(false);
+    setLoadedDiamondPrices(null);
   };
 
   const value = useMemo(() => ({
     cacheList,
     setCacheList,
     isMasterReady,
+    diamondPriceGroups,
     clearAllCacheData,
-  }), [cacheList, isMasterReady, clearAllCacheData]);
+  }), [cacheList, isMasterReady, diamondPriceGroups, clearAllCacheData]);
 
 
   return (

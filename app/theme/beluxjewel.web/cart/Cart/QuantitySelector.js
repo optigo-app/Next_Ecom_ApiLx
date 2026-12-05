@@ -3,6 +3,7 @@ import { Box, IconButton, TextField } from "@mui/material";
 import RemoveRoundedIcon from "@mui/icons-material/RemoveRounded";
 import AddRoundedIcon from "@mui/icons-material/AddRounded";
 import { motion } from "framer-motion";
+import { MAX_PRODUCT_QUANTITY } from "@/app/(core)/utils/product/productQuantity";
 
 const MotionIconButton = motion(IconButton);
 
@@ -24,6 +25,7 @@ const QuantitySelector = ({ selectedItem, handleIncrement, handleDecrement }) =>
       <MotionIconButton
         whileTap={{ scale: 0.85 }}
         onClick={() => handleDecrement(selectedItem)}
+        disabled={!selectedItem || selectedItem.Quantity <= 1}
         sx={{
           width: 36,
           height: 36,
@@ -59,6 +61,7 @@ const QuantitySelector = ({ selectedItem, handleIncrement, handleDecrement }) =>
       <MotionIconButton
         whileTap={{ scale: 0.85 }}
         onClick={() => handleIncrement(selectedItem)}
+        disabled={!selectedItem || selectedItem.Quantity >= MAX_PRODUCT_QUANTITY}
         sx={{
           width: 36,
           height: 36,

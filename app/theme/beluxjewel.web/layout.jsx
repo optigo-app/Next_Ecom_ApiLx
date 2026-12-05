@@ -13,7 +13,7 @@ import BeluxNavbar from "@/app/components/(dynamic)/Header/Elvee/New/BeluxNavbar
 import { cookies } from "next/headers";
 import { getSqliteMenus } from "@/app/(core)/utils/sqlite/sqliteActions";
 import { getWebContentManagement } from "@/app/(core)/hooks/webContentManagement/webContentManagement.server";
-import Footer from "@/app/components/(static)/Footer/DynamicFooter/Footer"; 
+import Footer from "@/app/components/(static)/Footer/DynamicFooter/Footer";
 import { isB2BWebsite } from "@/app/(core)/utils/isB2B";
 import Announcement from "@/app/components/(static)/Announcement/Announcement";
 
@@ -42,6 +42,8 @@ const layout = async ({ children }) => {
     }
   }
 
+  const { raw: webContent, pageTemplates, social } = await getWebContentManagement({ domain: storeData?.domain });
+  // const footerTemplates = pageTemplates.filter(
   const webContentRes = await getWebContentManagement({ domain: storeData?.domain }).catch(() => null);
 
 
@@ -73,10 +75,10 @@ const layout = async ({ children }) => {
           logos={logos}
           storeInit={storeData}
           initialMenuData={initialMenuData}
-          initialWebContent={webContentRes?.raw || null}
+          initialWebContent={webContent}
         />
         <Box component="main" id="main-content" sx={{ flex: 1, display: "flex", flexDirection: "column" }}>
-            {children}
+          {children}
         </Box>
         {/* <FooterNew
           companyInfoData={companyInfoData}
@@ -84,7 +86,7 @@ const layout = async ({ children }) => {
           extraFlag={extraFlag}
           logos={logos}
         /> */}
-        <Footer templates={footerTemplates} socialData={social?.ContentJson} />
+        <Footer templates={footerTemplates} socialData={social} />
 
         <ChatMenu />
       </Box>
