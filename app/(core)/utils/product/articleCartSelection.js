@@ -1,3 +1,6 @@
+import { getDiamondOriginPayload } from "./diamondPriceList.js";
+import { getSolitairePayload } from "./solitaireCustomization.js";
+
 const num = (v, d = 0) => {
   const n = Number(v);
   return Number.isFinite(n) ? n : d;
@@ -23,6 +26,7 @@ export const buildArticleCartSelection = ({
   size,
   quantity,
   cartItem,
+  solitaire,
 }) => {
   const qty = Math.max(1, parseInt(quantity, 10) || num(cartItem?.Quantity, 1) || 1);
   const unitCost = num(
@@ -44,6 +48,8 @@ export const buildArticleCartSelection = ({
       ArticleNo: article?.ArticleNo,
       Quantity: qty,
       UnitCost: unitCost,
+      ...getDiamondOriginPayload(diamond?.MaterialTypeId),
+      ...getSolitairePayload(solitaire, article?.ArticleId),
       Extra: {
         Metal_Cost: article?.TotalMetalCost,
         Labour_Cost: article?.TotalMakingCost,

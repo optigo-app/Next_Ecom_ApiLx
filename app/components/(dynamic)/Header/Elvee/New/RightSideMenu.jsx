@@ -22,6 +22,7 @@ const RightSideMenu = ({
   isScrolled,
   cartCount,
   wishCount,
+  compactOnMobile = false,
 }) => {
   // B2C: IsB2BWebsite === 0 — guests can browse/search/cart without login
   const IsB2CWebsiteChek = IsB2BWebsiteChek == 0;
@@ -34,6 +35,9 @@ const RightSideMenu = ({
           alignItems: "center",
           flex: 1,
           justifyContent: "flex-end",
+          ...(compactOnMobile && {
+            "& .MuiIconButton-root": { p: { xs: 0.75, sm: 1 }, flexShrink: 0 },
+          }),
         }}
       >
         <CurrencySwitcher color={isHovered || isScrolled ? "#000" : "#fff"} />
@@ -48,7 +52,7 @@ const RightSideMenu = ({
               display: { xs: "none", sm: "flex" }, // 👈 hide on mobile
             }}
           >
-            <SearchIcon style={{ fontSize: "18px", color: "inherit" }} />
+            <SearchIcon size={24} />
           </IconButton>
         )}
 
@@ -74,7 +78,7 @@ const RightSideMenu = ({
                 },
               }}
             >
-              <FavoriteIcon style={{ fontSize: "18px", color: "inherit" }} />
+              <FavoriteIcon size={24} />
             </Badge>
           </IconButton>
         )}
@@ -92,7 +96,7 @@ const RightSideMenu = ({
                   }}
                   onClick={() => navigate("/account")}
                 >
-                  <PersonIcon style={{ fontSize: "18px", color: "inherit" }} />
+                  <PersonIcon size={24} />
                 </IconButton>
               )}
             </>
@@ -110,7 +114,7 @@ const RightSideMenu = ({
                 }}
                 onClick={() => navigate("/account")}
               >
-                <PersonIcon style={{ fontSize: "18px", color: "inherit" }} />
+                <PersonIcon size={24} />
               </IconButton>
             )}
           </>
@@ -138,7 +142,7 @@ const RightSideMenu = ({
                 },
               }}
             >
-              <ShoppingBagIcon style={{ fontSize: "18px", color: "inherit" }} />
+              <ShoppingBagIcon size={24} />
             </Badge>
           </IconButton>
         )}
@@ -151,7 +155,7 @@ const RightSideMenu = ({
             }}
             onClick={handleLogout}
           >
-            <LogOut style={{ fontSize: "18px", color: "inherit" }} />
+            <LogOut size={24} />
           </IconButton>
         )}
         {!islogin && (
@@ -163,7 +167,7 @@ const RightSideMenu = ({
             }}
             onClick={() => navigate("/LoginOption")}
           >
-            <PersonIcon style={{ fontSize: "18px", color: "inherit" }} />
+            <PersonIcon size={24} />
           </IconButton>
         )}
       </Box>

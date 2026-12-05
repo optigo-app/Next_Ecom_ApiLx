@@ -29,7 +29,6 @@ const layout = async ({ children }) => {
   const isB2B = isB2BWebsite(storeData);
   const hasLoginCookie = Boolean(cookieStore.get("userLoginCookie")?.value);
   const userPkgIdCookie = cookieStore.get("userPackageId")?.value;
-  console.log(userPkgIdCookie, "userPkgIdCookie")
   const activePackageId = userPkgIdCookie ? Number(userPkgIdCookie) : storeData?.PackageId;
 
   let initialMenuData = [];

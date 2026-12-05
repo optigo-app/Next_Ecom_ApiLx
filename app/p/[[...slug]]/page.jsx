@@ -23,8 +23,6 @@ function extractSsrFilters(slugArr = [], searchParams = {}) {
 
   // 1. Process searchParams using ParseAndDecodeSearchParams
   const decodedParams = ParseAndDecodeSearchParams(searchParams);
-  console.log(decodedParams, "decodedParams")
-
   for (const item of decodedParams) {
     if (!item || typeof item !== "string" || item.endsWith("=null")) continue;
 

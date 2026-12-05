@@ -9,6 +9,8 @@ import {
   Box,
   Button,
   CircularProgress,
+  FormControl,
+  InputLabel,
   MenuItem,
   Select,
   TextField,
@@ -761,7 +763,7 @@ const SalesReport = () => {
   return (
     <div className="salesReport_Account_SMR">
       <Box>
-        {!isPriceHidden(IsPriceShow) && <Box
+        {!isPriceHidden(IsPriceShow) && <Box className="account-report-summary"
           sx={{
             display: "flex",
             alignItems: "center",
@@ -830,27 +832,17 @@ const SalesReport = () => {
               </tbody>
             </table>
           </Box>
-          <Box sx={{ paddingBottom: "20px", paddingRight: "15px" }}>
+          <Box className="account-report-total">
             <Typography>Total Amount</Typography>
             <Typography sx={{ fontWeight: 700, textAlign: "center" }}>
               {displayTotal?.TotalAmount >= 0 && <span dangerouslySetInnerHTML={{ __html: getCurrencyCode(custCurrency) }}></span>}&nbsp;{NumberWithCommas(displayTotal?.TotalAmount, 2)}
             </Typography>
           </Box>
           <Box
-            className="salesReportImgSec"
-            sx={{
-              width: "135px",
-              height: "135px",
-              paddingBottom: "20px",
-              overflow: "hidden",
-            }}
+            className="salesReportImgSec account-report-preview" sx={{ display: filterData?.length ? "block" : "none" }}
           >
             <Box
-              sx={{
-                border: "1px solid #d6d6d6",
-                height: "117px",
-                marginTop: "17px",
-              }}
+              sx={{ border: "1px solid var(--report-border)" }}
             >
               {hoverImg !== "" && (
                 <img
@@ -860,8 +852,6 @@ const SalesReport = () => {
                   style={{
                     width: "100%",
                     objectFit: "contain",
-                    minHeight: "114px",
-                    maxHeight: "114px",
                   }}
                   draggable={true}
                   onContextMenu={(e) => e.preventDefault()}
@@ -870,7 +860,7 @@ const SalesReport = () => {
             </Box>
           </Box>
         </Box>}
-        {!isSmallScreen && <Box sx={{ display: "flex", flexWrap: "wrap", alignItems: "center" }}>
+        {!isSmallScreen && <Box className="account-report-toolbar" sx={{ display: "flex", flexWrap: "wrap", alignItems: "center" }}>
           <Box
             sx={{
               paddingBottom: "15px",
@@ -1016,10 +1006,8 @@ const SalesReport = () => {
               <SearchIcon sx={{ color: "#fff !important" }} />
             </Button>
           </Box>
-          <Box sx={{ paddingRight: "10px", paddingBottom: "20px" }}>
+          <Box className="account-report-filter-group account-report-weight">
             <Typography>Gross Wt : </Typography>
-          </Box>
-          <Box sx={{ paddingRight: "15px", paddingBottom: "20px" }}>
             <TextField
               placeholder="From"
               name="from"
@@ -1028,8 +1016,6 @@ const SalesReport = () => {
               value={grossWtInput?.from}
               onChange={(eve) => handleChangegrossWt(eve)}
             />
-          </Box>
-          <Box sx={{ paddingRight: "15px", paddingBottom: "20px" }}>
             <TextField
               placeholder="To"
               name="to"
@@ -1038,8 +1024,6 @@ const SalesReport = () => {
               value={grossWtInput?.to}
               onChange={(eve) => handleChangegrossWt(eve)}
             />
-          </Box>
-          <Box sx={{ paddingRight: "15px", paddingBottom: "20px" }}>
             <Button
               variant="contained"
               className="muiSmilingRocksBtn"
@@ -1063,13 +1047,12 @@ const SalesReport = () => {
               <SearchIcon sx={{ color: "#fff !important" }} />
             </Button>
           </Box>
-          <Box sx={{ paddingRight: "15px", paddingBottom: "18px", position: 'relative' }}>
-            <Typography sx={{ paddingBottom: "5px", position: 'absolute', top: '-22px' }}>Currency</Typography>
+          <FormControl className="account-report-currency">
+            <InputLabel id="account-report-currency-label">Currency</InputLabel>
             <Select
-              labelId="SubCategory"
-              id="demo-simple-select"
+              labelId="account-report-currency-label"
+              label="Currency"
               value={custCurrency}
-              label="Product Type"
               onChange={handleCurrencyChange}
               sx={{ width: "100px" }}
             >
@@ -1077,7 +1060,7 @@ const SalesReport = () => {
                 return <MenuItem value={ele} key={ind} sx={{ textTransform: 'uppercase' }}>{ele}</MenuItem>
               })}
             </Select>
-          </Box>
+          </FormControl>
         </Box>}
         {
           isSmallScreen && <>
@@ -1218,8 +1201,8 @@ const SalesReport = () => {
         ) : (
           <>
             {<Paper sx={{ width: "100%", mb: 2 }} className="salesReportTableSecWeb">
-              <TableContainer sx={{ maxHeight: 580, overflowX: "auto", overflowY: "auto" }} className="jobsSalesReport">
-                <Table sx={{ minWidth: 750 }} aria-labelledby="tableTitle">
+              <TableContainer tabIndex={0} role="region" aria-label="Sales report table scroll area" sx={{ maxHeight: 580, overflowX: "auto", overflowY: "auto" }} className="jobsSalesReport">
+                <Table sx={{ minWidth: 750 }} aria-label="Sales report">
                   <EnhancedTableHead
                     numSelected={selected?.length}
                     order={order}
@@ -1264,10 +1247,11 @@ const SalesReport = () => {
                           <TableCell align="center">{row.CsWt}</TableCell>
                         </TableRow>
                       );
-                    }) : <TableCell colSpan={headCells?.length} align="center" style={{ color: 'grey', fontWeight: 'bold' }}>Data Not Present</TableCell>}
+                    }) : null}
                   </TableBody>
                 </Table>
               </TableContainer>
+              {!filterData?.length && <div className="account-report-empty" role="status">No records found.</div>}
               <TablePagination
                 rowsPerPageOptions={[10, 25, 100]}
                 component="div"

@@ -5,16 +5,18 @@ import {
   isStoreInitFlagEnabled,
 } from "@/app/(core)/utils/storeFlags";
 import React, { useState } from "react";
-import { Box, Typography, IconButton, Button } from "@mui/material";
-import { useRouter } from "next/navigation";
+import { Box, Typography, Button } from "@mui/material";
+import { usePathname, useRouter } from "next/navigation";
 import { useStore } from "@/app/(core)/contexts/StoreProvider";
-import CloseIcon from "@mui/icons-material/Close";
+import DeleteOutlineIcon from "@mui/icons-material/DeleteOutline";
 import ModeEditOutlineOutlinedIcon from "@mui/icons-material/ModeEditOutlineOutlined";
 import RateReviewOutlinedIcon from "@mui/icons-material/RateReviewOutlined";
 import ProductRemarkModal from "./ProductRemarkModal";
 import QuantityStepper from "./QuantityStepper";
+import ShoppingBagItemSpecifications from "./ShoppingBagItemSpecifications";
 import ConfirmationDialog from "@/app/(core)/utils/Glob_Functions/ConfirmationDialog/ConfirmationDialog";
 import useCurrency from "@/app/(core)/hooks/useCurrency";
+import { formatTitleLine } from "@/app/(core)/utils/Glob_Functions/GlobalFunction";
 
 const noImageFound = "/image-not-found.jpg";
 
@@ -41,14 +43,13 @@ export default function ShoppingBagItem({
     Number(storeinit?.IsProductWebCustomization) === 1
   );
   const router = useRouter();
+  const isCartPage = usePathname() === "/cartPage";
   const { islogin } = useStore();
   const [isRemarkOpen, setIsRemarkOpen] = useState(false);
   const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
 
   const CDNDesignImageFolThumb = storeinit?.CDNDesignImageFolThumb;
-  const CDNDesignImageFol = storeinit?.CDNDesignImageFol;
   const fullImagePath = `${CDNDesignImageFolThumb}${item?.designno}~1.jpg`;
-  const fullImagePathHd = `${CDNDesignImageFol}${item?.designno}~1.${item?.ImageExtension || "jpg"}`;
 
   const isInStock =
     (item?.StockId !== 0 && item?.StockId !== undefined && item?.StockId !== null) ||
@@ -68,9 +69,16 @@ export default function ShoppingBagItem({
     <Box
       className={`testCheckout_itemCard ${isEditing ? "testCheckout_itemCard--editing" : ""}`}
       sx={{
-        display: "flex",
-        alignItems: "center",
-        gap: { xs: 2, sm: 3 },
+        display: "grid",
+        gridTemplateColumns: {
+          xs: "110px minmax(0, 1fr)",
+          sm: "150px minmax(0, 1fr) auto",
+          md: "200px minmax(0, 1fr) auto",
+          xl: "250px minmax(0, 1fr) auto",
+        },
+        gridTemplateAreas: { xs: '"image actions" "details details"', sm: '"image details actions"' },
+        alignItems: "start",
+        gap: { xs: 1.5, sm: 2 },
         borderBottom: "1px solid var(--tc-border-light, #f2f2f2)",
         position: "relative",
         transition: "background-color 0.2s ease",
@@ -79,19 +87,17 @@ export default function ShoppingBagItem({
         },
       }}
     >
-      {/* Product Image - Full edge-to-edge box with click-to-detail */}
+      {/* Product image */}
       <Box
         className="testCheckout_itemImageWrapper"
         onClick={() => handleMoveToDetail && handleMoveToDetail(item)}
         sx={{
-          width: { xs: 110, sm: 150, md: 250 },
+          gridArea: "image",
+          width: "100%",
           aspectRatio: "1 / 1",
-          flexShrink: 0,
+          alignSelf: "stretch",
           position: "relative",
           overflow: "hidden",
-          display: "flex",
-          alignItems: "center",
-          justifyContent: "center",
           cursor: "pointer",
         }}
       >
@@ -122,7 +128,7 @@ export default function ShoppingBagItem({
         <img
           src={item?.images || fullImagePath}
           alt={item?.TitleLine || item?.designno}
-          style={{ width: "100%", height: "100%", objectFit: "cover", display: "block" }}
+          style={{ position: "absolute", inset: 0, width: "100%", height: "100%", objectFit: "cover" }}
           onError={(e) => {
             const imgEl = e.target;
             if (!imgEl.dataset.triedFullImage && fullImagePath) {
@@ -135,157 +141,25 @@ export default function ShoppingBagItem({
           }}
           loading="lazy"
         />
-
-        {/* Quantity Stepper - overlaid, centered at the bottom of the image */}
-        <Box
-          onClick={(e) => e.stopPropagation()}
-          sx={{
-            position: "absolute",
-            bottom: { xs: 5, sm: 7, md: 10 },
-            left: "50%",
-            transform: {
-              xs: "translateX(-50%) scale(0.88)",
-              sm: "translateX(-50%)",
-            },
-            zIndex: 2,
-            borderRadius: "999px",
-            bgcolor: "var(--tc-surface, #fff)",
-            boxShadow: "0 1px 6px rgba(0,0,0,0.18)",
-            display: "flex",
-          }}
-        >
-          <QuantityStepper
-            value={item?.Quantity || 1}
-            disabled={isQtyUpdating}
-            onChange={(next) => onUpdateQty && onUpdateQty(item, next)}
-          />
-        </Box>
       </Box>
 
-      {/* Product Details - Clean Light Aesthetic */}
-      <Box
-        sx={{
-          flex: 1,
-          minWidth: 0,
-          pr: { xs: 4, sm: 4 },
-          p: { xs: 1.2, sm: 2, md: 2.5 },
-        }}
-      >
-        <Box sx={{ display: "flex", alignItems: "center", gap: 1, mb: 0.3, flexWrap: "wrap" }}>
-          <Typography
-            variant="subtitle1"
-            onClick={() => handleMoveToDetail && handleMoveToDetail(item)}
-            sx={{
-              fontWeight: 600,
-              fontSize: { xs: "0.88rem", sm: "1.05rem" },
-              color: "var(--tc-text-body, #222)",
-              letterSpacing: "0.2px",
-              cursor: "pointer",
-              "&:hover": {
-                textDecoration: "underline",
-              },
-            }}
-          >
-            {item?.designno} {item?.StockNo ? `(${item?.StockNo})` : ""}
-          </Typography>
-
-          {isInStock && (
-            <Box
-              component="span"
-              sx={{
-                display: { xs: "inline-block", sm: "none" },
-                bgcolor: "var(--tc-success-bg, #e8f5e9)",
-                color: "var(--tc-success, #2e7d32)",
-                border: "1px solid var(--tc-success-border, #c8e6c9)",
-                fontSize: "0.68rem",
-                fontWeight: 600,
-                px: 0.8,
-                py: 0.15,
-                borderRadius: "3px",
-              }}
-            >
-              In Stock
-            </Box>
-          )}
-        </Box>
-        {/* Weights Specs */}
-        <Box
+      <Box sx={{ gridArea: "details", minWidth: 0, px: { xs: 1.5, sm: 0 }, pt: { sm: 2 }, pb: 2 }}>
+        <Typography
+          variant="subtitle1"
+          onClick={() => handleMoveToDetail && handleMoveToDetail(item)}
           sx={{
-            display: "flex",
-            flexWrap: "wrap",
-            gap: "6px 12px",
-            fontSize: "0.8rem",
-            color: "var(--tc-text-faint, #777)",
             fontWeight: 600,
-            mb: 0.6,
+            fontSize: { xs: "0.88rem", sm: "1.05rem" },
+            color: "var(--tc-text-body, #222)",
+            letterSpacing: "0.2px",
+            overflowWrap: "anywhere",
+            cursor: "pointer",
+            "&:hover": { textDecoration: "underline" },
           }}
         >
-          {storeinit?.IsGrossWeight == 1 && Number(item?.Gwt) > 0 && (
-            <span>GWT: {Number(item?.Gwt || 0).toFixed(3)}</span>
-          )}
-          {storeinit?.IsMetalWeight == 1 && Number(item?.Nwt) > 0 && (
-            <span>NWT: {Number(item?.Nwt || 0).toFixed(3)}</span>
-          )}
-          {storeinit?.IsDiamondWeight == 1 &&
-            (Number(item?.Dwt) > 0 || Number(item?.Dpcs) > 0) && (
-              <span>
-                DWT: {Number(item?.Dwt || 0).toFixed(3)} / {item?.Dpcs || 0}
-              </span>
-            )}
-          {storeinit?.IsStoneWeight == 1 &&
-            (Number(item?.CSwt) > 0 || Number(item?.CSpcs) > 0) && (
-              <span>
-                CWT: {Number(item?.CSwt || 0).toFixed(3)} / {item?.CSpcs || 0}
-              </span>
-            )}
-        </Box>
-
-        {/* Customization Specs */}
-        <Box
-          sx={{
-            display: "flex",
-            flexWrap: "wrap",
-            gap: "6px",
-            fontSize: "0.8rem",
-            color: "var(--tc-text-muted, #555)",
-            fontWeight: 600,
-            mb: 0.8,
-          }}
-        >
-          {storeinit?.IsMetalCustomization == 1 && item?.metaltypename && (
-            <span>
-              {item?.metaltypename} {item?.metalcolorname ? `(${item?.metalcolorname})` : ""}
-            </span>
-          )}
-          {storeinit?.IsDiamondCustomization == 1 && item?.diamondquality && (
-            <span>
-              {storeinit?.IsMetalCustomization == 1 && item?.metaltypename ? " | " : ""}
-              {item?.diamondquality}
-            </span>
-          )}
-          {storeinit?.IsCsCustomization == 1 && item?.colorstonequality && (
-            <span>
-              {storeinit?.IsDiamondCustomization == 1 && item?.diamondquality ? ", " : " | "}
-              {item?.colorstonequality}
-            </span>
-          )}
-          {item?.Size && <span> | Size: {item?.Size}</span>}
-        </Box>
-
-        {/* Price */}
-        {!isPriceHidden(storeinit) && (
-          <Typography
-            sx={{
-              fontWeight: 700,
-              fontSize: { xs: "0.95rem", sm: "1.05rem" },
-              color: "var(--tc-text-deep, #1a1a1a)",
-              mt: 0.3,
-              mb: 0.8,
-            }}
-          >
-            {dispCurrencyCode ?? currencyCode} {formatCurrency(itemPrice)}
-          </Typography>
-        )}
+          {formatTitleLine(item?.TitleLine) || item?.designno}
+        </Typography>
+        <ShoppingBagItemSpecifications item={item} storeinit={storeinit} />
 
         {/* Remarks display if present */}
         {item?.Remarks && (
@@ -366,30 +240,41 @@ export default function ShoppingBagItem({
         </Box>
       </Box>
 
-      {/* Remove [X] Button */}
-      <IconButton
-        aria-label="remove item"
-        size="small"
-        onClick={() => setIsDeleteModalOpen(true)}
+      <Box
         sx={{
-          position: "absolute",
-          top: 12,
-          right: 12,
-          color: "var(--tc-text-disabled, #999)",
-          border: "1px solid var(--tc-border-light, #eee)",
-          borderRadius: "4px",
-          width: 28,
-          height: 28,
-          p: 0,
-          "&:hover": {
-            color: "var(--tc-danger, #e53935)",
-            borderColor: "var(--tc-danger, #e53935)",
-            bgcolor: "var(--tc-danger-bg, #fff5f5)",
-          },
+          gridArea: "actions",
+          display: "flex",
+          flexWrap: "wrap",
+          alignItems: "flex-start",
+          justifyContent: "flex-end",
+          gap: { xs: 1, sm: 1.5 },
+          minWidth: 0,
+          pt: { xs: 1.5, sm: 2 },
+          pr: { xs: 1.5, sm: 2.5 },
         }}
       >
-        <CloseIcon sx={{ fontSize: 16 }} />
-      </IconButton>
+        <QuantityStepper
+          value={item?.Quantity || 1}
+          disabled={isQtyUpdating}
+          onChange={(next) => onUpdateQty && onUpdateQty(item, next)}
+          sx={{ width: isCartPage ? 82 : undefined, height: isCartPage ? 30 : 34, borderRadius: "4px" }}
+        />
+        <Box sx={{ display: "flex", flexDirection: "column", alignItems: "flex-end", gap: 0.4 }}>
+          {!isPriceHidden(storeinit) && (
+            <Typography sx={{ fontWeight: 700, fontSize: { xs: "0.95rem", sm: "1.05rem" }, color: "var(--tc-text-deep, #1a1a1a)", pt: 0.5 }}>
+              {dispCurrencyCode ?? currencyCode} {formatCurrency(itemPrice)}
+            </Typography>
+          )}
+          <Button
+            size="small"
+            startIcon={<DeleteOutlineIcon sx={{ fontSize: "16px !important" }} />}
+            onClick={() => setIsDeleteModalOpen(true)}
+            sx={{ minWidth: 0, px: 0.5, color: "var(--tc-text-muted, #555)", textTransform: "none", "&:hover": { color: "var(--tc-danger, #e53935)" } }}
+          >
+            Remove
+          </Button>
+        </Box>
+      </Box>
 
       {/* Product Remark Modal */}
       <ProductRemarkModal

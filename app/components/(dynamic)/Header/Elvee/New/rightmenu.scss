@@ -8,3 +8,8 @@
         color: $btncolor;
     }
 }
+
+[data-storefront-theme="beluxjewel.web"] .badge_right_menu .MuiBadge-badge {
+    background-color: var(--storefront-color-secondary-background);
+    color: var(--storefront-color-secondary-text);
+}

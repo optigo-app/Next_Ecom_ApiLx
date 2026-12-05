@@ -1,7 +1,8 @@
 @use "../style/variable.scss" as *;
 
 .assetContainer {
-  background-color: #ffffff;
+  background-color: var(--storefront-color-primary-background, #fff);
+  color: var(--storefront-color-primary-text, #171717);
   min-height: 100vh;
 }
 
@@ -18,16 +19,17 @@
   color: $btnBg !important;
 }
 
-.assetCard {
-  background-color: #ffffff;
-  border: 1px solid #eaeaea;
+.beluxAssetCard {
+  background-color: var(--storefront-color-primary-background, #fff);
+  color: var(--storefront-color-primary-text, #171717);
+  border: 1px solid color-mix(in srgb, var(--storefront-color-secondary-background, #d1d5db) 32%, white);
   border-radius: 1px;
   overflow: hidden;
   transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
 
   &:hover {
     box-shadow: 0 10px 30px rgba(0, 0, 0, 0.08);
-    border-color: #cca182;
+    border-color: color-mix(in srgb, var(--storefront-color-secondary-background, #d1d5db) 44%, white);
     transform: translateY(-2px);
   }
 }

@@ -44,6 +44,16 @@ import {
 } from "@/app/(core)/utils/FetchSessionData";
 import { usePathname, useRouter } from "next/navigation";
 
+const navbarLogoStyle = {
+  gridArea: "1 / 1",
+  width: "100%",
+  height: "100%",
+  minWidth: 0,
+  objectFit: "contain",
+  objectPosition: "left center",
+  alignContent: "center",
+  transition: "opacity 0.4s ease-in-out",
+};
 
 const LogoImg = ({ src, alt = "", sx, ...rest }) => {
   const [failed, setFailed] = useState(false);
@@ -100,8 +110,6 @@ const BeluxNavbar = ({ storeInit: storeinit, logos, initialMenuData = [], initia
   const { clearAllCacheData } = useMaster();
 
   const setSyncProductList = useSyncStore((state) => state.setSyncProductList);
-
-  const IsSetupFor = true;
 
   const theme = useTheme();
   const isMobile = useMediaQuery(theme.breakpoints.down("lg"));
@@ -259,9 +267,23 @@ const BeluxNavbar = ({ storeInit: storeinit, logos, initialMenuData = [], initia
     };
   }, [isB2B, islogin, loginUserDetail?.PackageId, storeinit?.PackageId]);
 
-  const currentMenuItems = useMemo(() => {
-    return menuItems;
-  }, [menuItems]);
+  const currentMenuItems = useMemo(() =>
+    menuItems.map((item) => {
+      const sections = (item.param1 ?? []).map((section) => ({
+        ...section,
+        param2: (section.param2 ?? []).filter((entry) =>
+          String(entry?.param2dataname ?? "").trim(),
+        ),
+      }));
+
+      return {
+        ...item,
+        param1: sections.filter((section) =>
+          String(section.param1dataname ?? "").trim() || section.param2.length > 0,
+        ),
+      };
+    }),
+  [menuItems]);
 
   // const whiteLogo = logos?.web || logos?.white_logo;
   // const blackLogo = logos?.black_logo || logos?.blackLogo || logos?.web;
@@ -299,7 +321,7 @@ const BeluxNavbar = ({ storeInit: storeinit, logos, initialMenuData = [], initia
 
   const brandDisplayName = brandData?.identity?.brandName || storeinit?.companyname || "";
   const logoAlt = brandLogo.altText || brandDisplayName || "Store Logo";
-  const activeLogo = isHovered || isScrolled ? blackLogo : whiteLogo;
+  const showDarkLogo = isHovered || isScrolled;
 
   const getMenuUrl = (param, param1, param2, isFilterKey2Ignore) => {
     if (
@@ -457,7 +479,7 @@ const BeluxNavbar = ({ storeInit: storeinit, logos, initialMenuData = [], initia
         bg: "linear-gradient(135deg, #cca182 0%, #cca182 40%, #cca182 100%)",
         color: "#cca182",
         border: "#cca182",
-        borderDark: "#cca182",
+        borderDark: "var(--storefront-color-secondary-background, #cca182)",
       },
     },
     // {
@@ -538,7 +560,7 @@ const BeluxNavbar = ({ storeInit: storeinit, logos, initialMenuData = [], initia
                     justifyContent: "flex-start",
                   }}
                 >
-                  <MenuIcon />
+                  <MenuIcon size={24} />
                 </IconButton>
               )}
 
@@ -546,8 +568,9 @@ const BeluxNavbar = ({ storeInit: storeinit, logos, initialMenuData = [], initia
                 sx={{
                   display: "flex",
                   alignItems: "center",
-                  gap: 2,
+                  gap: { xs: 0.5, sm: 2 },
                   flex: 1,
+                  minWidth: 0,
                   justifyContent:
                     !isMobile && is1400px ? "center" : "flex-start",
                 }}
@@ -566,10 +589,12 @@ const BeluxNavbar = ({ storeInit: storeinit, logos, initialMenuData = [], initia
                         backgroundColor: "transparent",
                       },
                       color: isHovered || isScrolled ? "#000" : "#fff",
+                      p: { xs: 0.75, sm: 1 },
+                      flexShrink: 0,
                       transition: "all 0.3s ease",
                     }}
                   >
-                    <MenuIcon size={22} />
+                    <MenuIcon size={24} />
                   </IconButton>
                 )}
                 <Box
@@ -577,47 +602,30 @@ const BeluxNavbar = ({ storeInit: storeinit, logos, initialMenuData = [], initia
                   href="/"
                   aria-label="Home page"
                   sx={{
-                    position: "relative",
-                    display: "inline-flex",
-                    alignItems: "center",
-                    width: IsSetupFor ? "150px" : "110px",
+                    display: "inline-grid",
+                    gridTemplateColumns: "minmax(0, 1fr)",
+                    gridTemplateRows: "minmax(0, 1fr)",
+                    width: { xs: "clamp(96px, 31vw, 148px)", sm: 158, md: 180, lg: 220 },
+                    height: { xs: 32, sm: 40, lg: 52 },
+                    minWidth: 0,
                   }}
                 >
 
                   <LogoImg
-                    src={whiteLogo}
+                    src={whiteLogo || blackLogo}
                     alt={logoAlt}
-                    width="150"
-                    height="40"
-                    className="el_without_headerLogo_side"
                     sx={{
-                      width: "auto",
-                      minWidth: "150px",
-                      height: "auto",
-                      cursor: "pointer",
-                      opacity: isHovered || isScrolled ? 0 : 1,
-                      transition: "opacity 0.4s ease-in-out",
-                      display: "block",
+                      ...navbarLogoStyle,
+                      opacity: showDarkLogo ? 0 : 1,
                     }}
                   />
 
                   <LogoImg
-                    src={blackLogo}
+                    src={blackLogo || whiteLogo}
                     alt={logoAlt}
-                    width="150"
-                    height="40"
-                    className="el_without_headerLogo_side"
                     sx={{
-                      position: "absolute",
-                      top: 0,
-                      left: 0,
-                      width: "auto",
-                      minWidth: "150px",
-                      height: "auto",
-                      cursor: "pointer",
-                      opacity: isHovered || isScrolled ? 1 : 0,
-                      transition: "opacity 0.4s ease-in-out",
-                      display: "block",
+                      ...navbarLogoStyle,
+                      opacity: showDarkLogo ? 1 : 0,
                     }}
                   />
                 </Box>
@@ -745,7 +753,7 @@ const BeluxNavbar = ({ storeInit: storeinit, logos, initialMenuData = [], initia
                                 </Box>
 
                                 <AnimatePresence>
-                                  {item.param1 &&
+                                  {item.param1.length > 0 &&
                                     hoveredItem === item?.menuname && (
                                       <>
                                         {/* Invisible bridge — keeps hover alive as mouse moves to dropdown */}
@@ -877,6 +885,7 @@ const BeluxNavbar = ({ storeInit: storeinit, logos, initialMenuData = [], initia
                                                         textAlign: "center",
                                                       }}
                                                     >
+                                                      {String(section.param1dataname ?? "").trim() && (
                                                       <Typography
                                                         component={Link}
                                                         href={secUrl}
@@ -958,6 +967,7 @@ const BeluxNavbar = ({ storeInit: storeinit, logos, initialMenuData = [], initia
                                                           section?.param1dataname
                                                         }
                                                       </Typography>
+                                                      )}
                                                       <Box
                                                         sx={{
                                                           display: "flex",
@@ -967,14 +977,7 @@ const BeluxNavbar = ({ storeInit: storeinit, logos, initialMenuData = [], initia
                                                           alignItems: "center",
                                                         }}
                                                       >
-                                                        {section?.param2
-                                                          ?.filter(
-                                                            (p) =>
-                                                              p?.param2dataname &&
-                                                              p?.param2dataname.trim() !==
-                                                              "",
-                                                          )
-                                                          .map(
+                                                        {section.param2.map(
                                                             (
                                                               param2Item,
                                                               param2Index,
@@ -1238,6 +1241,7 @@ const BeluxNavbar = ({ storeInit: storeinit, logos, initialMenuData = [], initia
                 navigate={navigate}
                 isHovered={isHovered}
                 isScrolled={isScrolled}
+                compactOnMobile
               />
             </Toolbar>
           </Container>
@@ -1271,10 +1275,15 @@ const BeluxNavbar = ({ storeInit: storeinit, logos, initialMenuData = [], initia
           }}
         >
           <LogoImg
-            src={compnyLogoM}
+            src={compnyLogoM || blackLogo || whiteLogo}
             alt={logoAlt}
             sx={{
-              width: IsSetupFor ? "110px" : "auto",
+              width: 128,
+              maxWidth: "100%",
+              height: 36,
+              minWidth: 0,
+              objectFit: "contain",
+              objectPosition: "left center",
             }}
           />
           <Box sx={{ display: "flex", alignItems: "center", gap: 0.6 }}>
@@ -1284,7 +1293,7 @@ const BeluxNavbar = ({ storeInit: storeinit, logos, initialMenuData = [], initia
                 onClick={() => setDrawerSearchOpen((prev) => !prev)}
                 sx={{ color: "#000" }}
               >
-                <SearchIcon style={{ fontSize: "18px", color: "inherit" }} />
+                <SearchIcon size={24} />
               </IconButton>
             )}
             {islogin && (
@@ -1293,15 +1302,13 @@ const BeluxNavbar = ({ storeInit: storeinit, logos, initialMenuData = [], initia
                 sx={{ color: "#000" }}
                 onClick={() => navigateToMenu("/myWishList")}
               >
-                <Badge badgeContent={wishCountNum} color="error">
-                  <FavoriteIcon
-                    style={{ fontSize: "18px", color: "inherit" }}
-                  />
+                <Badge badgeContent={wishCountNum} className="badge_right_menu">
+                  <FavoriteIcon size={24} />
                 </Badge>
               </IconButton>
             )}
             <IconButton aria-label="Close navigation menu" onClick={handleDrawerToggle}>
-              <CloseIcon />
+              <CloseIcon fontSize="medium" />
             </IconButton>
           </Box>
         </Box>

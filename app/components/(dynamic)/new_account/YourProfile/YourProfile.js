@@ -124,7 +124,7 @@ export default function YourProfile() {
         borderColor: editMode ? '#9ca3af' : '#e5e7eb',
       },
       '&.Mui-focused fieldset': {
-        borderColor: '#0b291d',
+        borderColor: 'var(--account-accent)',
         borderWidth: '1.5px',
       },
       '&.Mui-disabled': {
@@ -137,7 +137,7 @@ export default function YourProfile() {
     '& .MuiInputLabel-root': {
       fontSize: '0.88rem',
       color: '#6b7280',
-      '&.Mui-focused': { color: '#0b291d' },
+      '&.Mui-focused': { color: 'var(--account-accent-ink)' },
     },
   };
 
@@ -181,7 +181,7 @@ export default function YourProfile() {
               textTransform: 'none',
               borderRadius: '4px',
               border: '1px solid #d1d5db',
-              color: '#0b291d',
+              color: 'var(--account-accent-ink)',
               fontWeight: 600,
               fontSize: '0.88rem',
               px: 2.5,
@@ -376,8 +376,8 @@ export default function YourProfile() {
                   )
                 }
                 sx={{
-                  bgcolor: '#0b291d',
-                  color: '#ffffff',
+                  bgcolor: 'var(--account-accent)',
+                  color: 'var(--account-button-text)',
                   borderRadius: '4px',
                   textTransform: 'none',
                   fontWeight: 600,
@@ -386,7 +386,8 @@ export default function YourProfile() {
                   py: 1.25,
                   boxShadow: 'none',
                   '&:hover': {
-                    bgcolor: '#144230',
+                    bgcolor: 'var(--account-accent-hover)',
+                    color: 'var(--account-button-hover-text)',
                     boxShadow: 'none',
                   },
                 }}

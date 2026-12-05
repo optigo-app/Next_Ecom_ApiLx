@@ -1,5 +1,28 @@
 @use '../../fgstore.web/style/variable.scss' as *;
 
+.smrbl_appointment-page .form-container {
+  .MuiButton-contained:not(.Mui-disabled) {
+    background-color: var(--storefront-button-background, #cca182);
+    color: var(--storefront-button-text, #fff);
+
+    &:hover {
+      background-color: var(--storefront-button-hover-background, #a87f63);
+      color: var(--storefront-button-hover-text, #fff);
+    }
+  }
+
+  .MuiButton-outlined:not(.Mui-disabled) {
+    border-color: var(--storefront-button-background, #cca182);
+    color: var(--storefront-button-background, #cca182);
+
+    &:hover {
+      background-color: color-mix(in srgb, var(--storefront-button-hover-background, #a87f63) 8%, transparent);
+      border-color: var(--storefront-button-hover-background, #a87f63);
+      color: var(--storefront-button-hover-background, #a87f63);
+    }
+  }
+}
+
 .form-container {
   margin: 20px auto;
   padding: 20px;

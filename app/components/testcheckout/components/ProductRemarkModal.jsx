@@ -45,7 +45,7 @@ export default function ProductRemarkModal({ open, onClose, initialRemark, onSav
         <TextField
           autoFocus
           margin="dense"
-          label="Enter remark"
+          slotProps={{ htmlInput: { "aria-label": "Enter product remark" } }}
           type="text"
           fullWidth
           multiline
@@ -61,8 +61,6 @@ export default function ProductRemarkModal({ open, onClose, initialRemark, onSav
               "&:hover fieldset": { borderColor: "var(--tc-border-focus)" },
               "&.Mui-focused fieldset": { borderColor: "var(--tc-border-focus-deep)", borderWidth: 1 },
             },
-            "& .MuiInputLabel-root": { color: "var(--tc-text-warm-muted)" },
-            "& .MuiInputLabel-root.Mui-focused": { color: "var(--tc-text-warm-accent)" },
           }}
         />
       </DialogContent>

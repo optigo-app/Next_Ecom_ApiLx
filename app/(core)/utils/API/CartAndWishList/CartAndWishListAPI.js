@@ -1,6 +1,8 @@
 import { getSession } from "../../FetchSessionData";
 import { CommonAPI } from "../CommonAPI/CommonAPI";
 import { getPricingPolicyParams } from "@/app/(core)/utils/product/pricingPolicy";
+import { getSavedDiamondOriginId, getDiamondOriginPayload } from "@/app/(core)/utils/product/diamondPriceList";
+import { getSavedSolitaireSelection, getSolitairePayload } from "@/app/(core)/utils/product/solitaireCustomization";
 
 export const CartAndWishListAPI = async (
   type,
@@ -24,16 +26,18 @@ export const CartAndWishListAPI = async (
       ? visiterId
       : (loginUserDetail?.userid ?? "");
 
-  const withDesignBaseFlag = (product) => ({
+  const serializeCartDetail = (product) => ({
     ...product,
+    ...getDiamondOriginPayload(getSavedDiamondOriginId(product)),
+    ...getSolitairePayload(getSavedSolitaireSelection(product, product?.ArticleId)),
     IsDesignBaseWeb:
       product?.IsDesignBaseWeb === 1 || product?.IsDesignBaseWeb === "1" ? 1 : 0,
   });
   const addCartDetail = type2
     ? Array.isArray(obj)
-      ? obj.map(withDesignBaseFlag)
-      : withDesignBaseFlag(obj)
-    : [withDesignBaseFlag(obj)];
+      ? obj.map(serializeCartDetail)
+      : serializeCartDetail(obj)
+    : [serializeCartDetail(obj)];
 
   let FinalObj = {
     ForEvt: `${type}`,

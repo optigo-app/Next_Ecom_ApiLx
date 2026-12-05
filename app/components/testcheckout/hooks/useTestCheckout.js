@@ -9,6 +9,11 @@ import { toast } from "react-toastify";
 import { useRouter } from "next/navigation";
 import pako from "pako";
 import { useStore } from "@/app/(core)/contexts/StoreProvider";
+import { useMaster } from "@/app/(core)/contexts/MasterProvider";
+import { getDiamondOriginPayload, getSavedDiamondOriginId, resolveDiamondPriceSelection } from "@/app/(core)/utils/product/diamondPriceList";
+import { getSavedSolitaireSelection, getSolitairePayload } from "@/app/(core)/utils/product/solitaireCustomization";
+import { useSolitaireOptions } from "@/app/(core)/components/product/customization/SolitaireCustomization";
+import { SingleArticleProdListAPI } from "@/app/(core)/utils/API/ArticleSingleProdListAPI/ArticleSingleProdListAPI";
 import { getSession } from "@/app/(core)/utils/FetchSessionData";
 import { formatter, formatRedirectTitleLine } from "@/app/(core)/utils/Glob_Functions/GlobalFunction";
 
@@ -81,7 +86,7 @@ export function useTestCheckout(initialStoreInit) {
   const [sizeCombo, setSizeCombo] = useState([]);
   const [metalTypeCombo, setMetalTypeCombo] = useState([]);
   const [metalColorCombo, setMetalColorCombo] = useState([]);
-  const [diamondQualityColorCombo, setDiamondQualityColorCombo] = useState([]);
+  const { diamondPriceGroups } = useMaster();
   const [colorStoneCombo, setColorStoneCombo] = useState([]);
 
   // Selected IDs for active customization
@@ -90,6 +95,47 @@ export function useTestCheckout(initialStoreInit) {
   const [activeDiaQcId, setActiveDiaQcId] = useState(null);
   const [activeCsQcId, setActiveCsQcId] = useState(null);
   const [activeSize, setActiveSize] = useState("");
+  const [solitaireArticle, setSolitaireArticle] = useState(null);
+  const eligibleSolitaire = solitaireArticle?.item === editingItem ? solitaireArticle : null;
+  const editSolitaire = useSolitaireOptions({
+    open: Boolean(eligibleSolitaire),
+    enabled: eligibleSolitaire?.enabled,
+    articleId: eligibleSolitaire?.articleId,
+    rd2: eligibleSolitaire?.stones,
+    selection: getSavedSolitaireSelection(customizingItem, eligibleSolitaire?.articleId),
+  });
+  useEffect(() => {
+    if (!editingItem || String(editingItem.isSolitairealterinweb) === "0") return;
+    let active = true;
+    const { autocode, designno, ArticleId, ArticleNo } = editingItem;
+    SingleArticleProdListAPI({ a: autocode, b: designno, ArticleId, ArticleNo })
+      .then(({ pdList, pdResp }) => {
+        if (!active) return;
+        const article = pdResp?.rd1?.find((row) => String(row.ArticleId) === String(ArticleId) ||
+          (ArticleNo && row.ArticleNo === ArticleNo)) ?? pdResp?.rd1?.[0];
+        setSolitaireArticle({
+          item: editingItem,
+          enabled: pdList?.[0]?.isSolitairealterinweb ?? editingItem.isSolitairealterinweb,
+          articleId: article?.ArticleId ?? ArticleId,
+          stones: pdResp?.rd2,
+        });
+      })
+      .catch((error) => {
+        if (active) console.error("Error loading solitaire options:", error);
+      });
+    return () => { active = false; };
+  }, [editingItem]);
+
+  const changeEditSolitaire = (selection) => setCustomizingItem((item) => item && ({
+    ...item,
+    ...getSolitairePayload(selection, eligibleSolitaire?.articleId),
+  }));
+  const editDiamond = customizingItem && resolveDiamondPriceSelection(diamondPriceGroups, {
+    originId: getSavedDiamondOriginId(customizingItem),
+    qualityValue: activeDiaQcId,
+    qualityName: customizingItem.diamondquality,
+    colorName: customizingItem.diamondcolor,
+  });
 
   // Address States
   const [addressList, setAddressList] = useState([]);
@@ -117,11 +163,9 @@ export function useTestCheckout(initialStoreInit) {
     try {
       const mt = JSON.parse(sessionStorage.getItem("metalTypeCombo")) || [];
       const mc = JSON.parse(sessionStorage.getItem("MetalColorCombo")) || [];
-      const dq = JSON.parse(sessionStorage.getItem("diamondQualityColorCombo")) || [];
       const cq = JSON.parse(sessionStorage.getItem("ColorStoneQualityColorCombo")) || [];
       setMetalTypeCombo(mt);
       setMetalColorCombo(mc);
-      setDiamondQualityColorCombo(dq);
       setColorStoneCombo(cq);
     } catch (e) {
       console.error("Error reading combo data:", e);
@@ -372,15 +416,16 @@ export function useTestCheckout(initialStoreInit) {
     const mcId = foundColor ? foundColor.id : item?.metalcolorid;
 
     // Resolve matching diamond
-    const foundDia = diamondQualityColorCombo.find(
+    const foundDia = (diamondPriceGroups ?? []).flatMap((group) => group.qualities).find(
       (d) =>
-        (item?.diamondqualityid && d.QualityId === item.diamondqualityid && item?.diamondcolorid && d.ColorId === item.diamondcolorid) ||
-        (d.Quality?.trim().toLowerCase() === item?.diamondquality?.trim().toLowerCase() &&
-         d.color?.trim().toLowerCase() === item?.diamondcolor?.trim().toLowerCase())
+        normalizeOption(d.Quality) === normalizeOption(item?.diamondquality) &&
+        normalizeOption(d.color) === normalizeOption(item?.diamondcolor)
     );
-    const diaQcId = foundDia
-      ? `${foundDia.QualityId},${foundDia.ColorId}`
-      : `${item?.diamondqualityid || 0},${item?.diamondcolorid || 0}`;
+    const diaQcId = item?.DiaQCid ?? (
+      item?.diamondqualityid != null || item?.diamondcolorid != null
+        ? `${item?.diamondqualityid ?? 0},${item?.diamondcolorid ?? 0}`
+        : foundDia?.value ?? "0,0"
+    );
 
     // Resolve matching color stone
     const foundCs = colorStoneCombo.find(
@@ -395,14 +440,15 @@ export function useTestCheckout(initialStoreInit) {
 
     const workingItem = {
       ...item,
+      DiaQCid: diaQcId,
       metaltypename: foundMetal
         ? foundMetal.metaltype || foundMetal.metaltypename
         : item?.metaltypename,
       metalcolorname: foundColor ? (foundColor.colorname || foundColor.metalcolorname) : item?.metalcolorname,
-      diamondquality: foundDia ? foundDia.Quality : item?.diamondquality,
-      diamondcolor: foundDia ? foundDia.color : item?.diamondcolor,
-      diamondqualityid: foundDia ? foundDia.QualityId : item?.diamondqualityid,
-      diamondcolorid: foundDia ? foundDia.ColorId : item?.diamondcolorid,
+      diamondquality: item?.diamondquality || foundDia?.Quality,
+      diamondcolor: item?.diamondcolor || foundDia?.color,
+      diamondqualityid: item?.diamondqualityid ?? foundDia?.QualityId,
+      diamondcolorid: item?.diamondcolorid ?? foundDia?.ColorId,
       colorstonequality: foundCs ? foundCs.Quality : item?.colorstonequality,
       colorstonecolor: foundCs ? foundCs.color : item?.colorstonecolor,
       colorstonequalityid: foundCs ? foundCs.QualityId : item?.colorstonequalityid,
@@ -475,15 +521,15 @@ export function useTestCheckout(initialStoreInit) {
         const cCode = found.colorcode ? `~${found.colorcode}` : "";
         updated.images = `${storeinit?.CDNDesignImageFolThumb}${customizingItem?.designno}~1${cCode}.jpg`;
       }
-    } else if (type === "diamond") {
-      const [quality, color] = val.split(",");
-      const found = diamondQualityColorCombo.find(
-        (d) =>
-          d.Quality?.trim().toLowerCase() === quality?.trim().toLowerCase() &&
-          d.color?.trim().toLowerCase() === color?.trim().toLowerCase()
-      );
+    } else if (type === "diamond" || type === "diamondOrigin") {
+      const next = resolveDiamondPriceSelection(diamondPriceGroups, {
+        originId: type === "diamondOrigin" ? val : editDiamond?.origin.value,
+        qualityValue: type === "diamond" ? val : activeDiaQcId,
+      });
+      const found = next?.quality;
       if (found) {
-        newDiaQc = `${found.QualityId},${found.ColorId}`;
+        newDiaQc = found.value;
+        Object.assign(updated, getDiamondOriginPayload(next.origin.value), { DiaQCid: newDiaQc });
         updated.diamondquality = found.Quality;
         updated.diamondcolor = found.color;
         updated.diamondqualityid = found.QualityId;
@@ -553,7 +599,9 @@ export function useTestCheckout(initialStoreInit) {
       setIsPriceLoading(true);
       // 1. Update customizations
       await updateCartAPI(
-        customizingItem,
+        eligibleSolitaire?.enabled != null
+          ? { ...customizingItem, isSolitairealterinweb: eligibleSolitaire.enabled }
+          : customizingItem,
         activeMetalId,
         activeMetalColorId,
         activeDiaQcId,
@@ -584,7 +632,7 @@ export function useTestCheckout(initialStoreInit) {
 
   // Article based drawer apply: persist the selected SQLite article against
   // the existing live cart row. The design based handler above stays unchanged.
-  const handleApplyArticleCustomization = async ({ cartItem, article, size, diamond, colorStone, quantity: requestedQty }) => {
+  const handleApplyArticleCustomization = async ({ cartItem, article, size, diamond, colorStone, solitaire, quantity: requestedQty }) => {
     if (!cartItem || !article?.ArticleId || !article?.ArticleNo) {
       toast.error("The selected article is missing its cart identity");
       return;
@@ -594,7 +642,7 @@ export function useTestCheckout(initialStoreInit) {
     const nextQty = requestedQty == null || Number(requestedQty) === currentQty
       ? currentQty
       : clampProductQuantity(requestedQty);
-    const sel = buildArticleCartSelection({ article, diamond, colorStone, size, quantity: nextQty, cartItem });
+    const sel = buildArticleCartSelection({ article, diamond, colorStone, solitaire, size, quantity: nextQty, cartItem });
     const { unitCost, quantity } = sel;
     const updatedItem = {
       ...cartItem,
@@ -752,6 +800,8 @@ export function useTestCheckout(initialStoreInit) {
     // fields to select the matching ArticleId and restore its configuration.
     const savedCartVariant = {
       fromCart: 1,
+      ...getDiamondOriginPayload(getSavedDiamondOriginId(item)),
+      ...getSolitairePayload(getSavedSolitaireSelection(item, item?.ArticleId ?? item?.articleid)),
       ArticleId: item?.ArticleId ?? item?.articleid ?? null,
       ArticleNo: item?.ArticleNo ?? item?.articleno ?? "",
       metalColorId:
@@ -788,14 +838,15 @@ export function useTestCheckout(initialStoreInit) {
     let diaQc = "";
     const diamondQualityId = item?.diamondqualityid ?? item?.DiamondQualityId;
     const diamondColorId = item?.diamondcolorid ?? item?.DiamondColorId;
-    const diamondCombo = JSON.parse(sessionStorage.getItem("diamondQualityColorCombo") || "[]");
-    const matchedDiamond = diamondCombo.find((option) =>
+    const matchedDiamond = (diamondPriceGroups ?? []).flatMap((group) => group.qualities).find((option) =>
       String(option?.Quality ?? "").trim().toLowerCase() ===
         String(item?.diamondquality ?? item?.DiamondQuality ?? "").trim().toLowerCase() &&
       String(option?.Color ?? option?.color ?? "").trim().toLowerCase() ===
         String(item?.diamondcolor ?? item?.DiamondColor ?? "").trim().toLowerCase(),
     );
-    if (diamondQualityId != null || diamondColorId != null) {
+    if (item?.DiaQCid) {
+      diaQc = item.DiaQCid;
+    } else if (diamondQualityId != null || diamondColorId != null) {
       diaQc = `${diamondQualityId ?? 0},${diamondColorId ?? 0}`;
     } else if (matchedDiamond) {
       diaQc = `${matchedDiamond.QualityId ?? 0},${matchedDiamond.ColorId ?? 0}`;
@@ -1048,7 +1099,9 @@ export function useTestCheckout(initialStoreInit) {
     sizeCombo,
     metalTypeCombo,
     metalColorCombo,
-    diamondQualityColorCombo,
+    editDiamond,
+    editSolitaire,
+    changeEditSolitaire,
     colorStoneCombo,
     handleStartEdit,
     handleCancelEdit,

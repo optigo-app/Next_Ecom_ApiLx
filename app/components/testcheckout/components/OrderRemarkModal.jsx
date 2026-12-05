@@ -31,21 +31,14 @@ export default function OrderRemarkModal({ open, onClose, initialRemark, onSave 
         },
       }}
     >
-      <DialogTitle
-        sx={{
-          fontWeight: 600,
-          fontSize: "1.05rem",
-          color: "var(--tc-text-warm)",
-          pb: 1,
-        }}
-      >
+      <DialogTitle sx={{ fontWeight: 600, fontSize: "1.05rem", color: "var(--tc-text-warm)", pb: 1 }}>
         Order Remark
       </DialogTitle>
       <DialogContent>
         <TextField
           autoFocus
           margin="dense"
-          label="Order Instructions / Remarks"
+          slotProps={{ htmlInput: { "aria-label": "Order Instructions / Remarks" } }}
           type="text"
           fullWidth
           multiline
@@ -61,8 +54,6 @@ export default function OrderRemarkModal({ open, onClose, initialRemark, onSave 
               "&:hover fieldset": { borderColor: "var(--tc-border-focus)" },
               "&.Mui-focused fieldset": { borderColor: "var(--tc-border-focus-deep)", borderWidth: 1 },
             },
-            "& .MuiInputLabel-root": { color: "var(--tc-text-warm-muted)" },
-            "& .MuiInputLabel-root.Mui-focused": { color: "var(--tc-text-warm-accent)" },
           }}
         />
       </DialogContent>
@@ -73,7 +64,7 @@ export default function OrderRemarkModal({ open, onClose, initialRemark, onSave 
         <Button
           onClick={handleSave}
           variant="contained"
-          className="btnColorProCat"
+          className="btnColorProCat testCheckout_primary_btn"
           sx={{ textTransform: "none", borderRadius: "8px" }}
         >
           Save Remark

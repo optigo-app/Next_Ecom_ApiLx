@@ -103,6 +103,7 @@ const CategoryBlock = ({ initialData = null, initialCategoryConfig, initialCateg
             {subHeaderText && (
               <Typography
                 component="h3"
+                data-storefront-font="subtitle"
                 sx={{ mt: 1, lineHeight: 1.4, whiteSpace: "pre-wrap", ...blockSx(subHeader) }}
               >
                 {subHeaderText}

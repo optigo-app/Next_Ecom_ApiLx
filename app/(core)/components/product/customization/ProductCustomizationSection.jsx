@@ -162,9 +162,18 @@ const ProductCustomizationSection = ({
             },
           }}
         >
-          <Box sx={{ px: 3, pt: isBottomDrawer ? 1.5 : 2.5, pb: 2, borderBottom: "1px solid #e5e7eb", bgcolor: "#fff", flexShrink: 0 }}>
-            <Box sx={{ display: "flex", alignItems: "center", justifyContent: "space-between", mb: 2 }}>
-              <Typography sx={{ fontSize: 11, fontWeight: 700, letterSpacing: "0.12em", color: accentInk, textTransform: "uppercase" }}>
+          <Box sx={{
+            px: 3, pt: isBottomDrawer ? 1.5 : 2.5, pb: 2, borderBottom: "1px solid #e5e7eb", bgcolor: "#fff", flexShrink: 0,
+            "[data-storefront-theme='beluxjewel.web'] &": { py: 1.25 },
+          }}>
+            <Box sx={{
+              display: "flex", alignItems: "center", justifyContent: "space-between", mb: 2,
+              "[data-storefront-theme='beluxjewel.web'] &": { mb: 0.5 },
+            }}>
+              <Typography sx={{
+                fontSize: 11, fontWeight: 700, letterSpacing: "0.12em", color: accentInk, textTransform: "uppercase",
+                "[data-storefront-theme='beluxjewel.web'] &": { fontSize: 13, letterSpacing: "0.08em" },
+              }}>
                 Customize your piece
               </Typography>
               <IconButton
@@ -177,12 +186,20 @@ const ProductCustomizationSection = ({
                     width: 44, height: 44, bgcolor: "#fff", color: "#222", boxShadow: 3,
                     "&:hover": { bgcolor: "#fff" },
                   }),
+                  "[data-storefront-theme='beluxjewel.web'] &": {
+                    bgcolor: "var(--storefront-color-secondary-background)",
+                    color: "var(--storefront-color-secondary-text)",
+                    "&:hover": { bgcolor: "var(--storefront-color-secondary-background)" },
+                  },
                 }}
               >
                 <CloseIcon />
               </IconButton>
             </Box>
-            <Typography sx={{ fontSize: 10, fontWeight: 700, letterSpacing: "0.1em", color: "#64748b", textTransform: "uppercase", mb: 1 }}>
+            <Typography sx={{
+              fontSize: 10, fontWeight: 700, letterSpacing: "0.1em", color: "#64748b", textTransform: "uppercase", mb: 1,
+              "[data-storefront-theme='beluxjewel.web'] &": { mb: 0.5 },
+            }}>
               Selected configuration
             </Typography>
             <Box sx={{ display: "flex", flexWrap: "wrap", gap: 0.75 }}>
@@ -198,6 +215,12 @@ const ProductCustomizationSection = ({
                     border: prefix ? "none" : `1px solid ${accentBorder}`,
                     fontWeight: 600,
                     fontSize: 11,
+                    ...(prefix && {
+                      "[data-storefront-theme='beluxjewel.web'] &": {
+                        bgcolor: "var(--storefront-button-background)",
+                        color: "var(--storefront-button-text)",
+                      },
+                    }),
                   }}
                 />
               ))}
@@ -232,6 +255,14 @@ const ProductCustomizationSection = ({
                 textTransform: "uppercase",
                 boxShadow: isBottomDrawer ? "0 4px 16px rgba(89,25,79,0.22)" : "0 4px 16px rgba(11,47,131,0.2)",
                 "&:hover": { bgcolor: accentDeep },
+                "[data-storefront-theme='beluxjewel.web'] &": {
+                  bgcolor: "var(--storefront-button-background)",
+                  color: "var(--storefront-button-text)",
+                  "&:hover": {
+                    bgcolor: "var(--storefront-button-hover-background)",
+                    color: "var(--storefront-button-hover-text)",
+                  },
+                },
               }}
             >
               Confirm customisation

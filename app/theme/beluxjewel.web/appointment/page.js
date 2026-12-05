@@ -134,7 +134,7 @@ const AppointmentPage = ({ assetBase }) => {
                                         </div>
                                         <div className="smr_item-content">
                                             <h2>{item?.title}</h2>
-                                            <button className='smr_btn_a' onClick={() => hanldeBook(item)}>BOOK NOW</button>
+                                            <button className="belux-book-now" onClick={() => hanldeBook(item)}>BOOK NOW</button>
                                         </div>
                                     </div>
                                 })}
