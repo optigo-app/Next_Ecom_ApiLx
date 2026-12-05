@@ -47,7 +47,7 @@ const layout = async ({ children }) => {
   const webContentRes = await getWebContentManagement({ domain: storeData?.domain }).catch(() => null);
 
 
-  const { pageTemplates, social,isError, error } = await getWebContentManagement();
+  // const { pageTemplates, social,isError, error } = await getWebContentManagement();
  
   const footerTemplates = (pageTemplates || []).filter(
     (t) => t?.PageKey?.toLowerCase() === "footer"
